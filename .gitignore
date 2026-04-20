@@ -1,0 +1,21 @@
+# Communication/working folder — not for the repo
+images/
+
+# Local Claude Code session state
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.eggs/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
