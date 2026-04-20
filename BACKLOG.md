@@ -48,6 +48,15 @@ accumulating stale notes.
 - **EnumWindows caching.** A single `EnumWindows` per refresh cycle with a
   PID→hwnd map, instead of re-enumerating for every parent in the chain.
 
+- **Cache PID→window map per refresh on Linux/macOS.** Current Linux/macOS
+  backends spawn a subprocess (`wmctrl -l -p` or `osascript`) for each parent
+  in the walk chain. With 5-10 sessions and 3-4 parents each, macOS can
+  pay 100-200 ms × 30-40 invocations per refresh = multi-second refresh
+  latency. Call once, parse into a `{pid: (handle, title)}` dict per refresh,
+  reuse across the parent walk. Mirrors the Windows-side EnumWindows caching
+  work above and makes the backend `Backend.find_window_for_pid` effectively
+  a dict lookup after the first call per cycle.
+
 - **Multi-session grouping.** When a single cwd has ≥N sessions, consider
   collapsing into one tile with a count badge and a submenu. Current
   per-session tiles with `↳ title` differentiation are fine up to a few.
