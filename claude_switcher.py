@@ -320,6 +320,67 @@ def focus_window(hwnd: int) -> None:
 # ---------------------------------------------------------------------------
 # Dialogs
 
+class IconPicker(tk.Toplevel):
+    """Small modal grid for picking an emoji icon.
+
+    Result is placed on `self.result` — an emoji string, `""` for Clear,
+    or `None` if the user cancelled.
+    """
+
+    EMOJIS = [
+        "🚀", "📦", "🐛", "🎨", "💾", "⚡", "🔧", "🔬",
+        "📊", "🎯", "🖥️", "📱", "🌐", "🔐", "📝", "🧠",
+        "🏗️", "🧪", "🔄", "🐍", "🦀", "☁️", "🔥", "⭐",
+        "💡", "🛠️", "📁", "📚", "🗂️", "🎮", "🔑", "🧬",
+        "🤖", "🌊", "🪐", "🛸", "🎵", "🎬", "🗄️", "🧰",
+    ]
+    COLS = 8
+
+    def __init__(self, parent: tk.Misc, current: str = "") -> None:
+        super().__init__(parent)
+        self.title("Pick icon")
+        self.configure(bg=BG)
+        self.resizable(False, False)
+        self.transient(parent)
+        self.grab_set()
+        self.result: Optional[str] = None
+
+        tk.Label(self, text="Pick an emoji, or Clear to remove the icon",
+                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9)).grid(
+            row=0, column=0, columnspan=self.COLS,
+            sticky="w", padx=10, pady=(10, 6))
+
+        for i, emoji in enumerate(self.EMOJIS):
+            r, c = divmod(i, self.COLS)
+            is_current = (emoji == current)
+            btn = tk.Button(
+                self, text=emoji, font=("Segoe UI Emoji", 16),
+                bg=("#3d5a3d" if is_current else TILE_BG),
+                fg=FG, relief="flat",
+                activebackground="#3d3d3d", activeforeground=FG,
+                bd=0, width=3,
+                command=lambda e=emoji: self._choose(e))
+            btn.grid(row=1 + r, column=c, padx=2, pady=2)
+
+        btn_row = tk.Frame(self, bg=BG)
+        btn_row.grid(row=100, column=0, columnspan=self.COLS,
+                     sticky="ew", padx=10, pady=(10, 10))
+        tk.Button(btn_row, text="Clear", command=lambda: self._choose(""),
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="left")
+        tk.Button(btn_row, text="Cancel", command=self.destroy,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right")
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    def _choose(self, emoji: str) -> None:
+        self.result = emoji
+        self.destroy()
+
+
 class EditDialog(tk.Toplevel):
     """Edit a project's preferences. Caller supplies current cwd + prefs."""
 
@@ -344,12 +405,12 @@ class EditDialog(tk.Toplevel):
                  justify="left").grid(row=0, column=0, columnspan=3,
                                       sticky="w", padx=10, pady=(10, 6))
 
-        self._add_row(1, "Icon", "icon", prefs.get("icon", ""),
-                      hint="emoji or a short symbol — e.g. 🚀 or [A]")
-        self._add_row(2, "Label", "label", prefs.get("label", ""),
+        # Each _add_row / _add_*_row uses 2 rows: entry on `r`, hint on `r+1`.
+        self._add_icon_row(1, prefs.get("icon", ""))
+        self._add_row(3, "Label", "label", prefs.get("label", ""),
                       hint="override the folder name (blank = use folder name)")
-        self._add_color_row(3, prefs.get("color", ""))
-        self._add_row(5, "Note", "note", prefs.get("note", ""),
+        self._add_color_row(5, prefs.get("color", ""))
+        self._add_row(7, "Note", "note", prefs.get("note", ""),
                       hint="one-liner shown under the cwd")
 
         self._pinned = tk.BooleanVar(value=bool(prefs.get("pinned")))
@@ -358,20 +419,20 @@ class EditDialog(tk.Toplevel):
                        bg=BG, fg=FG, selectcolor=BG,
                        activebackground=BG, activeforeground=FG,
                        bd=0, highlightthickness=0
-                       ).grid(row=6, column=0, columnspan=3,
+                       ).grid(row=9, column=0, columnspan=3,
                               sticky="w", **pad)
         tk.Checkbutton(self, text="Hide from list", variable=self._hidden,
                        bg=BG, fg=FG, selectcolor=BG,
                        activebackground=BG, activeforeground=FG,
                        bd=0, highlightthickness=0
-                       ).grid(row=7, column=0, columnspan=3,
+                       ).grid(row=10, column=0, columnspan=3,
                               sticky="w", **pad)
 
         btn_row = tk.Frame(self, bg=BG)
-        btn_row.grid(row=8, column=0, columnspan=3,
+        btn_row.grid(row=11, column=0, columnspan=3,
                      sticky="ew", padx=10, pady=(10, 10))
         if on_delete is not None:
-            tk.Button(btn_row, text="Delete entry", command=self._delete,
+            tk.Button(btn_row, text="Reset to defaults", command=self._delete,
                       bg="#5a2a2a", fg=FG, relief="flat",
                       activebackground="#7a3030", activeforeground=FG,
                       bd=0, padx=10, pady=4).pack(side="left")
@@ -399,16 +460,56 @@ class EditDialog(tk.Toplevel):
                          insertbackground=FG, relief="flat", bd=0,
                          highlightthickness=1,
                          highlightbackground="#3a3a3a",
-                         highlightcolor="#5a5a5a")
+                         highlightcolor="#5a5a5a",
+                         font=("Segoe UI", 10))
         entry.grid(row=row, column=1, columnspan=2, sticky="ew",
-                   padx=(6, 10), pady=(4, 0), ipady=3)
+                   padx=(6, 10), pady=(4, 0), ipady=6)
         self.columnconfigure(1, weight=1)
         setattr(self, f"_var_{attr}", var)
         if hint:
             tk.Label(self, text=hint, fg=FG_FAINT, bg=BG,
                      font=("Segoe UI", 8)).grid(
-                row=row, column=1, columnspan=2, sticky="w",
+                row=row + 1, column=1, columnspan=2, sticky="w",
                 padx=(6, 10), pady=(0, 2))
+
+    def _add_icon_row(self, row: int, value: str) -> None:
+        tk.Label(self, text="Icon", fg=FG, bg=BG,
+                 font=("Segoe UI", 10)).grid(
+            row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+
+        box = tk.Frame(self, bg=BG)
+        box.grid(row=row, column=1, columnspan=2,
+                 sticky="ew", padx=(6, 10), pady=(4, 0))
+
+        var = tk.StringVar(value=value)
+        entry = tk.Entry(box, textvariable=var, bg="#2a2a2a", fg=FG,
+                         insertbackground=FG, relief="flat", bd=0,
+                         highlightthickness=1,
+                         highlightbackground="#3a3a3a",
+                         highlightcolor="#5a5a5a",
+                         font=("Segoe UI Emoji", 11), width=6)
+        entry.pack(side="left", ipady=5)
+        tk.Button(box, text="Pick…", command=self._pick_icon,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=8).pack(side="left", padx=(6, 0))
+        tk.Button(box, text="Clear", command=lambda: var.set(""),
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=8).pack(side="left", padx=(6, 0))
+
+        self._var_icon = var
+
+        tk.Label(self, text="pick an emoji or type/paste your own",
+                 fg=FG_FAINT, bg=BG, font=("Segoe UI", 8)).grid(
+            row=row + 1, column=1, columnspan=2, sticky="w",
+            padx=(6, 10), pady=(0, 2))
+
+    def _pick_icon(self) -> None:
+        picker = IconPicker(self, current=self._var_icon.get())
+        self.wait_window(picker)
+        if picker.result is not None:
+            self._var_icon.set(picker.result)
 
     def _add_color_row(self, row: int, value: str) -> None:
         tk.Label(self, text="Color", fg=FG, bg=BG,
@@ -466,8 +567,9 @@ class EditDialog(tk.Toplevel):
     def _delete(self) -> None:
         if self._on_delete is None:
             return
-        if messagebox.askyesno("Delete entry",
-                                "Remove this project's saved preferences?",
+        if messagebox.askyesno("Reset to defaults",
+                                "Clear this project's saved preferences "
+                                "(icon, label, color, pin, hide, note)?",
                                 parent=self):
             self._on_delete(self._cwd)
             self.destroy()
@@ -625,6 +727,205 @@ class ManageDialog(tk.Toplevel):
 
 
 # ---------------------------------------------------------------------------
+# Tile — one row per session, updated in place to avoid flicker
+
+class Tile:
+    """One session row. Widgets are created once and updated on each refresh.
+
+    Conditionally-shown bits (icon, pin marker, note, window title, etc.) are
+    packed/unpacked rather than created/destroyed so scrolling position and
+    focus stay stable across refreshes.
+    """
+
+    def __init__(self, parent: tk.Widget, app: "App") -> None:
+        self.app = app
+        self.session: Optional[Session] = None
+        self._base_bg = TILE_BG
+
+        self.frame = tk.Frame(parent, bg=TILE_BG,
+                              highlightthickness=0, cursor="hand2")
+
+        self.swatch = tk.Frame(self.frame, bg="#555555", width=6)
+        self.swatch.pack(side="left", fill="y")
+
+        self.body = tk.Frame(self.frame, bg=TILE_BG)
+        self.body.pack(side="left", fill="both", expand=True, padx=10, pady=8)
+
+        self.title_row = tk.Frame(self.body, bg=TILE_BG)
+        self.title_row.pack(fill="x")
+
+        self.dot = tk.Label(self.title_row, text="●", fg="#555555",
+                            bg=TILE_BG, font=app.title_font)
+        self.dot.pack(side="left", padx=(0, 6))
+
+        # These three are conditionally packed before `label` on update.
+        self.icon = tk.Label(self.title_row, text="", fg=FG, bg=TILE_BG,
+                             font=app.emoji_font)
+        self.pin = tk.Label(self.title_row, text="📌", fg=FG, bg=TILE_BG,
+                            font=app.emoji_font)
+
+        self.label = tk.Label(self.title_row, text="", fg=FG,
+                              bg=TILE_BG, font=app.title_font)
+        self.label.pack(side="left")
+
+        self.pid_lbl = tk.Label(self.title_row, text="", fg=FG_FAINT,
+                                bg=TILE_BG, font=app.sub_font)
+        self.pid_lbl.pack(side="left")
+
+        self.hidden_lbl = tk.Label(self.title_row, text="  (hidden)",
+                                   fg=FG_FAINT, bg=TILE_BG,
+                                   font=app.sub_font)
+
+        self.cwd_lbl = tk.Label(self.body, text="", fg=FG_DIM, bg=TILE_BG,
+                                font=app.sub_font, anchor="w",
+                                wraplength=380, justify="left")
+        self.cwd_lbl.pack(fill="x")
+
+        self.note_lbl = tk.Label(self.body, text="", fg=FG_FAINT,
+                                 bg=TILE_BG, font=app.note_font,
+                                 anchor="w", wraplength=380,
+                                 justify="left")
+
+        self.wintitle_lbl = tk.Label(self.body, text="", fg=FG_FAINT,
+                                     bg=TILE_BG, font=app.sub_font,
+                                     anchor="w", wraplength=380,
+                                     justify="left")
+
+        self.no_window_lbl = tk.Label(
+            self.body, text="(no window — cannot focus)",
+            fg="#b08040", bg=TILE_BG, font=app.sub_font, anchor="w")
+
+        self._bind_events()
+
+    # --- iteration helpers ---
+
+    def _walk(self):
+        yield self.frame
+        stack = [self.frame]
+        while stack:
+            w = stack.pop()
+            for c in w.winfo_children():
+                yield c
+                stack.append(c)
+
+    def _set_bg(self, color: str) -> None:
+        for w in self._walk():
+            if w is self.swatch:
+                continue
+            try:
+                w.configure(bg=color)
+            except tk.TclError:
+                pass
+
+    # --- events ---
+
+    def _bind_events(self) -> None:
+        def on_click(_e=None):
+            if self.session and self.session.window_hwnd:
+                focus_window(self.session.window_hwnd)
+
+        def on_enter(_e=None):
+            hover = TILE_HOVER if self._base_bg == TILE_BG else "#2a2a2a"
+            self._set_bg(hover)
+
+        def on_leave(_e=None):
+            self._set_bg(self._base_bg)
+
+        def on_right(event):
+            if self.session is not None:
+                self.app.show_tile_menu(event, self.session)
+
+        for w in self._walk():
+            w.bind("<Button-1>", on_click)
+            w.bind("<Enter>", on_enter)
+            w.bind("<Leave>", on_leave)
+            w.bind("<Button-3>", on_right)
+
+    # --- state ---
+
+    def update(self, session: Session) -> None:
+        self.session = session
+
+        self._base_bg = TILE_HIDDEN_BG if session.hidden else TILE_BG
+        title_fg = FG_HIDDEN if session.hidden else FG
+        sub_fg = FG_HIDDEN if session.hidden else FG_DIM
+        faint_fg = FG_HIDDEN if session.hidden else FG_FAINT
+
+        self._set_bg(self._base_bg)
+
+        self.swatch.configure(bg=session.color)
+        self.dot.configure(fg=("#4ade80" if session.active else "#555555"),
+                           bg=self._base_bg)
+
+        # Icon (packed between dot and label)
+        if session.icon:
+            self.icon.configure(text=session.icon, fg=title_fg,
+                                bg=self._base_bg)
+            self.icon.pack_forget()
+            self.icon.pack(side="left", padx=(0, 6), before=self.label)
+        else:
+            self.icon.pack_forget()
+
+        # Pin marker
+        if session.pinned:
+            self.pin.configure(fg=title_fg, bg=self._base_bg)
+            self.pin.pack_forget()
+            self.pin.pack(side="left", padx=(0, 4), before=self.label)
+        else:
+            self.pin.pack_forget()
+
+        self.label.configure(text=session.display_label, fg=title_fg,
+                             bg=self._base_bg)
+        self.pid_lbl.configure(text=f"  pid {session.pid}", fg=faint_fg,
+                               bg=self._base_bg)
+
+        if session.hidden:
+            self.hidden_lbl.configure(fg=faint_fg, bg=self._base_bg)
+            self.hidden_lbl.pack_forget()
+            self.hidden_lbl.pack(side="left")
+        else:
+            self.hidden_lbl.pack_forget()
+
+        self.cwd_lbl.configure(
+            text=(session.cwd or "(cwd unavailable)"),
+            fg=sub_fg, bg=self._base_bg)
+
+        if session.note:
+            self.note_lbl.configure(text=session.note, fg=faint_fg,
+                                    bg=self._base_bg)
+            self.note_lbl.pack_forget()
+            self.note_lbl.pack(fill="x")
+        else:
+            self.note_lbl.pack_forget()
+
+        if session.window_title:
+            self.wintitle_lbl.configure(
+                text=f"↳ {session.window_title}",
+                fg=faint_fg, bg=self._base_bg)
+            self.wintitle_lbl.pack_forget()
+            self.wintitle_lbl.pack(fill="x")
+        else:
+            self.wintitle_lbl.pack_forget()
+
+        if not session.window_hwnd:
+            self.no_window_lbl.configure(bg=self._base_bg)
+            self.no_window_lbl.pack_forget()
+            self.no_window_lbl.pack(fill="x")
+        else:
+            self.no_window_lbl.pack_forget()
+
+    def destroy(self) -> None:
+        self.frame.destroy()
+
+
+def _session_key(s: Session) -> str:
+    # Tile identity: cwd plus window handle, so two terminals running Claude
+    # in the same project still get distinct tiles.
+    base = cwd_key(s.cwd) or f"pid:{s.pid}"
+    return f"{base}|hwnd:{s.window_hwnd or 0}|pid:{s.pid}"
+
+
+# ---------------------------------------------------------------------------
 # Main App
 
 class App:
@@ -637,6 +938,9 @@ class App:
         self.config = ProjectsConfig()
         self.show_hidden = tk.BooleanVar(value=False)
         self._pending_refresh: Optional[str] = None
+        self._tiles: dict[str, Tile] = {}
+        self._empty_label: Optional[tk.Label] = None
+        self._last_signature: Optional[tuple] = None
 
         self.header_font = tkfont.Font(family="Segoe UI", size=13, weight="bold")
         self.title_font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
@@ -746,26 +1050,14 @@ class App:
                 pass
             self._pending_refresh = None
 
-        for w in self.list_frame.winfo_children():
-            w.destroy()
-
         sessions = scan_sessions(self.config)
-        if not self.show_hidden.get():
-            visible = [s for s in sessions if not s.hidden]
-        else:
-            visible = sessions
+        visible = ([s for s in sessions if not s.hidden]
+                   if not self.show_hidden.get() else sessions)
 
-        if not visible:
-            msg = ("No Claude Code sessions detected."
-                   if not sessions else
-                   "All current sessions are hidden. Toggle 'Show hidden' "
-                   "or open Manage…")
-            tk.Label(self.list_frame, text=msg,
-                     fg=FG_FAINT, bg=BG, font=self.sub_font,
-                     wraplength=420, justify="left").pack(pady=20)
-        else:
-            for s in visible:
-                self._render_tile(s)
+        signature = self._signature(visible)
+        if signature != self._last_signature:
+            self._render_list(visible)
+            self._last_signature = signature
 
         total = len(sessions)
         hidden_count = sum(1 for s in sessions if s.hidden)
@@ -780,113 +1072,77 @@ class App:
                      f"{REFRESH_MS // 1000}s")
         self._pending_refresh = self.root.after(REFRESH_MS, self.refresh)
 
-    # --- tile rendering ---
+    def _signature(self, sessions: list[Session]) -> tuple:
+        return tuple(
+            (_session_key(s), s.active, s.display_label, s.color, s.icon,
+             s.pinned, s.hidden, s.note, s.window_title)
+            for s in sessions
+        )
 
-    def _render_tile(self, s: Session) -> None:
-        bg = TILE_HIDDEN_BG if s.hidden else TILE_BG
-        title_fg = FG_HIDDEN if s.hidden else FG
-        sub_fg = FG_HIDDEN if s.hidden else FG_DIM
-        faint_fg = FG_HIDDEN if s.hidden else FG_FAINT
+    def _render_list(self, visible: list[Session]) -> None:
+        # Empty-state label handling
+        if not visible:
+            new_keys: set[str] = set()
+        else:
+            new_keys = {_session_key(s) for s in visible}
 
-        tile = tk.Frame(self.list_frame, bg=bg,
-                        highlightthickness=0, cursor="hand2")
-        tile.pack(fill="x", pady=3)
+        # Remove tiles that are no longer present.
+        for key in list(self._tiles.keys()):
+            if key not in new_keys:
+                self._tiles[key].destroy()
+                del self._tiles[key]
 
-        swatch = tk.Frame(tile, bg=s.color, width=6)
-        swatch.pack(side="left", fill="y")
+        # Create or update tiles, then re-pack in display order.
+        for s in visible:
+            key = _session_key(s)
+            tile = self._tiles.get(key)
+            if tile is None:
+                tile = Tile(self.list_frame, self)
+                self._tiles[key] = tile
+            tile.update(s)
 
-        body = tk.Frame(tile, bg=bg)
-        body.pack(side="left", fill="both", expand=True, padx=10, pady=8)
+        for s in visible:
+            t = self._tiles[_session_key(s)]
+            t.frame.pack_forget()
+            t.frame.pack(fill="x", pady=3)
 
-        title_row = tk.Frame(body, bg=bg)
-        title_row.pack(fill="x")
+        # Empty-state label
+        if not visible:
+            if self._empty_label is None or not self._empty_label.winfo_exists():
+                any_hidden = any(s.hidden for s in
+                                 scan_sessions(self.config))
+                msg = ("No Claude Code sessions detected."
+                       if not any_hidden else
+                       "All current sessions are hidden. Toggle 'Show "
+                       "hidden' or open Manage…")
+                self._empty_label = tk.Label(
+                    self.list_frame, text=msg, fg=FG_FAINT, bg=BG,
+                    font=self.sub_font, wraplength=420, justify="left")
+                self._empty_label.pack(pady=20)
+        else:
+            if self._empty_label is not None and self._empty_label.winfo_exists():
+                self._empty_label.destroy()
+            self._empty_label = None
 
-        dot_color = "#4ade80" if s.active else "#555555"
-        tk.Label(title_row, text="●", fg=dot_color, bg=bg,
-                 font=self.title_font).pack(side="left", padx=(0, 6))
-
-        if s.icon:
-            tk.Label(title_row, text=s.icon, fg=title_fg, bg=bg,
-                     font=self.emoji_font).pack(side="left", padx=(0, 6))
-
-        if s.pinned:
-            tk.Label(title_row, text="📌", fg=title_fg, bg=bg,
-                     font=self.emoji_font).pack(side="left", padx=(0, 4))
-
-        tk.Label(title_row, text=s.display_label, fg=title_fg, bg=bg,
-                 font=self.title_font).pack(side="left")
-        tk.Label(title_row, text=f"  pid {s.pid}", fg=faint_fg, bg=bg,
-                 font=self.sub_font).pack(side="left")
-        if s.hidden:
-            tk.Label(title_row, text="  (hidden)", fg=faint_fg, bg=bg,
-                     font=self.sub_font).pack(side="left")
-
-        cwd_txt = s.cwd or "(cwd unavailable)"
-        tk.Label(body, text=cwd_txt, fg=sub_fg, bg=bg,
-                 font=self.sub_font, anchor="w",
-                 wraplength=380, justify="left").pack(fill="x")
-
-        if s.note:
-            tk.Label(body, text=s.note, fg=faint_fg, bg=bg,
-                     font=self.note_font, anchor="w",
-                     wraplength=380, justify="left").pack(fill="x")
-
-        if s.window_title:
-            tk.Label(body, text=f"↳ {s.window_title}", fg=faint_fg, bg=bg,
-                     font=self.sub_font, anchor="w",
-                     wraplength=380, justify="left").pack(fill="x")
-
-        if not s.window_hwnd:
-            tk.Label(body, text="(no window — cannot focus)",
-                     fg="#b08040", bg=bg,
-                     font=self.sub_font, anchor="w").pack(fill="x")
-
-        # --- interactions ---
-
-        def on_click(_evt=None, hwnd=s.window_hwnd):
-            focus_window(hwnd)
-
-        def all_children(widget):
-            yield widget
-            for child in widget.winfo_children():
-                yield from all_children(child)
-
-        def set_bg(color):
-            for w in all_children(tile):
-                try:
-                    if isinstance(w, tk.Frame) and w is not swatch:
-                        w.configure(bg=color)
-                    elif isinstance(w, tk.Label):
-                        w.configure(bg=color)
-                except tk.TclError:
-                    pass
-
-        hover_bg = TILE_HOVER if not s.hidden else "#2a2a2a"
-        tile.bind("<Enter>", lambda _e: set_bg(hover_bg))
-        tile.bind("<Leave>", lambda _e: set_bg(bg))
-
-        def show_menu(event, session=s):
-            menu = tk.Menu(self.root, tearoff=0)
-            menu.add_command(label="Focus window",
-                             command=lambda: focus_window(session.window_hwnd),
-                             state="normal" if session.window_hwnd else "disabled")
-            menu.add_separator()
-            menu.add_command(label="Edit…",
-                             command=lambda: self.open_edit(session))
-            menu.add_command(
-                label="Unpin" if session.pinned else "Pin to top",
-                command=lambda: self.toggle_bool(session, "pinned"))
-            menu.add_command(
-                label="Unhide" if session.hidden else "Hide",
-                command=lambda: self.toggle_bool(session, "hidden"))
-            try:
-                menu.tk_popup(event.x_root, event.y_root)
-            finally:
-                menu.grab_release()
-
-        for w in all_children(tile):
-            w.bind("<Button-1>", on_click)
-            w.bind("<Button-3>", show_menu)
+    def show_tile_menu(self, event, session: Session) -> None:
+        menu = tk.Menu(self.root, tearoff=0)
+        menu.add_command(
+            label="Focus window",
+            command=lambda: focus_window(session.window_hwnd),
+            state="normal" if session.window_hwnd else "disabled")
+        menu.add_separator()
+        menu.add_command(label="Edit…",
+                         command=lambda: self.open_edit(session))
+        menu.add_command(
+            label="Unpin" if session.pinned else "Pin to top",
+            command=lambda: self.toggle_bool(session, "pinned"))
+        menu.add_command(
+            label="Unhide" if session.hidden else "Hide",
+            command=lambda: self.toggle_bool(session, "hidden"))
+        try:
+            menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            menu.grab_release()
 
 
 def main() -> None:
