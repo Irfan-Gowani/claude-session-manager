@@ -4,6 +4,9 @@ images/
 # Local Claude Code session state
 .claude/
 
+# Inter-session handoff notes
+TRANSITION.md
+
 # Python
 __pycache__/
 *.py[cod]
