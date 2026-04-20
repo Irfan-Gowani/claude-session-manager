@@ -23,6 +23,7 @@ FG_DIM = "#aaaaaa"
 FG_FAINT = "#777777"
 FG_HIDDEN = "#666666"
 FG_LABEL = "#d97757"  # Claude-brand orange — folder/project labels
+FG_BRAND = "#7fbfff"  # light blue — app name + fish mascot
 
 
 # ---------------------------------------------------------------------------
@@ -663,7 +664,8 @@ class App:
 
         header = tk.Frame(root, bg=BG)
         header.pack(fill="x", padx=12, pady=(12, 4))
-        tk.Label(header, text="Claude Code Sessions", fg="#eeeeee",
+        self._draw_fish(header).pack(side="left", padx=(0, 8))
+        tk.Label(header, text="Claude Code Sessions", fg=FG_BRAND,
                  bg=BG, font=self.header_font).pack(side="left")
         tk.Button(header, text="Refresh", command=self.refresh,
                   bg="#2d2d2d", fg=FG, relief="flat",
@@ -720,6 +722,33 @@ class App:
             "<MouseWheel>"))
 
         self.refresh()
+
+    # --- mascot ---
+
+    def _draw_fish(self, parent: tk.Widget) -> tk.Canvas:
+        """Render a simple blue fish on a Canvas.
+
+        Done with primitives rather than an emoji because Tk's color-emoji
+        rendering is unreliable across Windows versions.
+        """
+        w, h = 40, 26
+        c = tk.Canvas(parent, width=w, height=h, bg=BG,
+                      highlightthickness=0, bd=0)
+        body = FG_BRAND
+        accent = "#bde0ff"   # lighter belly/fin highlight
+        # Body (rounded by using a filled oval)
+        c.create_oval(4, 4, 30, 22, fill=body, outline="")
+        # Tail
+        c.create_polygon(28, 13, 39, 3, 39, 23, fill=body, outline="")
+        # Top fin
+        c.create_polygon(14, 5, 22, 5, 18, 0, fill=accent, outline="")
+        # Belly highlight
+        c.create_arc(6, 12, 28, 22, start=200, extent=140,
+                     fill=accent, outline="")
+        # Eye
+        c.create_oval(20, 9, 25, 14, fill="white", outline="")
+        c.create_oval(22, 11, 24, 13, fill="#1e1e1e", outline="")
+        return c
 
     # --- actions ---
 
