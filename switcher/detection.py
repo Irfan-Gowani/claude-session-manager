@@ -1,0 +1,177 @@
+"""Claude Code process detection and the Session data model."""
+
+from __future__ import annotations
+
+import colorsys
+import hashlib
+import os
+from dataclasses import dataclass, field
+from typing import Optional
+
+import psutil
+
+from switcher.backends import Backend
+from switcher.config import CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig
+
+
+_SELF_PID = os.getpid()
+
+
+def _is_claude_process(proc: psutil.Process) -> bool:
+    """Heuristic: does this process look like a running Claude Code session?
+
+    Matches `claude`/`claude.exe` directly, or `node`/`node.exe` running the
+    Claude Code CLI entry point. Intentionally strict to avoid matching e.g.
+    `python claude_switcher.py` or other scripts that merely mention Claude.
+    """
+    if proc.pid == _SELF_PID:
+        return False
+    try:
+        name = (proc.name() or "").lower()
+        cmdline = proc.cmdline() or []
+    except (psutil.NoSuchProcess, psutil.AccessDenied):
+        return False
+
+    if name.startswith("claude"):
+        return True
+
+    if name in {"node.exe", "node"}:
+        for arg in cmdline:
+            a = (arg or "").replace("\\", "/").lower()
+            if "claude" not in a:
+                continue
+            if (a.endswith("/cli.js") or a.endswith("/cli.mjs")
+                    or a.endswith("/claude") or a.endswith("/claude.js")
+                    or "@anthropic-ai/claude" in a
+                    or "/claude/cli" in a):
+                return True
+    return False
+
+
+def _window_for_process(
+    proc: psutil.Process, backend: Backend,
+) -> tuple[Optional[int], str]:
+    """Walk up the parent chain looking for a window owned by the process or
+    one of its ancestors. Returns the first (handle, title) match."""
+    seen: set[int] = set()
+    current: Optional[psutil.Process] = proc
+    while current is not None and current.pid not in seen:
+        seen.add(current.pid)
+        handle, title = backend.find_window_for_pid(current.pid)
+        if handle:
+            return handle, title
+        try:
+            current = current.parent()
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            return None, ""
+    return None, ""
+
+
+@dataclass
+class Session:
+    pid: int
+    cwd: str
+    window_handle: Optional[int]
+    window_title: str
+    cpu_percent: float
+    prefs: dict = field(default_factory=lambda: dict(DEFAULT_PREFS))
+
+    @property
+    def folder_label(self) -> str:
+        if not self.cwd:
+            return "(unknown)"
+        return os.path.basename(self.cwd.rstrip("\\/")) or self.cwd
+
+    @property
+    def display_label(self) -> str:
+        return self.prefs.get("label") or self.folder_label
+
+    @property
+    def color(self) -> str:
+        override = self.prefs.get("color")
+        if override:
+            return override
+        h = hashlib.md5(self.cwd.encode("utf-8", errors="ignore")).digest()
+        hue = h[0] / 255.0
+        r, g, b = colorsys.hls_to_rgb(hue, 0.42, 0.65)
+        return f"#{int(r*255):02x}{int(g*255):02x}{int(b*255):02x}"
+
+    @property
+    def icon(self) -> str:
+        return self.prefs.get("icon") or ""
+
+    @property
+    def active(self) -> bool:
+        return self.cpu_percent >= CPU_ACTIVE_THRESHOLD
+
+    @property
+    def pinned(self) -> bool:
+        return bool(self.prefs.get("pinned"))
+
+    @property
+    def hidden(self) -> bool:
+        return bool(self.prefs.get("hidden"))
+
+    @property
+    def note(self) -> str:
+        return self.prefs.get("note") or ""
+
+
+def session_key(s: Session) -> str:
+    """Stable identity used to match sessions between refreshes."""
+    from switcher.config import cwd_key
+    base = cwd_key(s.cwd) or f"pid:{s.pid}"
+    return f"{base}|handle:{s.window_handle or 0}|pid:{s.pid}"
+
+
+def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
+    candidates: list[psutil.Process] = []
+    for proc in psutil.process_iter(attrs=["pid", "name"]):
+        try:
+            if _is_claude_process(proc):
+                candidates.append(proc)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+
+    # Prime cpu_percent; the first call per process always returns 0.0.
+    for p in candidates:
+        try:
+            p.cpu_percent(None)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+
+    sessions: list[Session] = []
+    for proc in candidates:
+        try:
+            cwd = proc.cwd() or ""
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            cwd = ""
+        handle, title = _window_for_process(proc, backend)
+        try:
+            cpu = proc.cpu_percent(None)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            cpu = 0.0
+        sessions.append(Session(
+            pid=proc.pid,
+            cwd=cwd,
+            window_handle=handle,
+            window_title=title,
+            cpu_percent=cpu,
+            prefs=config.get(cwd),
+        ))
+
+    # Deduplicate by window handle: multiple node helper processes often share
+    # one terminal window, and we only want one tile per terminal.
+    by_handle: dict[int, Session] = {}
+    loose: list[Session] = []
+    for s in sessions:
+        if s.window_handle:
+            existing = by_handle.get(s.window_handle)
+            if not existing or (s.cwd and not existing.cwd):
+                by_handle[s.window_handle] = s
+        else:
+            loose.append(s)
+
+    result = list(by_handle.values()) + loose
+    result.sort(key=lambda s: (0 if s.pinned else 1, s.display_label.lower()))
+    return result

@@ -6,17 +6,17 @@ accumulating stale notes.
 
 ## Near-term
 
-- **Cross-platform support.** Today the scanner uses `psutil` (portable), but
-  window focus relies on `win32gui` / `win32process` / `win32con` and the
-  detection heuristics assume Windows path separators. Plan:
-  - Gate the Windows imports behind `sys.platform == "win32"`.
-  - Extract a tiny `platform_backend` module with a `focus_window(hwnd)` and
-    `find_window_for_pid(pid)` interface.
-  - Linux backend: X11 via `wmctrl` or `Xlib` (detect first), Wayland via
-    `gdbus` to `org.gnome.Shell` where available.
-  - macOS backend: AppleScript (`osascript -e 'tell application "Terminal" to
-    activate'`) or Accessibility APIs.
-  - Detection heuristic: also accept POSIX paths (`/usr/...`) for `cli.js`.
+- **Cross-platform support — Linux & macOS verification.** Package has been
+  split into `switcher/backends/{windows,linux,macos}.py`. Windows backend
+  is verified against a live environment; Linux (wmctrl/X11) and macOS
+  (osascript/System Events) backends are implemented but **not yet tested
+  on real systems**. Open work:
+  - Test on a real X11 session (install `wmctrl`, run app, verify focus).
+  - Test on Wayland (expected to degrade to no-op focus — confirm graceful
+    behavior). Add a Wayland-specific path via `gdbus` where available.
+  - Test on macOS against Terminal.app and iTerm2.
+  - Per-tab focus on macOS is a follow-up (current backend activates the
+    process, which brings its frontmost tab forward — fine for most cases).
 
 - **Session launcher.** Launch a new Claude Code session from a project tile
   or from the Manage dialog. Design decisions pending:

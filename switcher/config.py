@@ -1,0 +1,113 @@
+"""App-wide constants and persistent per-project preferences."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+
+REFRESH_MS = 2500
+CPU_ACTIVE_THRESHOLD = 5.0
+
+
+DEFAULT_PREFS: dict = {
+    "icon": "",
+    "label": "",
+    "color": "",
+    "pinned": False,
+    "hidden": False,
+    "note": "",
+}
+
+
+def _config_dir() -> Path:
+    """Platform-appropriate per-user config directory."""
+    if sys.platform == "win32":
+        base = Path(os.environ.get("APPDATA") or Path.home())
+    elif sys.platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME")
+                    or (Path.home() / ".config"))
+    p = base / "claude_switcher"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _config_path() -> Path:
+    return _config_dir() / "projects.json"
+
+
+def cwd_key(cwd: str) -> str:
+    """Normalize a cwd into a stable dict key.
+
+    Windows paths are case-insensitive — lowercase to make the lookup stable
+    regardless of how psutil reports the drive letter. POSIX paths are
+    case-sensitive by convention, but we still lowercase for consistency
+    across platforms.
+    """
+    if not cwd:
+        return ""
+    return os.path.normpath(cwd).lower()
+
+
+class ProjectsConfig:
+    def __init__(self) -> None:
+        self.path = _config_path()
+        self.data: dict[str, dict] = {}
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            raw = self.path.read_text(encoding="utf-8")
+        except (FileNotFoundError, OSError):
+            return
+        try:
+            loaded = json.loads(raw)
+        except json.JSONDecodeError:
+            return
+        if isinstance(loaded, dict):
+            self.data = {
+                k: {**DEFAULT_PREFS, **v}
+                for k, v in loaded.items()
+                if isinstance(v, dict)
+            }
+
+    def save(self) -> None:
+        # Atomic write: temp file in the same dir, then replace.
+        fd, tmp_path = tempfile.mkstemp(
+            prefix=".projects-", suffix=".tmp", dir=str(self.path.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(self.data, f, indent=2, ensure_ascii=False)
+            os.replace(tmp_path, self.path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
+
+    def get(self, cwd_or_key: str) -> dict:
+        return {**DEFAULT_PREFS, **self.data.get(cwd_key(cwd_or_key), {})}
+
+    def set(self, cwd: str, prefs: dict) -> None:
+        key = cwd_key(cwd)
+        if not key:
+            return
+        merged = {**DEFAULT_PREFS, **prefs}
+        if merged == DEFAULT_PREFS:
+            self.data.pop(key, None)
+        else:
+            self.data[key] = merged
+        self.save()
+
+    def delete(self, key: str) -> None:
+        self.data.pop(key, None)
+        self.save()
+
+    def keys(self) -> list[str]:
+        return sorted(self.data.keys())
