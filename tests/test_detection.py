@@ -1,0 +1,219 @@
+"""Tests for switcher.detection — process matching, Session, scan."""
+
+import os
+
+import pytest
+
+from switcher.config import DEFAULT_PREFS
+from switcher.detection import (
+    Session, _is_claude_process, scan_sessions, session_key,
+)
+
+
+# ---- _is_claude_process ----------------------------------------------------
+
+class TestIsClaudeProcess:
+    def test_claude_exe(self, make_proc):
+        p = make_proc(111, "claude.exe", ["claude.exe", "--resume"])
+        assert _is_claude_process(p) is True
+
+    def test_claude_bin(self, make_proc):
+        p = make_proc(111, "claude", ["claude"])
+        assert _is_claude_process(p) is True
+
+    def test_node_cli_js_windows(self, make_proc):
+        p = make_proc(111, "node.exe",
+                      ["node", r"C:\Users\x\@anthropic-ai\claude-code\cli.js"])
+        assert _is_claude_process(p) is True
+
+    def test_node_cli_mjs_posix(self, make_proc):
+        p = make_proc(111, "node",
+                      ["node", "/home/x/@anthropic-ai/claude-code/cli.mjs"])
+        assert _is_claude_process(p) is True
+
+    def test_node_without_claude_is_not_matched(self, make_proc):
+        p = make_proc(111, "node.exe",
+                      ["node", "/home/x/some-other-tool/cli.js"])
+        assert _is_claude_process(p) is False
+
+    def test_unrelated_python_not_matched(self, make_proc):
+        p = make_proc(111, "python.exe", ["python", "-m", "other"])
+        assert _is_claude_process(p) is False
+
+    def test_python_running_claude_switcher_not_matched(self, make_proc):
+        """Regression: the switcher itself mentions 'claude' in argv."""
+        p = make_proc(111, "python.exe", ["python", "claude_switcher.py"])
+        assert _is_claude_process(p) is False
+
+    def test_self_pid_excluded(self, make_proc):
+        """The current process must never match, even if it looked like claude."""
+        p = make_proc(os.getpid(), "claude.exe", ["claude"])
+        assert _is_claude_process(p) is False
+
+
+# ---- Session ---------------------------------------------------------------
+
+def _session(**overrides):
+    base = dict(
+        pid=1, cwd="E:/Projects/Foo", window_handle=None,
+        window_title="", cpu_percent=0.0,
+    )
+    base.update(overrides)
+    return Session(**base)
+
+
+class TestSession:
+    def test_display_label_uses_override(self, default_prefs):
+        default_prefs["label"] = "Custom Name"
+        s = _session(prefs=default_prefs)
+        assert s.display_label == "Custom Name"
+
+    def test_display_label_falls_back_to_folder(self):
+        s = _session()
+        assert s.display_label == "Foo"
+
+    def test_folder_label_unknown_for_empty_cwd(self):
+        s = _session(cwd="")
+        assert s.folder_label == "(unknown)"
+
+    def test_color_stable_for_same_cwd(self):
+        a = _session(pid=1)
+        b = _session(pid=99)
+        assert a.color == b.color
+
+    def test_color_varies_with_cwd(self):
+        a = _session(cwd="E:/Projects/Foo")
+        b = _session(cwd="E:/Projects/Bar")
+        assert a.color != b.color
+
+    def test_color_override_wins(self, default_prefs):
+        default_prefs["color"] = "#abcdef"
+        s = _session(prefs=default_prefs)
+        assert s.color == "#abcdef"
+
+    def test_color_is_hex_string(self):
+        s = _session()
+        assert s.color.startswith("#")
+        assert len(s.color) == 7
+
+    def test_active_threshold(self):
+        assert _session(cpu_percent=4.99).active is False
+        assert _session(cpu_percent=5.0).active is True
+
+    def test_pinned_and_hidden_and_note_defaults(self):
+        s = _session()
+        assert s.pinned is False
+        assert s.hidden is False
+        assert s.note == ""
+
+    def test_pinned_override(self, default_prefs):
+        default_prefs["pinned"] = True
+        assert _session(prefs=default_prefs).pinned is True
+
+
+# ---- session_key -----------------------------------------------------------
+
+class TestSessionKey:
+    def test_stable_for_same_inputs(self):
+        s = _session(window_handle=100)
+        assert session_key(s) == session_key(s)
+
+    def test_differs_when_pid_differs(self):
+        a = _session(pid=1, window_handle=100)
+        b = _session(pid=2, window_handle=100)
+        assert session_key(a) != session_key(b)
+
+    def test_differs_when_handle_differs(self):
+        a = _session(window_handle=100)
+        b = _session(window_handle=200)
+        assert session_key(a) != session_key(b)
+
+    def test_empty_cwd_falls_back_to_pid_base(self):
+        s = _session(cwd="", pid=42, window_handle=None)
+        k = session_key(s)
+        assert "pid:42" in k
+
+
+# ---- scan_sessions ---------------------------------------------------------
+
+class FakeBackend:
+    """Simple backend that maps pid -> handle/title for tests."""
+
+    def __init__(self, mapping):
+        self.mapping = mapping
+
+    def find_window_for_pid(self, pid):
+        return self.mapping.get(pid, (None, ""))
+
+    def focus_window(self, handle):
+        pass
+
+
+def _mock_process_iter(monkeypatch, procs):
+    monkeypatch.setattr(
+        "switcher.detection.psutil.process_iter",
+        lambda attrs=None: list(procs),
+    )
+
+
+class TestScanSessions:
+    def test_detects_claude_processes(self, make_proc, cfg, monkeypatch):
+        claude = make_proc(100, "claude.exe", ["claude"],
+                           cwd="E:/Projects/Foo")
+        other = make_proc(200, "python.exe", ["python", "x.py"])
+        _mock_process_iter(monkeypatch, [claude, other])
+
+        backend = FakeBackend({100: (555, "win title")})
+        sessions = scan_sessions(cfg, backend)
+        assert len(sessions) == 1
+        assert sessions[0].pid == 100
+        assert sessions[0].window_handle == 555
+        assert sessions[0].window_title == "win title"
+
+    def test_deduplicates_by_window_handle(self, make_proc, cfg, monkeypatch):
+        """Two claude processes sharing one terminal collapse to one tile."""
+        a = make_proc(100, "node.exe",
+                      ["node", "/p/@anthropic-ai/claude-code/cli.js"],
+                      cwd="E:/Projects/Foo")
+        b = make_proc(101, "node.exe",
+                      ["node", "/p/@anthropic-ai/claude-code/cli.js"],
+                      cwd="E:/Projects/Foo")
+        _mock_process_iter(monkeypatch, [a, b])
+
+        backend = FakeBackend({100: (555, "shared"), 101: (555, "shared")})
+        sessions = scan_sessions(cfg, backend)
+        assert len(sessions) == 1
+
+    def test_sorts_pinned_first(self, make_proc, cfg, monkeypatch):
+        cfg.set("E:/Projects/Zeta", {"pinned": True})
+        a = make_proc(100, "claude.exe", ["claude"], cwd="E:/Projects/Alpha")
+        z = make_proc(200, "claude.exe", ["claude"], cwd="E:/Projects/Zeta")
+        _mock_process_iter(monkeypatch, [a, z])
+
+        backend = FakeBackend({100: (1, "a"), 200: (2, "z")})
+        sessions = scan_sessions(cfg, backend)
+        # Zeta is pinned, should sort first despite alpha.
+        assert [s.pid for s in sessions] == [200, 100]
+
+    def test_picks_up_session_prefs(self, make_proc, cfg, monkeypatch):
+        cfg.set("E:/Projects/Foo", {"icon": "🚀", "label": "Foo Project"})
+        p = make_proc(100, "claude.exe", ["claude"], cwd="E:/Projects/Foo")
+        _mock_process_iter(monkeypatch, [p])
+
+        backend = FakeBackend({100: (1, "w")})
+        sessions = scan_sessions(cfg, backend)
+        assert sessions[0].icon == "🚀"
+        assert sessions[0].display_label == "Foo Project"
+
+    def test_walks_parent_for_window(self, make_proc, cfg, monkeypatch):
+        """When the claude process has no window, walk parents."""
+        shell = make_proc(50, "bash.exe", ["bash"])
+        claude = make_proc(100, "claude.exe", ["claude"],
+                           cwd="E:/Projects/Foo", parent=shell)
+        _mock_process_iter(monkeypatch, [claude])
+
+        # Claude itself has no window; the shell does.
+        backend = FakeBackend({100: (None, ""), 50: (777, "terminal")})
+        sessions = scan_sessions(cfg, backend)
+        assert sessions[0].window_handle == 777
+        assert sessions[0].window_title == "terminal"

@@ -1,0 +1,182 @@
+"""Tests for switcher.backends — abstract interface and Linux/macOS backends.
+
+Windows backend isn't exercised here because it imports pywin32 unconditionally,
+which only works on Windows. Those tests would only meaningfully run on
+Windows against a live desktop session — covered by manual verification.
+"""
+
+import sys
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
+
+from switcher.backends.base import Backend
+
+
+# ---- Backend base ---------------------------------------------------------
+
+class TestBackendBase:
+    def test_is_abstract_in_spirit(self):
+        b = Backend()
+        with pytest.raises(NotImplementedError):
+            b.find_window_for_pid(1)
+        with pytest.raises(NotImplementedError):
+            b.focus_window(1)
+
+
+# ---- LinuxBackend ---------------------------------------------------------
+
+def _fake_run(stdout="", returncode=0):
+    """Build a fake subprocess.run that records calls and returns stdout."""
+    calls = []
+
+    def run(cmd, **kwargs):
+        calls.append((cmd, kwargs))
+        return SimpleNamespace(stdout=stdout, returncode=returncode)
+
+    return run, calls
+
+
+class TestLinuxBackend:
+    @pytest.fixture
+    def backend(self):
+        from switcher.backends.linux import LinuxBackend
+        b = LinuxBackend()
+        b.available = True  # force available regardless of host OS
+        return b
+
+    def test_parses_wmctrl_output(self, backend, monkeypatch):
+        sample = (
+            "0x02000003 -1 1234 host xterm — some/path\n"
+            "0x02000004  0 4321 host Firefox\n"
+        )
+        run, _ = _fake_run(stdout=sample)
+        monkeypatch.setattr("switcher.backends.linux.subprocess.run", run)
+
+        handle, title = backend.find_window_for_pid(4321)
+        assert handle == 0x02000004
+        assert title == "Firefox"
+
+    def test_unknown_pid_returns_none(self, backend, monkeypatch):
+        sample = "0x02000003 -1 1234 host xterm\n"
+        run, _ = _fake_run(stdout=sample)
+        monkeypatch.setattr("switcher.backends.linux.subprocess.run", run)
+
+        handle, title = backend.find_window_for_pid(9999)
+        assert handle is None
+        assert title == ""
+
+    def test_skips_malformed_lines(self, backend, monkeypatch):
+        sample = (
+            "malformed line\n"
+            "0x02000003 -1 1234 host xterm\n"
+            "\n"
+        )
+        run, _ = _fake_run(stdout=sample)
+        monkeypatch.setattr("switcher.backends.linux.subprocess.run", run)
+
+        handle, _title = backend.find_window_for_pid(1234)
+        assert handle == 0x02000003
+
+    def test_unavailable_returns_none(self, monkeypatch):
+        from switcher.backends.linux import LinuxBackend
+        b = LinuxBackend()
+        b.available = False
+        # Should short-circuit and not invoke subprocess.
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.run",
+            lambda *a, **k: calls.append((a, k)) or SimpleNamespace(
+                stdout="", returncode=1))
+        assert b.find_window_for_pid(1) == (None, "")
+        b.focus_window(1)
+        assert calls == []
+
+    def test_focus_invokes_wmctrl_with_hex(self, backend, monkeypatch):
+        run, calls = _fake_run()
+        monkeypatch.setattr("switcher.backends.linux.subprocess.run", run)
+        backend.focus_window(0x02000004)
+        assert len(calls) == 1
+        cmd = calls[0][0]
+        assert cmd[0] == "wmctrl"
+        assert cmd[1:3] == ["-i", "-a"]
+        assert cmd[3] == hex(0x02000004)
+
+    def test_subprocess_error_swallowed(self, backend, monkeypatch):
+        def raising(*a, **k):
+            raise OSError("boom")
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.run", raising)
+        # Neither call should raise.
+        assert backend.find_window_for_pid(1) == (None, "")
+        backend.focus_window(1)
+
+
+# ---- MacOSBackend ---------------------------------------------------------
+
+class TestMacOSBackend:
+    @pytest.fixture
+    def backend(self):
+        from switcher.backends.macos import MacOSBackend
+        b = MacOSBackend()
+        b.available = True
+        return b
+
+    def test_find_returns_pid_as_handle(self, backend, monkeypatch):
+        run, _ = _fake_run(stdout="Terminal\n", returncode=0)
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        handle, title = backend.find_window_for_pid(555)
+        assert handle == 555
+        assert title == "Terminal"
+
+    def test_find_returns_none_on_osascript_error(self, backend, monkeypatch):
+        run, _ = _fake_run(stdout="", returncode=1)
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        handle, title = backend.find_window_for_pid(555)
+        assert handle is None
+        assert title == ""
+
+    def test_focus_invokes_osascript_with_pid(self, backend, monkeypatch):
+        run, calls = _fake_run()
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        backend.focus_window(4242)
+        assert len(calls) == 1
+        cmd = calls[0][0]
+        assert cmd[0] == "osascript"
+        assert "-e" in cmd
+        script = cmd[-1]
+        assert "4242" in script
+        assert "frontmost" in script
+
+    def test_unavailable_is_noop(self, monkeypatch):
+        from switcher.backends.macos import MacOSBackend
+        b = MacOSBackend()
+        b.available = False
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.run",
+            lambda *a, **k: calls.append(a) or SimpleNamespace(
+                stdout="", returncode=0))
+        assert b.find_window_for_pid(1) == (None, "")
+        b.focus_window(1)
+        assert calls == []
+
+
+# ---- get_backend dispatch -------------------------------------------------
+
+class TestGetBackend:
+    def test_returns_backend_instance(self):
+        from switcher.backends import get_backend
+        b = get_backend()
+        assert isinstance(b, Backend)
+
+    def test_platform_matches(self):
+        from switcher.backends import get_backend
+        b = get_backend()
+        if sys.platform == "win32":
+            assert b.platform_name == "windows"
+        elif sys.platform == "darwin":
+            assert b.platform_name == "darwin"
+        else:
+            assert b.platform_name == "linux"

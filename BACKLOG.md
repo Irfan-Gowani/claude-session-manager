@@ -25,8 +25,18 @@ accumulating stale notes.
     `x-terminal-emulator` per platform, with a per-user override.
   - `+ Add project…` directory picker for new folders with no prior session.
 
-- **Tests.** Add `pytest` covering `cwd_key`, `ProjectsConfig.set/get/delete`,
-  `Session.color`/`display_label`, `_is_claude_process`. No UI tests yet.
+- **Enable Gitea Actions + register a runner.** Workflow file
+  `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu. Requires
+  (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
+  (b) at least one `act_runner` registered to the instance. Until that's
+  done, pushes succeed but no CI job runs.
+
+- **Grow test coverage with each feature.** Foundation is in `tests/`
+  (60 tests, ~0.4s). UI tests (`switcher/ui.py`) and the Windows backend
+  are deliberately uncovered — add them when cross-platform verification
+  lands or when the UI logic grows more than trivial. Pre-commit hook
+  (`.githooks/pre-commit`) enforces that the suite stays green; enable
+  per-clone with `git config core.hooksPath .githooks`.
 
 - **README.md** with install steps, a screenshot, Windows-only note (until
   cross-platform lands), config-file location, and keyboard shortcuts.
