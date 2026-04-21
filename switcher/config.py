@@ -14,6 +14,10 @@ CPU_ACTIVE_THRESHOLD = 5.0
 
 
 DEFAULT_PREFS: dict = {
+    # Metadata — preserved from the first time we saw the project so the UI
+    # can display the original path casing even after the session exits.
+    "cwd": "",
+    # User-customizable fields.
     "icon": "",
     "label": "",
     "color": "",
@@ -21,6 +25,11 @@ DEFAULT_PREFS: dict = {
     "hidden": False,
     "note": "",
 }
+
+
+# Fields that count for the "is this entry all defaults?" check. `cwd` is
+# metadata: a record of which folder this key refers to, not a user preference.
+_METADATA_FIELDS = {"cwd"}
 
 
 def _config_dir() -> Path:
@@ -98,12 +107,38 @@ class ProjectsConfig:
         key = cwd_key(cwd)
         if not key:
             return
-        merged = {**DEFAULT_PREFS, **prefs}
-        if merged == DEFAULT_PREFS:
+        merged = {**DEFAULT_PREFS, **prefs, "cwd": cwd}
+        # If every user-facing field matches defaults, drop the entry.
+        # Metadata fields (`cwd`) don't count toward this check.
+        user_fields = {k: v for k, v in merged.items()
+                       if k not in _METADATA_FIELDS}
+        default_user_fields = {k: v for k, v in DEFAULT_PREFS.items()
+                               if k not in _METADATA_FIELDS}
+        if user_fields == default_user_fields:
             self.data.pop(key, None)
         else:
             self.data[key] = merged
         self.save()
+
+    def touch(self, cwd: str) -> None:
+        """Register a cwd in the config if it isn't already there.
+
+        Called by the scanner whenever a running Claude session is found, so
+        that the project persists (as a dormant entry) after the session
+        exits. Never overwrites existing prefs — only adds a default entry
+        when missing, and backfills `cwd` (original case) for legacy entries
+        written before that field existed.
+        """
+        key = cwd_key(cwd)
+        if not key:
+            return
+        existing = self.data.get(key)
+        if existing is None:
+            self.data[key] = {**DEFAULT_PREFS, "cwd": cwd}
+            self.save()
+        elif not existing.get("cwd"):
+            existing["cwd"] = cwd
+            self.save()
 
     def delete(self, key: str) -> None:
         self.data.pop(key, None)

@@ -277,3 +277,41 @@ class TestScanSessions:
         assert len(sessions) == 1
         assert sessions[0].state == "dormant"
         assert sessions[0].display_label == "Solo"
+
+    def test_scan_touches_running_cwds(self, make_proc, cfg, monkeypatch):
+        """Running session's cwd is auto-registered for post-exit persistence."""
+        assert cfg.keys() == []
+        foo = make_proc(100, "claude.exe", ["claude"],
+                        cwd="E:/Projects/FreshFolder")
+        _mock_process_iter(monkeypatch, [foo])
+
+        backend = FakeBackend({100: (555, "w")})
+        scan_sessions(cfg, backend)
+        # After the scan, the config should know about FreshFolder so a
+        # subsequent exit leaves it as a dormant entry.
+        assert len(cfg.keys()) == 1
+        assert cfg.get("E:/Projects/FreshFolder")["cwd"] == \
+            "E:/Projects/FreshFolder"
+
+    def test_dormant_after_session_exit(self, make_proc, cfg, monkeypatch):
+        """Full lifecycle: session starts → scan → session exits → still dormant."""
+        # Scan 1: claude running.
+        claude = make_proc(100, "claude.exe", ["claude"],
+                           cwd="E:/Projects/Ephemeral")
+        _mock_process_iter(monkeypatch, [claude])
+        backend = FakeBackend({100: (555, "w")})
+        s1 = scan_sessions(cfg, backend)
+        assert [s.state for s in s1] == ["running"]
+
+        # Scan 2: no processes (user /exit-ed).
+        _mock_process_iter(monkeypatch, [])
+        s2 = scan_sessions(cfg, backend)
+        assert len(s2) == 1
+        assert s2[0].state == "dormant"
+        assert s2[0].cwd == "E:/Projects/Ephemeral"
+
+    def test_dormant_preserves_original_case(self, cfg, monkeypatch):
+        cfg.set("E:/Projects/MixedCase", {"icon": "🚀"})
+        _mock_process_iter(monkeypatch, [])
+        sessions = scan_sessions(cfg, FakeBackend({}))
+        assert sessions[0].cwd == "E:/Projects/MixedCase"

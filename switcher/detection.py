@@ -195,20 +195,32 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
 
     result = list(by_handle.values()) + loose
 
-    # Fold in dormant entries: projects the user has customized that
-    # aren't currently running. Each shows up as a Session with pid=0 so
+    # Register running projects in the config so they persist as dormant
+    # entries after the session exits. touch() is a no-op when the key is
+    # already present (aside from backfilling original-case cwd on legacy
+    # entries), so the steady-state cost is zero writes.
+    for s in result:
+        if s.cwd:
+            config.touch(s.cwd)
+
+    # Fold in dormant entries: every project the config knows about that
+    # isn't currently running. Each shows up as a Session with pid=0 so
     # the UI can offer a Launch action.
     running_keys = {cwd_key(s.cwd) for s in result if s.cwd}
     for key in config.keys():
         if key in running_keys:
             continue
+        prefs = config.get(key)
+        # Prefer the original-case cwd when we have it; fall back to the
+        # lowercased key for entries saved before the field existed.
+        display_cwd = prefs.get("cwd") or key
         result.append(Session(
             pid=0,
-            cwd=key,
+            cwd=display_cwd,
             window_handle=None,
             window_title="",
             cpu_percent=0.0,
-            prefs=config.get(key),
+            prefs=prefs,
         ))
 
     result.sort(key=lambda s: (0 if s.pinned else 1, s.display_label.lower()))

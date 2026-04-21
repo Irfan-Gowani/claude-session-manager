@@ -54,7 +54,50 @@ class TestProjectsConfigBasics:
     def test_set_all_defaults_removes_entry(self, cfg):
         cfg.set("E:/Projects/Foo", {"icon": "🚀"})
         assert len(cfg.keys()) == 1
+        # `cwd` is metadata and doesn't count toward "all defaults".
         cfg.set("E:/Projects/Foo", dict(DEFAULT_PREFS))
+        assert cfg.keys() == []
+
+    def test_set_preserves_original_case_in_cwd_field(self, cfg):
+        cfg.set("E:/Projects/MixedCase", {"icon": "🚀"})
+        key = cfg.keys()[0]
+        assert key == key.lower()  # key is normalized
+        assert cfg.get(key)["cwd"] == "E:/Projects/MixedCase"
+
+    def test_touch_adds_missing_entry(self, cfg):
+        cfg.touch("E:/Projects/New")
+        assert len(cfg.keys()) == 1
+        got = cfg.get("E:/Projects/New")
+        assert got["cwd"] == "E:/Projects/New"
+        assert got["icon"] == ""
+        assert got["pinned"] is False
+
+    def test_touch_is_noop_for_existing_entry(self, cfg):
+        cfg.set("E:/Projects/Foo", {"icon": "🚀"})
+        # Touching an existing entry must not clobber user prefs.
+        cfg.touch("E:/Projects/Foo")
+        assert cfg.get("E:/Projects/Foo")["icon"] == "🚀"
+
+    def test_touch_backfills_missing_cwd_field(self, tmp_path, monkeypatch):
+        """Legacy entries saved before `cwd` existed get backfilled."""
+        config_file = tmp_path / "projects.json"
+        import json
+        # Simulate legacy file: entry without a "cwd" field. Use the same
+        # key format the live code produces so lookups match on this platform.
+        stored_key = cwd_key("E:/Projects/Legacy")
+        legacy = {stored_key: {"icon": "🚀"}}
+        config_file.write_text(json.dumps(legacy), encoding="utf-8")
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        c = ProjectsConfig()
+        assert c.get("E:/Projects/Legacy")["cwd"] == ""  # before touch
+        c.touch("E:/Projects/Legacy")
+        assert c.get("E:/Projects/Legacy")["cwd"] == "E:/Projects/Legacy"
+        # Icon preserved.
+        assert c.get("E:/Projects/Legacy")["icon"] == "🚀"
+
+    def test_touch_empty_cwd_is_noop(self, cfg):
+        cfg.touch("")
         assert cfg.keys() == []
 
     def test_delete_by_key(self, cfg):
