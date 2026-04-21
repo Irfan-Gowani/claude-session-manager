@@ -133,7 +133,8 @@ class Tile:
         # Context-window % indicator (running tiles only). Packed to the
         # left of ⋯ when visible; hidden otherwise. Colored by how full.
         self.ctx_lbl = tk.Label(self.title_row, text="",
-                                fg=FG_FAINT, bg=TILE_BG, font=app.sub_font)
+                                fg=FG_FAINT, bg=TILE_BG,
+                                font=("Segoe UI", 10, "bold"))
 
         self.cwd_lbl = tk.Label(self.body, text="", fg=FG_DIM, bg=TILE_BG,
                                 font=app.sub_font, anchor="w",
@@ -288,12 +289,14 @@ class Tile:
         if (session.state == "running"
                 and session.context_percent is not None):
             pct = session.context_percent
-            if pct >= 90:
-                ctx_fg = "#ef4444"   # red  — consider /compact
-            elif pct >= 70:
-                ctx_fg = "#f59e0b"   # amber — getting full
+            if pct >= 100:
+                ctx_fg = "#991b1b"   # dark red — full
+            elif pct >= 81:
+                ctx_fg = "#ef4444"   # red       — near full
+            elif pct >= 61:
+                ctx_fg = "#f59e0b"   # amber     — getting full
             else:
-                ctx_fg = FG_FAINT     # muted — normal
+                ctx_fg = "#10b981"   # green     — plenty of room
             self.ctx_lbl.configure(text=f"{pct}%", fg=ctx_fg,
                                    bg=self._base_bg)
             if not self.ctx_lbl.winfo_ismapped():
