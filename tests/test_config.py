@@ -5,7 +5,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from switcher.config import (
-    DEFAULT_PREFS, ProjectsConfig, cwd_key, is_generic_cwd,
+    DEFAULT_PREFS, ProjectsConfig, cwd_key, has_claude_sessions,
+    is_generic_cwd,
 )
 
 
@@ -31,6 +32,50 @@ class TestCwdKey:
     def test_strips_trailing_separator(self):
         # normpath removes a trailing separator; both should key the same.
         assert cwd_key("foo/bar/") == cwd_key("foo/bar")
+
+
+class TestHasClaudeSessions:
+    def _stub_home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config.Path.home",
+            classmethod(lambda cls: tmp_path))
+
+    def test_empty_cwd(self):
+        assert has_claude_sessions("") is False
+
+    def test_no_project_dir(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        # No ~/.claude/projects at all.
+        assert has_claude_sessions("E:\\Projects\\Never") is False
+
+    def test_project_dir_without_jsonl(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        encoded = "E--Projects-Empty"
+        project_dir = tmp_path / ".claude" / "projects" / encoded
+        project_dir.mkdir(parents=True)
+        # Some other file, but no .jsonl session transcript.
+        (project_dir / "notes.txt").write_text("x", encoding="utf-8")
+        assert has_claude_sessions("E:\\Projects\\Empty") is False
+
+    def test_project_dir_with_jsonl(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        encoded = "E--Projects-Real"
+        project_dir = tmp_path / ".claude" / "projects" / encoded
+        project_dir.mkdir(parents=True)
+        (project_dir / "abc.jsonl").write_text("{}", encoding="utf-8")
+        assert has_claude_sessions("E:\\Projects\\Real") is True
+
+    def test_encoding_replaces_underscore_and_slashes(self, tmp_path,
+                                                     monkeypatch):
+        """Regression on the Claude encoding: every non-alphanumeric char
+        in the cwd becomes a dash in the project-dir name."""
+        self._stub_home(tmp_path, monkeypatch)
+        cwd = "E:\\Projects\\python\\claude_projects"
+        encoded = "E--Projects-python-claude-projects"
+        project_dir = tmp_path / ".claude" / "projects" / encoded
+        project_dir.mkdir(parents=True)
+        (project_dir / "s.jsonl").write_text("{}", encoding="utf-8")
+        assert has_claude_sessions(cwd) is True
 
 
 class TestIsGenericCwd:

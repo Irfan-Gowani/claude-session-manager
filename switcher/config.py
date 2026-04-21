@@ -91,6 +91,34 @@ def cwd_key(cwd: str) -> str:
     return os.path.normpath(cwd).lower()
 
 
+def has_claude_sessions(cwd: str) -> bool:
+    """True if Claude Code has stored session transcripts for `cwd`.
+
+    Claude Code keeps per-project sessions under
+    `~/.claude/projects/<encoded>/*.jsonl`, where the encoding is simply
+    every non-alphanumeric character of the absolute path replaced with
+    a dash. E.g.:
+      `E:\\Projects\\foo_bar` → `E--Projects-foo-bar`
+      `/home/user/project`    → `-home-user-project`
+
+    Returns False when there's no project dir or when the dir exists but
+    contains no `.jsonl` session file — there's nothing for `claude
+    --resume` to show in either case.
+    """
+    if not cwd:
+        return False
+    import re
+    encoded = re.sub(r"[^A-Za-z0-9]", "-", cwd)
+    project_dir = Path.home() / ".claude" / "projects" / encoded
+    if not project_dir.is_dir():
+        return False
+    try:
+        return any(p.suffix == ".jsonl" and p.is_file()
+                   for p in project_dir.iterdir())
+    except OSError:
+        return False
+
+
 def is_generic_cwd(cwd: str) -> bool:
     """True for "too generic" directories we don't want auto-registered.
 

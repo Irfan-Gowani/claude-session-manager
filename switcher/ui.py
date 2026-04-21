@@ -11,6 +11,7 @@ from typing import Optional
 from switcher.backends import Backend, get_backend
 from switcher.config import (
     DEFAULT_PREFS, REFRESH_MS, ProjectsConfig, cwd_key,
+    has_claude_sessions,
 )
 from switcher.detection import Session, scan_sessions, session_key
 
@@ -1167,16 +1168,20 @@ class App:
             menu.add_command(
                 label="Launch session here",
                 command=lambda: self.launch_session(session))
-            menu.add_command(
-                label="Resume a previous session here",
-                command=lambda: self.launch_session(session, resume=True))
+            if has_claude_sessions(session.cwd):
+                menu.add_command(
+                    label="Resume a previous session here",
+                    command=lambda: self.launch_session(session,
+                                                        resume=True))
         else:  # dormant
             menu.add_command(
                 label="Launch session here",
                 command=lambda: self.launch_session(session))
-            menu.add_command(
-                label="Resume a previous session here",
-                command=lambda: self.launch_session(session, resume=True))
+            if has_claude_sessions(session.cwd):
+                menu.add_command(
+                    label="Resume a previous session here",
+                    command=lambda: self.launch_session(session,
+                                                        resume=True))
 
         menu.add_separator()
         menu.add_command(label="Open folder",
