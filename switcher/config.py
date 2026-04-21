@@ -159,31 +159,46 @@ def _latest_jsonl(project_dir):
     return best
 
 
-def _read_last_assistant(jsonl_path):
-    """Pull the most recent assistant message's data from a JSONL.
+def _read_last_state(jsonl_path):
+    """Tail-read a session JSONL and extract two facts:
 
-    Tail-reads the last chunk for efficiency so we don't parse 1000+ lines
-    every refresh. Returns None if no assistant record is found. Includes
-    `stop_reason` so callers can distinguish end-of-turn from a pending
-    tool-use awaiting a permission decision.
+      last_convo:  the last *conversation* record (role == 'assistant' or
+                   'user'), with {role, stop_reason}. Used to decide
+                   whether a tool_use is still pending or has been
+                   answered by a following user tool_result.
+
+      last_usage:  the last assistant record with a usage block, carrying
+                   model + token counts for context_percent.
+
+    These are distinct because after the user approves a Yes/No prompt
+    Claude emits a user-role tool_result record FIRST, before writing
+    the next assistant turn. If we only looked at the last assistant we'd
+    still see the stale tool_use stop_reason and keep blinking.
+
+    Only msg.role ∈ {'assistant', 'user'} counts for last_convo —
+    telemetry records (file-history-snapshot, queue-operation, etc.)
+    appear after real messages and must be skipped.
+
+    Returns (last_convo, last_usage); each may be None independently.
     """
     try:
         size = jsonl_path.stat().st_size
     except OSError:
-        return None
+        return None, None
     if size == 0:
-        return None
+        return None, None
     chunk = min(size, 65536)
     try:
         with jsonl_path.open("rb") as f:
             if size > chunk:
                 f.seek(-chunk, 2)
-                # Drop the partial first line from a mid-file seek.
-                f.readline()
+                f.readline()  # drop the partial first line after seek
             raw = f.read().decode("utf-8", errors="ignore")
     except OSError:
-        return None
+        return None, None
 
+    last_convo = None
+    last_usage = None
     for line in reversed(raw.splitlines()):
         line = line.strip()
         if not line:
@@ -193,19 +208,30 @@ def _read_last_assistant(jsonl_path):
         except json.JSONDecodeError:
             continue
         msg = obj.get("message") or {}
-        if not isinstance(msg, dict) or msg.get("role") != "assistant":
+        if not isinstance(msg, dict):
             continue
-        usage = msg.get("usage") or {}
-        return {
-            "model": msg.get("model", ""),
-            "stop_reason": msg.get("stop_reason", "") or "",
-            "input_tokens": int(usage.get("input_tokens", 0) or 0),
-            "cache_creation":
-                int(usage.get("cache_creation_input_tokens", 0) or 0),
-            "cache_read":
-                int(usage.get("cache_read_input_tokens", 0) or 0),
-        }
-    return None
+        role = msg.get("role", "")
+        if role not in ("assistant", "user"):
+            continue
+        if last_convo is None:
+            last_convo = {
+                "role": role,
+                "stop_reason": msg.get("stop_reason", "") or "",
+            }
+        if last_usage is None and role == "assistant":
+            usage = msg.get("usage") or {}
+            if usage:
+                last_usage = {
+                    "model": msg.get("model", ""),
+                    "input_tokens": int(usage.get("input_tokens", 0) or 0),
+                    "cache_creation":
+                        int(usage.get("cache_creation_input_tokens", 0) or 0),
+                    "cache_read":
+                        int(usage.get("cache_read_input_tokens", 0) or 0),
+                }
+        if last_convo is not None and last_usage is not None:
+            break
+    return last_convo, last_usage
 
 
 # Idle threshold below which we consider the session "working" (actively
@@ -244,20 +270,35 @@ def session_status(cwd: str):
     if cached is not None and cached[0] == mtime:
         base = cached[1]
     else:
-        usage = _read_last_assistant(jsonl)
-        if not usage:
+        last_convo, last_usage = _read_last_state(jsonl)
+        if last_convo is None and last_usage is None:
             _context_cache[key] = (mtime, None)
             return None
-        tokens = (usage["input_tokens"]
-                  + usage["cache_creation"]
-                  + usage["cache_read"])
-        limit = _limit_for_model(usage["model"], tokens)
         pct = None
-        if limit > 0:
-            pct = int(round(100.0 * tokens / limit))
-            pct = max(0, min(100, pct))
-        base = {"context_percent": pct,
-                "stop_reason": usage["stop_reason"]}
+        if last_usage:
+            tokens = (last_usage["input_tokens"]
+                      + last_usage["cache_creation"]
+                      + last_usage["cache_read"])
+            limit = _limit_for_model(last_usage["model"], tokens)
+            if limit > 0:
+                pct = int(round(100.0 * tokens / limit))
+                pct = max(0, min(100, pct))
+        base = {
+            "context_percent": pct,
+            # Only flag a pending tool-use prompt when the file's last
+            # conversation record is an assistant with stop_reason=tool_use.
+            # A later user record (tool_result) means the prompt was
+            # answered even if Claude's next assistant turn hasn't been
+            # written yet.
+            "pending_tool_use": (
+                last_convo is not None
+                and last_convo["role"] == "assistant"
+                and last_convo["stop_reason"] == "tool_use"
+            ),
+            "last_stop_reason": (
+                last_convo.get("stop_reason", "") if last_convo else ""
+            ),
+        }
         _context_cache[key] = (mtime, base)
 
     if base is None:
@@ -266,14 +307,14 @@ def session_status(cwd: str):
     idle = max(0.0, time.time() - mtime)
     if idle < _WORKING_IDLE_THRESHOLD_S:
         state = "working"
-    elif base.get("stop_reason") == "tool_use":
+    elif base.get("pending_tool_use"):
         state = "awaiting_permission"
     else:
         state = "done"
 
     return {
         "context_percent": base.get("context_percent"),
-        "stop_reason": base.get("stop_reason", ""),
+        "stop_reason": base.get("last_stop_reason", ""),
         "idle_seconds": idle,
         "activity_state": state,
     }

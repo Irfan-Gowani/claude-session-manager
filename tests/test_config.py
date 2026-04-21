@@ -241,12 +241,18 @@ class TestActivityState:
 
     def _write(self, path, stop_reason, model="claude-opus-4-7"):
         import json
-        record = {"message": {"role": "assistant", "model": model,
+        record = {"type": "assistant",
+                  "message": {"role": "assistant", "model": model,
                               "stop_reason": stop_reason,
                               "usage": {"input_tokens": 0,
                                         "cache_creation_input_tokens": 0,
                                         "cache_read_input_tokens": 1000}}}
         path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+    def _write_lines(self, path, records):
+        import json
+        path.write_text("\n".join(json.dumps(r) for r in records) + "\n",
+                        encoding="utf-8")
 
     def _age_file(self, path, seconds: float) -> None:
         """Backdate a file's mtime by `seconds`."""
@@ -295,6 +301,65 @@ class TestActivityState:
         self._write(f, stop_reason="stop_sequence")
         self._age_file(f, 5.0)
         assert activity_state("E:\\Projects\\Stop") == "done"
+
+    def test_done_when_user_tool_result_follows_tool_use(
+            self, tmp_path, monkeypatch):
+        """After the user answers Yes/No, Claude writes a user-role
+        tool_result record BEFORE its next assistant turn. If we only
+        looked at the last assistant, we'd still see stop_reason=tool_use
+        and keep blinking. The fix reads the last conversation record
+        (any role) — a user record after the tool_use means the prompt
+        was answered."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Answered"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        # The assistant record (tool_use) plus a subsequent user
+        # tool_result and some telemetry that must be skipped.
+        self._write_lines(f, [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "stop_reason": "tool_use",
+                         "usage": {"input_tokens": 0,
+                                   "cache_creation_input_tokens": 0,
+                                   "cache_read_input_tokens": 1000}}},
+            {"type": "user",
+             "message": {"role": "user",
+                         "content": [{"type": "tool_result",
+                                      "tool_use_id": "x"}]}},
+            # Telemetry trailing records must not fool the scan.
+            {"type": "file-history-snapshot"},
+            {"type": "queue-operation"},
+        ])
+        self._age_file(f, 5.0)
+        # Last conversation record is user-role tool_result → the
+        # permission prompt has been answered → state is "done",
+        # NOT "awaiting_permission".
+        assert activity_state("E:\\Projects\\Answered") == "done"
+
+    def test_awaiting_when_tool_use_is_the_last_convo_record(
+            self, tmp_path, monkeypatch):
+        """Even with trailing telemetry after a tool_use assistant
+        message, state must still classify as awaiting_permission."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Trailing"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write_lines(f, [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "stop_reason": "tool_use",
+                         "usage": {"input_tokens": 0,
+                                   "cache_creation_input_tokens": 0,
+                                   "cache_read_input_tokens": 1000}}},
+            {"type": "file-history-snapshot"},
+            {"type": "queue-operation"},
+        ])
+        self._age_file(f, 5.0)
+        assert activity_state("E:\\Projects\\Trailing") \
+            == "awaiting_permission"
 
     def test_session_status_includes_all_fields(self, tmp_path, monkeypatch):
         self._stub_home(tmp_path, monkeypatch)
