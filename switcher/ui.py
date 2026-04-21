@@ -130,6 +130,11 @@ class Tile:
                                  cursor="hand2", padx=4)
         self.dots_lbl.pack(side="right")
 
+        # Context-window % indicator (running tiles only). Packed to the
+        # left of ⋯ when visible; hidden otherwise. Colored by how full.
+        self.ctx_lbl = tk.Label(self.title_row, text="",
+                                fg=FG_FAINT, bg=TILE_BG, font=app.sub_font)
+
         self.cwd_lbl = tk.Label(self.body, text="", fg=FG_DIM, bg=TILE_BG,
                                 font=app.sub_font, anchor="w",
                                 wraplength=380, justify="left")
@@ -278,6 +283,24 @@ class Tile:
             self.hidden_lbl.pack(side="left")
         else:
             self.hidden_lbl.pack_forget()
+
+        # Context-window % (running sessions only).
+        if (session.state == "running"
+                and session.context_percent is not None):
+            pct = session.context_percent
+            if pct >= 90:
+                ctx_fg = "#ef4444"   # red  — consider /compact
+            elif pct >= 70:
+                ctx_fg = "#f59e0b"   # amber — getting full
+            else:
+                ctx_fg = FG_FAINT     # muted — normal
+            self.ctx_lbl.configure(text=f"{pct}%", fg=ctx_fg,
+                                   bg=self._base_bg)
+            if not self.ctx_lbl.winfo_ismapped():
+                self.ctx_lbl.pack(side="right", padx=(0, 6),
+                                  before=self.dots_lbl)
+        else:
+            self.ctx_lbl.pack_forget()
 
         self.cwd_lbl.configure(
             text=(session.cwd or "(cwd unavailable)"),
@@ -1114,7 +1137,8 @@ class App:
     def _signature(self, sessions: list[Session]) -> tuple:
         return tuple(
             (session_key(s), s.active, s.display_label, s.color, s.icon,
-             s.pinned, s.hidden, s.note, s.window_title)
+             s.pinned, s.hidden, s.note, s.window_title,
+             s.context_percent)
             for s in sessions
         )
 

@@ -91,6 +91,162 @@ def cwd_key(cwd: str) -> str:
     return os.path.normpath(cwd).lower()
 
 
+def _claude_project_dir(cwd: str):
+    """Claude Code's session-folder path for `cwd`, or None for empty.
+
+    Encoding: every non-alphanumeric character in the absolute path becomes
+    a dash (e.g. E:\\Projects\\foo_bar → E--Projects-foo-bar).
+    """
+    if not cwd:
+        return None
+    import re
+    encoded = re.sub(r"[^A-Za-z0-9]", "-", cwd)
+    return Path.home() / ".claude" / "projects" / encoded
+
+
+# Known Claude Code model IDs with extended context windows. Any model not
+# listed falls back to _DEFAULT_CONTEXT_LIMIT (standard 200K). Models whose
+# IDs suffix "[1m]" are treated as 1M even if unlisted — future-proofing.
+_MODEL_CONTEXT_LIMITS: dict[str, int] = {
+    "claude-opus-4-7[1m]": 1_000_000,
+    "claude-opus-4-6[1m]": 1_000_000,
+    "claude-sonnet-4-6[1m]": 1_000_000,
+}
+_DEFAULT_CONTEXT_LIMIT = 200_000
+
+
+def _limit_for_model(model: str, tokens: int = 0) -> int:
+    """Context-window size in tokens for `model`.
+
+    The model ID stored in the JSONL does not encode the 1M-extended
+    variant (Claude Code shows `[1m]` as a display suffix only). We can't
+    always tell from the ID alone, so we also fall back to a heuristic:
+    if the session's measured token usage already exceeds the standard
+    200K, it must physically be on a 1M window — upgrade the limit.
+    """
+    if model in _MODEL_CONTEXT_LIMITS:
+        return _MODEL_CONTEXT_LIMITS[model]
+    if model and "[1m]" in model.lower():
+        return 1_000_000
+    if tokens > _DEFAULT_CONTEXT_LIMIT:
+        return 1_000_000
+    return _DEFAULT_CONTEXT_LIMIT
+
+
+# Cache keyed by jsonl path: (mtime_at_last_read, pct_we_computed_then).
+# Reading a 1k+-line jsonl on every 2.5s refresh is wasteful when the file
+# hasn't changed; mtime is a cheap shortcut to "nothing new to compute".
+_context_cache: dict = {}
+
+
+def _latest_jsonl(project_dir):
+    """Return the most recently-modified .jsonl under `project_dir`, or None."""
+    if not project_dir or not project_dir.is_dir():
+        return None
+    best = None
+    best_mtime = -1.0
+    try:
+        for p in project_dir.iterdir():
+            if p.suffix != ".jsonl" or not p.is_file():
+                continue
+            m = p.stat().st_mtime
+            if m > best_mtime:
+                best_mtime = m
+                best = p
+    except OSError:
+        return None
+    return best
+
+
+def _read_last_assistant_usage(jsonl_path):
+    """Pull the most recent assistant message's (model, usage) from a JSONL.
+
+    Tail-reads the last chunk for efficiency so we don't parse 1000+ lines
+    every refresh. Returns None if no assistant-with-usage record is found.
+    """
+    try:
+        size = jsonl_path.stat().st_size
+    except OSError:
+        return None
+    if size == 0:
+        return None
+    chunk = min(size, 65536)
+    try:
+        with jsonl_path.open("rb") as f:
+            if size > chunk:
+                f.seek(-chunk, 2)
+                # Drop the partial first line from a mid-file seek.
+                f.readline()
+            raw = f.read().decode("utf-8", errors="ignore")
+    except OSError:
+        return None
+
+    for line in reversed(raw.splitlines()):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        msg = obj.get("message") or {}
+        if not isinstance(msg, dict) or msg.get("role") != "assistant":
+            continue
+        usage = msg.get("usage") or {}
+        if not usage:
+            continue
+        return {
+            "model": msg.get("model", ""),
+            "input_tokens": int(usage.get("input_tokens", 0) or 0),
+            "cache_creation":
+                int(usage.get("cache_creation_input_tokens", 0) or 0),
+            "cache_read":
+                int(usage.get("cache_read_input_tokens", 0) or 0),
+        }
+    return None
+
+
+def context_percent(cwd: str):
+    """Approximate context-window % for the most recent Claude session in
+    `cwd`, rounded to an integer 0-100. Returns None when unavailable
+    (no session yet, no jsonl, no assistant turn recorded).
+
+    Mtime-cached: successive calls on an unchanged file are O(1).
+    """
+    project_dir = _claude_project_dir(cwd)
+    if project_dir is None:
+        return None
+    jsonl = _latest_jsonl(project_dir)
+    if jsonl is None:
+        return None
+
+    try:
+        mtime = jsonl.stat().st_mtime
+    except OSError:
+        return None
+
+    key = str(jsonl)
+    cached = _context_cache.get(key)
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
+
+    usage = _read_last_assistant_usage(jsonl)
+    if not usage:
+        _context_cache[key] = (mtime, None)
+        return None
+
+    tokens = (usage["input_tokens"]
+              + usage["cache_creation"]
+              + usage["cache_read"])
+    limit = _limit_for_model(usage["model"], tokens)
+    if limit <= 0:
+        return None
+    pct = int(round(100.0 * tokens / limit))
+    pct = max(0, min(100, pct))
+    _context_cache[key] = (mtime, pct)
+    return pct
+
+
 def has_claude_sessions(cwd: str) -> bool:
     """True if Claude Code has stored session transcripts for `cwd`.
 
@@ -105,12 +261,8 @@ def has_claude_sessions(cwd: str) -> bool:
     contains no `.jsonl` session file — there's nothing for `claude
     --resume` to show in either case.
     """
-    if not cwd:
-        return False
-    import re
-    encoded = re.sub(r"[^A-Za-z0-9]", "-", cwd)
-    project_dir = Path.home() / ".claude" / "projects" / encoded
-    if not project_dir.is_dir():
+    project_dir = _claude_project_dir(cwd)
+    if project_dir is None or not project_dir.is_dir():
         return False
     try:
         return any(p.suffix == ".jsonl" and p.is_file()

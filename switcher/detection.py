@@ -12,7 +12,8 @@ import psutil
 
 from switcher.backends import Backend
 from switcher.config import (
-    CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, cwd_key,
+    CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, context_percent,
+    cwd_key,
 )
 
 
@@ -80,6 +81,10 @@ class Session:
     # 1-based position within its cwd group when two or more running/windowless
     # sessions share a project. None when there's only one (no suffix shown).
     duplicate_index: Optional[int] = None
+    # Approximate context-window % for the running session, read from the
+    # project's most recent Claude .jsonl. None for dormant/windowless or
+    # when the file can't be parsed.
+    context_percent: Optional[int] = None
 
     @property
     def folder_label(self) -> str:
@@ -228,6 +233,12 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
             cpu_percent=0.0,
             prefs=prefs,
         ))
+
+    # Populate context_percent for every running session. Mtime-cached in
+    # config.context_percent, so steady-state this is near-free.
+    for s in result:
+        if s.state == "running" and s.cwd:
+            s.context_percent = context_percent(s.cwd)
 
     # Number duplicates so the UI can append "(1)", "(2)", … to disambiguate
     # multiple running/windowless sessions that share a project folder.

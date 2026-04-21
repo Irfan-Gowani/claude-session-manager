@@ -5,8 +5,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from switcher.config import (
-    DEFAULT_PREFS, ProjectsConfig, cwd_key, has_claude_sessions,
-    is_generic_cwd,
+    DEFAULT_PREFS, ProjectsConfig, context_percent, cwd_key,
+    has_claude_sessions, is_generic_cwd,
 )
 
 
@@ -76,6 +76,159 @@ class TestHasClaudeSessions:
         project_dir.mkdir(parents=True)
         (project_dir / "s.jsonl").write_text("{}", encoding="utf-8")
         assert has_claude_sessions(cwd) is True
+
+
+class TestContextPercent:
+    def _stub_home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config.Path.home",
+            classmethod(lambda cls: tmp_path))
+        # Clear the mtime cache between tests so earlier runs don't mask
+        # a real re-read.
+        import switcher.config as cfg_mod
+        cfg_mod._context_cache.clear()
+
+    def _write_jsonl(self, path, usage, model="claude-opus-4-7"):
+        import json
+        record = {
+            "message": {
+                "role": "assistant",
+                "model": model,
+                "usage": usage,
+            }
+        }
+        path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+    def test_missing_project_dir(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        assert context_percent("E:\\Projects\\Nothing") is None
+
+    def test_no_jsonl_in_dir(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        (tmp_path / ".claude" / "projects" / "E--Projects-Foo").mkdir(
+            parents=True)
+        assert context_percent("E:\\Projects\\Foo") is None
+
+    def test_standard_model_200k_limit(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Std"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 100_000},
+            model="claude-opus-4-7")
+        # 100k / 200k → 50%
+        assert context_percent("E:\\Projects\\Std") == 50
+
+    def test_one_million_model_flagged_by_suffix(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Big"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 10,
+             "cache_creation_input_tokens": 2_000,
+             "cache_read_input_tokens": 498_000},
+            model="claude-opus-4-7[1m]")
+        # ≈ 500_010 / 1_000_000 → 50%
+        assert context_percent("E:\\Projects\\Big") == 50
+
+    def test_unknown_model_with_1m_suffix_still_recognised(self, tmp_path,
+                                                            monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Future"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 800_000},
+            model="claude-future-model[1m]")
+        assert context_percent("E:\\Projects\\Future") == 80
+
+    def test_picks_most_recently_modified_jsonl(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Many"
+        d.mkdir(parents=True)
+        # Older file: 10%
+        self._write_jsonl(
+            d / "old.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 20_000})
+        # Newer file: 80%
+        newer = d / "new.jsonl"
+        self._write_jsonl(
+            newer,
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 160_000})
+        # Bump newer's mtime so it's unambiguously newest.
+        import os, time
+        os.utime(newer, (time.time() + 10, time.time() + 10))
+        assert context_percent("E:\\Projects\\Many") == 80
+
+    def test_skips_non_assistant_messages(self, tmp_path, monkeypatch):
+        """A user-role or tool-result record shouldn't be confused for an
+        assistant-turn usage."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Mixed"
+        d.mkdir(parents=True)
+        import json
+        lines = [
+            json.dumps({"message": {"role": "assistant",
+                                     "model": "claude-opus-4-7",
+                                     "usage": {"input_tokens": 0,
+                                               "cache_creation_input_tokens": 0,
+                                               "cache_read_input_tokens": 40_000}}}),
+            json.dumps({"message": {"role": "user", "content": "hi"}}),
+            json.dumps({"message": {"role": "user",
+                                     "usage": {"fake": 999}}}),
+        ]
+        (d / "s.jsonl").write_text("\n".join(lines) + "\n",
+                                   encoding="utf-8")
+        # The assistant turn is earlier in the file; tail scan should still
+        # find it, skipping the user records.
+        assert context_percent("E:\\Projects\\Mixed") == 20
+
+    def test_heuristic_upgrades_to_1m_when_tokens_exceed_200k(
+            self, tmp_path, monkeypatch):
+        """The model ID in the JSONL doesn't encode the 1M variant — Claude
+        Code shows `[1m]` only as a display suffix. When measured tokens
+        already exceed the 200K standard, the session must physically be
+        on the 1M window, so the heuristic upgrades the limit."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Over200k"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 500_000},
+            model="claude-opus-4-7")
+        # 500k measured → heuristic assumes 1M → 500k / 1M = 50%.
+        assert context_percent("E:\\Projects\\Over200k") == 50
+
+    def test_clamps_at_100_when_tokens_exceed_all_limits(
+            self, tmp_path, monkeypatch):
+        """Past 1M we clamp the displayed percentage at 100 — beyond is
+        nonsensical for the user."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-WayOver"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 2_000_000},
+            model="claude-opus-4-7")
+        assert context_percent("E:\\Projects\\WayOver") == 100
+
+    def test_empty_cwd(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        assert context_percent("") is None
 
 
 class TestIsGenericCwd:
