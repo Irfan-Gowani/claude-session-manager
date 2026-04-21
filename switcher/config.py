@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -158,11 +159,13 @@ def _latest_jsonl(project_dir):
     return best
 
 
-def _read_last_assistant_usage(jsonl_path):
-    """Pull the most recent assistant message's (model, usage) from a JSONL.
+def _read_last_assistant(jsonl_path):
+    """Pull the most recent assistant message's data from a JSONL.
 
     Tail-reads the last chunk for efficiency so we don't parse 1000+ lines
-    every refresh. Returns None if no assistant-with-usage record is found.
+    every refresh. Returns None if no assistant record is found. Includes
+    `stop_reason` so callers can distinguish end-of-turn from a pending
+    tool-use awaiting a permission decision.
     """
     try:
         size = jsonl_path.stat().st_size
@@ -193,10 +196,9 @@ def _read_last_assistant_usage(jsonl_path):
         if not isinstance(msg, dict) or msg.get("role") != "assistant":
             continue
         usage = msg.get("usage") or {}
-        if not usage:
-            continue
         return {
             "model": msg.get("model", ""),
+            "stop_reason": msg.get("stop_reason", "") or "",
             "input_tokens": int(usage.get("input_tokens", 0) or 0),
             "cache_creation":
                 int(usage.get("cache_creation_input_tokens", 0) or 0),
@@ -206,12 +208,24 @@ def _read_last_assistant_usage(jsonl_path):
     return None
 
 
-def context_percent(cwd: str):
-    """Approximate context-window % for the most recent Claude session in
-    `cwd`, rounded to an integer 0-100. Returns None when unavailable
-    (no session yet, no jsonl, no assistant turn recorded).
+# Idle threshold below which we consider the session "working" (actively
+# writing to the JSONL). Above it, we trust stop_reason to classify the
+# state. 2s is conservative — covers stream pauses and disk buffering —
+# while still feeling responsive.
+_WORKING_IDLE_THRESHOLD_S = 2.0
 
-    Mtime-cached: successive calls on an unchanged file are O(1).
+
+def session_status(cwd: str):
+    """Snapshot of the most recent Claude session in `cwd`.
+
+    Returns a dict with `context_percent`, `activity_state`, and
+    `stop_reason`, or None if nothing can be read.
+
+    Mtime-cached: successive calls on an unchanged file skip the JSONL
+    read. Only `idle_seconds` (and so `activity_state`) are recomputed
+    from wall-clock each call, because the session can transition from
+    "working" to "awaiting_permission" / "done" purely by the passage
+    of time without the file changing.
     """
     project_dir = _claude_project_dir(cwd)
     if project_dir is None:
@@ -228,23 +242,58 @@ def context_percent(cwd: str):
     key = str(jsonl)
     cached = _context_cache.get(key)
     if cached is not None and cached[0] == mtime:
-        return cached[1]
+        base = cached[1]
+    else:
+        usage = _read_last_assistant(jsonl)
+        if not usage:
+            _context_cache[key] = (mtime, None)
+            return None
+        tokens = (usage["input_tokens"]
+                  + usage["cache_creation"]
+                  + usage["cache_read"])
+        limit = _limit_for_model(usage["model"], tokens)
+        pct = None
+        if limit > 0:
+            pct = int(round(100.0 * tokens / limit))
+            pct = max(0, min(100, pct))
+        base = {"context_percent": pct,
+                "stop_reason": usage["stop_reason"]}
+        _context_cache[key] = (mtime, base)
 
-    usage = _read_last_assistant_usage(jsonl)
-    if not usage:
-        _context_cache[key] = (mtime, None)
+    if base is None:
         return None
 
-    tokens = (usage["input_tokens"]
-              + usage["cache_creation"]
-              + usage["cache_read"])
-    limit = _limit_for_model(usage["model"], tokens)
-    if limit <= 0:
+    idle = max(0.0, time.time() - mtime)
+    if idle < _WORKING_IDLE_THRESHOLD_S:
+        state = "working"
+    elif base.get("stop_reason") == "tool_use":
+        state = "awaiting_permission"
+    else:
+        state = "done"
+
+    return {
+        "context_percent": base.get("context_percent"),
+        "stop_reason": base.get("stop_reason", ""),
+        "idle_seconds": idle,
+        "activity_state": state,
+    }
+
+
+def context_percent(cwd: str):
+    """Approximate context-window % for the most recent Claude session in
+    `cwd`. None if unavailable. Thin wrapper over session_status()."""
+    s = session_status(cwd)
+    if s is None:
         return None
-    pct = int(round(100.0 * tokens / limit))
-    pct = max(0, min(100, pct))
-    _context_cache[key] = (mtime, pct)
-    return pct
+    return s.get("context_percent")
+
+
+def activity_state(cwd: str) -> str:
+    """One of 'working', 'awaiting_permission', 'done', or 'unknown'."""
+    s = session_status(cwd)
+    if s is None:
+        return "unknown"
+    return s.get("activity_state", "unknown")
 
 
 def has_claude_sessions(cwd: str) -> bool:

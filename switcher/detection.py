@@ -12,8 +12,8 @@ import psutil
 
 from switcher.backends import Backend
 from switcher.config import (
-    CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, context_percent,
-    cwd_key,
+    CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, cwd_key,
+    session_status,
 )
 
 
@@ -85,6 +85,9 @@ class Session:
     # project's most recent Claude .jsonl. None for dormant/windowless or
     # when the file can't be parsed.
     context_percent: Optional[int] = None
+    # One of 'working', 'awaiting_permission', 'done', or 'unknown'.
+    # Derived from the same JSONL tail-read that produces context_percent.
+    activity_state: str = "unknown"
 
     @property
     def folder_label(self) -> str:
@@ -234,11 +237,15 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
             prefs=prefs,
         ))
 
-    # Populate context_percent for every running session. Mtime-cached in
-    # config.context_percent, so steady-state this is near-free.
+    # Populate context_percent + activity_state for every running session.
+    # Both come from the same JSONL tail-read (mtime-cached), so this is
+    # effectively one filesystem hit per session per refresh.
     for s in result:
         if s.state == "running" and s.cwd:
-            s.context_percent = context_percent(s.cwd)
+            status = session_status(s.cwd)
+            if status is not None:
+                s.context_percent = status.get("context_percent")
+                s.activity_state = status.get("activity_state", "unknown")
 
     # Number duplicates so the UI can append "(1)", "(2)", … to disambiguate
     # multiple running/windowless sessions that share a project folder.

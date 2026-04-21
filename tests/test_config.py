@@ -5,8 +5,8 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from switcher.config import (
-    DEFAULT_PREFS, ProjectsConfig, context_percent, cwd_key,
-    has_claude_sessions, is_generic_cwd,
+    DEFAULT_PREFS, ProjectsConfig, activity_state, context_percent,
+    cwd_key, has_claude_sessions, is_generic_cwd, session_status,
 )
 
 
@@ -229,6 +229,89 @@ class TestContextPercent:
     def test_empty_cwd(self, tmp_path, monkeypatch):
         self._stub_home(tmp_path, monkeypatch)
         assert context_percent("") is None
+
+
+class TestActivityState:
+    def _stub_home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config.Path.home",
+            classmethod(lambda cls: tmp_path))
+        import switcher.config as cfg_mod
+        cfg_mod._context_cache.clear()
+
+    def _write(self, path, stop_reason, model="claude-opus-4-7"):
+        import json
+        record = {"message": {"role": "assistant", "model": model,
+                              "stop_reason": stop_reason,
+                              "usage": {"input_tokens": 0,
+                                        "cache_creation_input_tokens": 0,
+                                        "cache_read_input_tokens": 1000}}}
+        path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+    def _age_file(self, path, seconds: float) -> None:
+        """Backdate a file's mtime by `seconds`."""
+        import os
+        now = __import__("time").time()
+        os.utime(path, (now - seconds, now - seconds))
+
+    def test_unknown_when_no_session(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        assert activity_state("E:\\Projects\\Nothing") == "unknown"
+
+    def test_working_when_mtime_is_recent(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Hot"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="tool_use")
+        # File is fresh (just written) → working regardless of stop_reason.
+        assert activity_state("E:\\Projects\\Hot") == "working"
+
+    def test_awaiting_permission_when_tool_use_and_idle(
+            self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Prompt"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="tool_use")
+        self._age_file(f, 5.0)  # 5 seconds idle → past threshold
+        assert activity_state("E:\\Projects\\Prompt") \
+            == "awaiting_permission"
+
+    def test_done_on_end_turn_when_idle(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Done"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="end_turn")
+        self._age_file(f, 5.0)
+        assert activity_state("E:\\Projects\\Done") == "done"
+
+    def test_done_on_stop_sequence(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Stop"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="stop_sequence")
+        self._age_file(f, 5.0)
+        assert activity_state("E:\\Projects\\Stop") == "done"
+
+    def test_session_status_includes_all_fields(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Full"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="end_turn")
+        self._age_file(f, 5.0)
+        s = session_status("E:\\Projects\\Full")
+        assert s is not None
+        assert "context_percent" in s
+        assert "stop_reason" in s
+        assert "activity_state" in s
+        assert "idle_seconds" in s
+        assert s["stop_reason"] == "end_turn"
+        assert s["activity_state"] == "done"
+        assert s["idle_seconds"] >= 4.0
 
 
 class TestIsGenericCwd:

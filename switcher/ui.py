@@ -90,6 +90,9 @@ class Tile:
         self.app = app
         self.session: Optional[Session] = None
         self._base_bg = TILE_BG
+        # Blink state for the "awaiting Yes/No" red-pulse animation.
+        self._blink_on = False
+        self._blink_after: Optional[str] = None
 
         self.frame = tk.Frame(parent, bg=TILE_BG,
                               highlightthickness=0, cursor="hand2")
@@ -246,8 +249,8 @@ class Tile:
         self._set_bg(self._base_bg)
 
         self.swatch.configure(bg=session.color)
-        self.dot.configure(fg=("#4ade80" if session.active else "#555555"),
-                           bg=self._base_bg)
+        self._apply_dot_color()
+        self._sync_blink()
 
         if session.icon:
             self.icon.configure(text=session.icon, fg=title_fg,
@@ -336,7 +339,60 @@ class Tile:
             self.no_window_lbl.pack_forget()
 
     def destroy(self) -> None:
+        if self._blink_after is not None:
+            try:
+                self.app.root.after_cancel(self._blink_after)
+            except Exception:
+                pass
+            self._blink_after = None
         self.frame.destroy()
+
+    # --- activity-state dot + blink ---
+
+    def _apply_dot_color(self) -> None:
+        """Paint the ● dot based on activity_state (or CPU fallback)."""
+        if self.session is None:
+            return
+        state = self.session.activity_state
+        if state == "awaiting_permission":
+            # Blink alternates between bright red and dim gray.
+            color = "#ef4444" if self._blink_on else "#555555"
+        elif state == "working":
+            color = "#f59e0b"   # amber
+        elif state == "done":
+            color = "#10b981"   # green
+        else:
+            # Fallback: CPU-based active flag when JSONL is unreadable.
+            color = "#10b981" if self.session.active else "#555555"
+        self.dot.configure(fg=color, bg=self._base_bg)
+
+    def _sync_blink(self) -> None:
+        """Start or stop the blink timer based on activity_state."""
+        if self.session is None:
+            return
+        want_blink = (self.session.activity_state == "awaiting_permission")
+        if want_blink and self._blink_after is None:
+            self._blink_on = True
+            self._apply_dot_color()
+            self._blink_after = self.app.root.after(600, self._blink_tick)
+        elif not want_blink and self._blink_after is not None:
+            try:
+                self.app.root.after_cancel(self._blink_after)
+            except Exception:
+                pass
+            self._blink_after = None
+            self._blink_on = False
+
+    def _blink_tick(self) -> None:
+        self._blink_after = None
+        if self.session is None or \
+                self.session.activity_state != "awaiting_permission":
+            self._blink_on = False
+            self._apply_dot_color()
+            return
+        self._blink_on = not self._blink_on
+        self._apply_dot_color()
+        self._blink_after = self.app.root.after(600, self._blink_tick)
 
 
 # ---------------------------------------------------------------------------
@@ -1141,7 +1197,7 @@ class App:
         return tuple(
             (session_key(s), s.active, s.display_label, s.color, s.icon,
              s.pinned, s.hidden, s.note, s.window_title,
-             s.context_percent)
+             s.context_percent, s.activity_state)
             for s in sessions
         )
 
