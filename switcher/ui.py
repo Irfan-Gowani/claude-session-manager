@@ -900,8 +900,8 @@ class ManageDialog(tk.Toplevel):
 class App:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        root.title("Claude Code Sessions")
-        root.geometry("480x560")
+        root.title("Claude Session Manager")
+        root.geometry("480x580")
         root.configure(bg=BG)
 
         self.backend: Backend = get_backend()
@@ -921,8 +921,14 @@ class App:
         header = tk.Frame(root, bg=BG)
         header.pack(fill="x", padx=12, pady=(12, 4))
         self._draw_fish(header).pack(side="left", padx=(0, 8))
-        tk.Label(header, text="Claude Code Sessions", fg=FG_BRAND,
-                 bg=BG, font=self.header_font).pack(side="left")
+        title_box = tk.Frame(header, bg=BG)
+        title_box.pack(side="left")
+        tk.Label(title_box, text="Claude Session Manager",
+                 fg=FG_BRAND, bg=BG,
+                 font=self.header_font).pack(anchor="w")
+        tk.Label(title_box, text="by Irfan Gowani",
+                 fg=FG_FAINT, bg=BG,
+                 font=("Segoe UI", 8, "italic")).pack(anchor="w")
         tk.Button(header, text="Refresh", command=self.refresh,
                   bg="#2d2d2d", fg=FG, relief="flat",
                   activebackground="#3d3d3d", activeforeground=FG,
