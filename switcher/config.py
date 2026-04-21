@@ -91,6 +91,32 @@ def cwd_key(cwd: str) -> str:
     return os.path.normpath(cwd).lower()
 
 
+def is_generic_cwd(cwd: str) -> bool:
+    """True for "too generic" directories we don't want auto-registered.
+
+    Covers the user's home directory and any filesystem root (C:\\, /, etc.).
+    Running `claude` from these is almost never a deliberate "this folder is
+    a project" signal, but touch() would otherwise persist them forever.
+
+    Explicit registration via the + Add folder… button bypasses this filter
+    by calling set() directly, so a user who really does want to track
+    their home dir can."""
+    if not cwd:
+        return True
+    norm = os.path.normpath(cwd)
+    # Filesystem root: path is its own dirname.
+    if os.path.dirname(norm) == norm:
+        return True
+    # User home directory.
+    try:
+        home = os.path.normpath(os.path.expanduser("~"))
+    except (KeyError, RuntimeError):
+        home = ""
+    if home and norm.lower() == home.lower():
+        return True
+    return False
+
+
 class ProjectsConfig:
     def __init__(self) -> None:
         self.path = _config_path()
@@ -152,7 +178,7 @@ class ProjectsConfig:
             entries written before those fields existed.
         """
         key = cwd_key(cwd)
-        if not key:
+        if not key or is_generic_cwd(cwd):
             return
         now = _now_iso()
         existing = self.data.get(key)

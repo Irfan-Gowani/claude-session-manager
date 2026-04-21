@@ -4,7 +4,9 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 
-from switcher.config import DEFAULT_PREFS, ProjectsConfig, cwd_key
+from switcher.config import (
+    DEFAULT_PREFS, ProjectsConfig, cwd_key, is_generic_cwd,
+)
 
 
 class TestCwdKey:
@@ -29,6 +31,24 @@ class TestCwdKey:
     def test_strips_trailing_separator(self):
         # normpath removes a trailing separator; both should key the same.
         assert cwd_key("foo/bar/") == cwd_key("foo/bar")
+
+
+class TestIsGenericCwd:
+    def test_empty_is_generic(self):
+        assert is_generic_cwd("") is True
+        assert is_generic_cwd(None) is True
+
+    def test_home_is_generic(self):
+        assert is_generic_cwd(os.path.expanduser("~")) is True
+
+    def test_root_is_generic(self):
+        import sys
+        root = "C:\\" if sys.platform == "win32" else "/"
+        assert is_generic_cwd(root) is True
+
+    def test_project_dir_is_not_generic(self):
+        assert is_generic_cwd(os.path.join(
+            os.path.expanduser("~"), "Projects", "foo")) is False
 
 
 class TestProjectsConfigBasics:
@@ -108,6 +128,25 @@ class TestProjectsConfigBasics:
     def test_touch_empty_cwd_is_noop(self, cfg):
         cfg.touch("")
         assert cfg.keys() == []
+
+    def test_touch_skips_home_directory(self, cfg):
+        cfg.touch(os.path.expanduser("~"))
+        assert cfg.keys() == []
+
+    def test_touch_skips_drive_root(self, cfg):
+        # On Windows "C:\\" is a root; on POSIX "/" is. Pick whichever fits
+        # the current platform.
+        import sys
+        root = "C:\\" if sys.platform == "win32" else "/"
+        cfg.touch(root)
+        assert cfg.keys() == []
+
+    def test_set_still_accepts_home_directory(self, cfg):
+        """Explicit user action (the + Add folder button) goes through set(),
+        not touch(), so the home-dir filter shouldn't block it."""
+        home = os.path.expanduser("~")
+        cfg.set(home, {"label": "Home"})
+        assert len(cfg.keys()) == 1
 
     def test_touch_sets_timestamps_on_first_sight(self, cfg):
         cfg.touch("E:/Projects/New")
