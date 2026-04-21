@@ -77,6 +77,9 @@ class Session:
     window_title: str
     cpu_percent: float
     prefs: dict = field(default_factory=lambda: dict(DEFAULT_PREFS))
+    # 1-based position within its cwd group when two or more running/windowless
+    # sessions share a project. None when there's only one (no suffix shown).
+    duplicate_index: Optional[int] = None
 
     @property
     def folder_label(self) -> str:
@@ -86,7 +89,10 @@ class Session:
 
     @property
     def display_label(self) -> str:
-        return self.prefs.get("label") or self.folder_label
+        base = self.prefs.get("label") or self.folder_label
+        if self.duplicate_index:
+            return f"{base} ({self.duplicate_index})"
+        return base
 
     @property
     def color(self) -> str:
@@ -222,6 +228,21 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
             cpu_percent=0.0,
             prefs=prefs,
         ))
+
+    # Number duplicates so the UI can append "(1)", "(2)", … to disambiguate
+    # multiple running/windowless sessions that share a project folder.
+    # Dormant entries are always singletons per cwd, so they're skipped.
+    from collections import defaultdict
+    groups: dict[str, list[Session]] = defaultdict(list)
+    for s in result:
+        if s.cwd and s.state in ("running", "windowless"):
+            groups[cwd_key(s.cwd)].append(s)
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda s: s.pid)
+        for i, s in enumerate(members, 1):
+            s.duplicate_index = i
 
     result.sort(key=lambda s: (0 if s.pinned else 1, s.display_label.lower()))
     return result

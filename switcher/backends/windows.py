@@ -53,7 +53,8 @@ class WindowsBackend(Backend):
             except Exception:
                 pass
 
-    def spawn_terminal(self, cwd: str) -> None:
+    def spawn_terminal(self, cwd: str,
+                       args: tuple = ("claude",)) -> None:
         if not cwd:
             return
         # Ensure Windows path separators so wt and cmd don't get confused
@@ -72,12 +73,13 @@ class WindowsBackend(Backend):
             if os.path.exists(candidate):
                 wt = candidate
 
+        args = tuple(args) or ("claude",)
         try:
             if wt:
                 # Documented syntax: new-tab + --startingDirectory.
                 subprocess.Popen(
                     [wt, "new-tab", "--startingDirectory", cwd,
-                     "cmd.exe", "/k", "claude"],
+                     "cmd.exe", "/k", *args],
                     close_fds=True,
                 )
             else:
@@ -88,7 +90,7 @@ class WindowsBackend(Backend):
                 # interpret /d as the window title.
                 subprocess.Popen(
                     ["cmd", "/c", "start", "", "/d", cwd,
-                     "cmd", "/k", "claude"],
+                     "cmd", "/k", *args],
                     close_fds=True,
                 )
         except OSError:

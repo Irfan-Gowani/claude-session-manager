@@ -64,29 +64,32 @@ class LinuxBackend(Backend):
     # Ordered by popularity; first one found on PATH wins.
     _TERMINALS = [
         ("gnome-terminal",
-         lambda cwd: ["gnome-terminal", "--working-directory", cwd, "--",
-                      "bash", "-c", "claude; exec bash"]),
+         lambda cwd, cmd: ["gnome-terminal", "--working-directory", cwd,
+                           "--", "bash", "-c", f"{cmd}; exec bash"]),
         ("konsole",
-         lambda cwd: ["konsole", "--workdir", cwd, "-e", "bash", "-c",
-                      "claude; exec bash"]),
+         lambda cwd, cmd: ["konsole", "--workdir", cwd, "-e", "bash", "-c",
+                           f"{cmd}; exec bash"]),
         ("xfce4-terminal",
-         lambda cwd: ["xfce4-terminal", f"--working-directory={cwd}",
-                      "-e", "bash -c 'claude; exec bash'"]),
+         lambda cwd, cmd: ["xfce4-terminal", f"--working-directory={cwd}",
+                           "-e", f"bash -c '{cmd}; exec bash'"]),
         ("x-terminal-emulator",
-         lambda cwd: ["x-terminal-emulator", "-e", "bash", "-c",
-                      f"cd {shlex.quote(cwd)} && claude; exec bash"]),
+         lambda cwd, cmd: ["x-terminal-emulator", "-e", "bash", "-c",
+                           f"cd {shlex.quote(cwd)} && {cmd}; exec bash"]),
         ("xterm",
-         lambda cwd: ["xterm", "-e", "bash", "-c",
-                      f"cd {shlex.quote(cwd)} && claude; exec bash"]),
+         lambda cwd, cmd: ["xterm", "-e", "bash", "-c",
+                           f"cd {shlex.quote(cwd)} && {cmd}; exec bash"]),
     ]
 
-    def spawn_terminal(self, cwd: str) -> None:
+    def spawn_terminal(self, cwd: str,
+                       args: tuple = ("claude",)) -> None:
         if not cwd:
             return
+        args = tuple(args) or ("claude",)
+        cmd = " ".join(shlex.quote(a) for a in args)
         for name, cmd_for in self._TERMINALS:
             if shutil.which(name):
                 try:
-                    subprocess.Popen(cmd_for(cwd))
+                    subprocess.Popen(cmd_for(cwd, cmd))
                     return
                 except OSError:
                     continue

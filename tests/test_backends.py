@@ -153,6 +153,20 @@ class TestLinuxBackend:
         backend.spawn_terminal("/tmp/x")
         assert calls == []
 
+    def test_spawn_terminal_passes_args_to_shell_command(
+            self, backend, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.Popen",
+            lambda cmd, **k: calls.append(cmd) or MagicMock())
+        monkeypatch.setattr(
+            "switcher.backends.linux.shutil.which",
+            lambda n: "/usr/bin/xterm" if n == "xterm" else None)
+        backend.spawn_terminal("/home/u/p", args=("claude", "--resume"))
+        # The embedded bash -c string should contain `claude --resume`.
+        shell_cmd = calls[0][-1]
+        assert "claude --resume" in shell_cmd
+
 
 # ---- MacOSBackend ---------------------------------------------------------
 
@@ -237,6 +251,15 @@ class TestMacOSBackend:
             lambda *a, **k: calls.append(a) or MagicMock())
         backend.spawn_terminal("")
         assert calls == []
+
+    def test_spawn_terminal_passes_args_in_script(self, backend, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.Popen",
+            lambda cmd, **kw: calls.append(cmd) or MagicMock())
+        backend.spawn_terminal("/Users/u/p", args=("claude", "--resume"))
+        script = calls[0][-1]
+        assert "claude --resume" in script
 
 
 # ---- get_backend dispatch -------------------------------------------------

@@ -980,6 +980,9 @@ class App:
             menu.add_command(
                 label="Launch another session here",
                 command=lambda: self.launch_session(session))
+            menu.add_command(
+                label="Resume a previous session here",
+                command=lambda: self.launch_session(session, resume=True))
         elif state == "windowless":
             menu.add_command(
                 label="Kill orphan process",
@@ -987,10 +990,16 @@ class App:
             menu.add_command(
                 label="Launch session here",
                 command=lambda: self.launch_session(session))
+            menu.add_command(
+                label="Resume a previous session here",
+                command=lambda: self.launch_session(session, resume=True))
         else:  # dormant
             menu.add_command(
                 label="Launch session here",
                 command=lambda: self.launch_session(session))
+            menu.add_command(
+                label="Resume a previous session here",
+                command=lambda: self.launch_session(session, resume=True))
 
         menu.add_separator()
         menu.add_command(label="Open folder",
@@ -1013,10 +1022,11 @@ class App:
 
     # --- new action handlers ---
 
-    def launch_session(self, session: Session) -> None:
+    def launch_session(self, session: Session, resume: bool = False) -> None:
         if not session.cwd:
             return
-        self.backend.spawn_terminal(session.cwd)
+        args = ("claude", "--resume") if resume else ("claude",)
+        self.backend.spawn_terminal(session.cwd, args=args)
         # Schedule a refresh soon; the new terminal typically takes
         # a moment to register its window.
         self.root.after(800, self.refresh)

@@ -9,6 +9,7 @@ follow-up if needed.
 
 from __future__ import annotations
 
+import shlex
 import shutil
 import subprocess
 from typing import Optional, Tuple
@@ -55,13 +56,16 @@ class MacOSBackend(Backend):
         except (OSError, subprocess.SubprocessError):
             pass
 
-    def spawn_terminal(self, cwd: str) -> None:
+    def spawn_terminal(self, cwd: str,
+                       args: tuple = ("claude",)) -> None:
         if not self.available or not cwd:
             return
+        args = tuple(args) or ("claude",)
+        cmd = " ".join(shlex.quote(a) for a in args)
         # Escape embedded backslashes and quotes for embedding in AppleScript.
         esc = cwd.replace("\\", "\\\\").replace('"', '\\"')
         script = (f'tell application "Terminal" to do script '
-                  f'"cd \\"{esc}\\" && claude"')
+                  f'"cd \\"{esc}\\" && {cmd}"')
         try:
             subprocess.Popen(["osascript", "-e", script])
         except OSError:

@@ -315,3 +315,30 @@ class TestScanSessions:
         _mock_process_iter(monkeypatch, [])
         sessions = scan_sessions(cfg, FakeBackend({}))
         assert sessions[0].cwd == "E:/Projects/MixedCase"
+
+    def test_numbers_duplicate_sessions_per_cwd(self, make_proc, cfg,
+                                                 monkeypatch):
+        """Two sessions in the same cwd become (1) and (2), by stable pid sort."""
+        a = make_proc(200, "claude.exe", ["claude"],
+                      cwd="E:/Projects/Dupe")
+        b = make_proc(100, "claude.exe", ["claude"],
+                      cwd="E:/Projects/Dupe")
+        _mock_process_iter(monkeypatch, [a, b])
+        backend = FakeBackend({100: (111, "w1"), 200: (222, "w2")})
+        sessions = scan_sessions(cfg, backend)
+        # Lower pid gets (1); higher pid gets (2).
+        by_pid = {s.pid: s for s in sessions}
+        assert by_pid[100].duplicate_index == 1
+        assert by_pid[200].duplicate_index == 2
+        assert by_pid[100].display_label.endswith("(1)")
+        assert by_pid[200].display_label.endswith("(2)")
+
+    def test_singleton_sessions_not_numbered(self, make_proc, cfg,
+                                              monkeypatch):
+        a = make_proc(100, "claude.exe", ["claude"],
+                      cwd="E:/Projects/Solo")
+        _mock_process_iter(monkeypatch, [a])
+        backend = FakeBackend({100: (111, "w")})
+        sessions = scan_sessions(cfg, backend)
+        assert sessions[0].duplicate_index is None
+        assert "(" not in sessions[0].display_label
