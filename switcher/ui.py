@@ -358,9 +358,9 @@ class Tile:
             # Blink alternates between bright red and dim gray.
             color = "#ef4444" if self._blink_on else "#555555"
         elif state == "working":
-            color = "#f59e0b"   # amber
+            color = FG_RUNNING   # Claude-brand orange
         elif state == "done":
-            color = "#10b981"   # green
+            color = "#10b981"    # green
         else:
             # Fallback: CPU-based active flag when JSONL is unreadable.
             color = "#10b981" if self.session.active else "#555555"
