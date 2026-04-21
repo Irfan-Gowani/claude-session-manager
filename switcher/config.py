@@ -6,17 +6,27 @@ import json
 import os
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 
 REFRESH_MS = 2500
 CPU_ACTIVE_THRESHOLD = 5.0
 
+# Only persist last_active at most once per this interval, to avoid churning
+# the config file on every 2.5s scan.
+_LAST_ACTIVE_SAVE_INTERVAL_S = 60.0
+
 
 DEFAULT_PREFS: dict = {
     # Metadata — preserved from the first time we saw the project so the UI
     # can display the original path casing even after the session exits.
     "cwd": "",
+    # Timestamps (ISO 8601 with local offset). first_seen is set once when
+    # the entry is created; last_active updates (with coalescing) whenever
+    # a running session is detected in this cwd.
+    "first_seen": "",
+    "last_active": "",
     # User-customizable fields.
     "icon": "",
     "label": "",
@@ -25,6 +35,25 @@ DEFAULT_PREFS: dict = {
     "hidden": False,
     "note": "",
 }
+
+
+def _now_iso() -> str:
+    """ISO 8601 timestamp with local timezone offset, second precision."""
+    return (datetime.now(timezone.utc)
+            .astimezone()
+            .replace(microsecond=0)
+            .isoformat())
+
+
+def _seconds_between(a: str, b: str) -> float:
+    """Absolute difference between two ISO timestamps in seconds.
+    Returns +inf if either value can't be parsed."""
+    try:
+        da = datetime.fromisoformat(a)
+        db = datetime.fromisoformat(b)
+    except ValueError:
+        return float("inf")
+    return abs((db - da).total_seconds())
 
 
 def _config_dir() -> Path:
@@ -43,6 +72,10 @@ def _config_dir() -> Path:
 
 def _config_path() -> Path:
     return _config_dir() / "projects.json"
+
+
+def _removed_log_path() -> Path:
+    return _config_dir() / "removed.jsonl"
 
 
 def cwd_key(cwd: str) -> str:
@@ -108,28 +141,90 @@ class ProjectsConfig:
         self.save()
 
     def touch(self, cwd: str) -> None:
-        """Register a cwd in the config if it isn't already there.
+        """Register a cwd and update timestamps.
 
-        Called by the scanner whenever a running Claude session is found, so
-        that the project persists (as a dormant entry) after the session
-        exits. Never overwrites existing prefs — only adds a default entry
-        when missing, and backfills `cwd` (original case) for legacy entries
-        written before that field existed.
+        Called by the scanner on every running Claude session:
+          - On first sight: creates the entry with first_seen = last_active = now.
+          - On subsequent sightings: updates last_active (in memory every
+            scan, persisted at most once per _LAST_ACTIVE_SAVE_INTERVAL_S
+            so the config file isn't rewritten every 2.5s).
+          - Backfills `cwd` (original case) and `first_seen` for legacy
+            entries written before those fields existed.
         """
         key = cwd_key(cwd)
         if not key:
             return
+        now = _now_iso()
         existing = self.data.get(key)
         if existing is None:
-            self.data[key] = {**DEFAULT_PREFS, "cwd": cwd}
+            self.data[key] = {
+                **DEFAULT_PREFS, "cwd": cwd,
+                "first_seen": now, "last_active": now,
+            }
             self.save()
-        elif not existing.get("cwd"):
+            return
+
+        needs_save = False
+        if not existing.get("cwd"):
             existing["cwd"] = cwd
+            needs_save = True
+        if not existing.get("first_seen"):
+            existing["first_seen"] = now
+            needs_save = True
+        prev_last = existing.get("last_active", "")
+        existing["last_active"] = now
+        if (not prev_last
+                or _seconds_between(prev_last, now)
+                >= _LAST_ACTIVE_SAVE_INTERVAL_S):
+            needs_save = True
+        if needs_save:
             self.save()
 
     def delete(self, key: str) -> None:
-        self.data.pop(key, None)
+        """Remove an entry and append a record to removed.jsonl so the user
+        can review what was dropped."""
+        entry = self.data.pop(key, None)
+        if entry is not None:
+            self._log_removal(key, entry)
         self.save()
+
+    def _log_removal(self, key: str, entry: dict) -> None:
+        record = {
+            "removed_at": _now_iso(),
+            "key": key,
+            "cwd": entry.get("cwd", ""),
+            "label": entry.get("label", ""),
+            "icon": entry.get("icon", ""),
+            "first_seen": entry.get("first_seen", ""),
+            "last_active": entry.get("last_active", ""),
+        }
+        try:
+            with _removed_log_path().open("a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except OSError:
+            # Logging is best-effort — don't fail the removal if the log
+            # can't be written.
+            pass
+
+    def load_removed(self) -> list[dict]:
+        """Return every record in removed.jsonl, newest first."""
+        path = _removed_log_path()
+        if not path.exists():
+            return []
+        records: list[dict] = []
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    records.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+        except OSError:
+            return []
+        records.reverse()
+        return records
 
     def keys(self) -> list[str]:
         return sorted(self.data.keys())

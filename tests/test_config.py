@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import datetime, timedelta, timezone
 
 from switcher.config import DEFAULT_PREFS, ProjectsConfig, cwd_key
 
@@ -107,6 +108,145 @@ class TestProjectsConfigBasics:
     def test_touch_empty_cwd_is_noop(self, cfg):
         cfg.touch("")
         assert cfg.keys() == []
+
+    def test_touch_sets_timestamps_on_first_sight(self, cfg):
+        cfg.touch("E:/Projects/New")
+        got = cfg.get("E:/Projects/New")
+        assert got["first_seen"]
+        assert got["last_active"]
+        # Same instant within reason — set together.
+        assert got["first_seen"] == got["last_active"]
+
+    def test_touch_preserves_first_seen_on_subsequent_sightings(self, cfg,
+                                                                 monkeypatch):
+        # Freeze time to capture the original first_seen.
+        import switcher.config as cfg_mod
+        t1 = "2026-04-20T10:00:00-07:00"
+        t2 = "2026-04-21T14:30:00-07:00"
+        monkeypatch.setattr(cfg_mod, "_now_iso", lambda: t1)
+        cfg.touch("E:/Projects/New")
+        first_seen_original = cfg.get("E:/Projects/New")["first_seen"]
+        # Later: touch again.
+        monkeypatch.setattr(cfg_mod, "_now_iso", lambda: t2)
+        cfg.touch("E:/Projects/New")
+        got = cfg.get("E:/Projects/New")
+        assert got["first_seen"] == first_seen_original  # preserved
+        assert got["last_active"] == t2                    # advanced
+
+    def test_last_active_save_is_coalesced(self, cfg, monkeypatch):
+        """last_active updates in memory every touch but only writes to disk
+        after the coalesce interval to avoid churning the file."""
+        import switcher.config as cfg_mod
+        base = datetime(2026, 4, 21, 10, 0, 0,
+                        tzinfo=timezone.utc).astimezone()
+        # Sequence of instants: original, +5s, +65s.
+        stamps = [
+            (base).replace(microsecond=0).isoformat(),
+            (base + timedelta(seconds=5)).replace(
+                microsecond=0).isoformat(),
+            (base + timedelta(seconds=65)).replace(
+                microsecond=0).isoformat(),
+        ]
+        idx = [0]
+
+        def fake_now():
+            return stamps[idx[0]]
+        monkeypatch.setattr(cfg_mod, "_now_iso", fake_now)
+
+        save_calls = [0]
+        real_save = cfg.save
+
+        def counting_save():
+            save_calls[0] += 1
+            real_save()
+        monkeypatch.setattr(cfg, "save", counting_save)
+
+        # First sighting: entry created → save
+        idx[0] = 0
+        cfg.touch("E:/Projects/New")
+        assert save_calls[0] == 1
+        # Quick re-sight (+5s): within coalesce window → no save.
+        idx[0] = 1
+        cfg.touch("E:/Projects/New")
+        assert save_calls[0] == 1
+        # Past the interval (+65s total) → save.
+        idx[0] = 2
+        cfg.touch("E:/Projects/New")
+        assert save_calls[0] == 2
+
+
+class TestProjectsConfigRemovedLog:
+    def test_delete_writes_removed_log(self, tmp_path, monkeypatch):
+        config_file = tmp_path / "projects.json"
+        removed_file = tmp_path / "removed.jsonl"
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        monkeypatch.setattr(
+            "switcher.config._removed_log_path", lambda: removed_file)
+
+        c = ProjectsConfig()
+        c.set("E:/Projects/Foo",
+              {"icon": "🚀", "label": "Foo", "first_seen": "2026-01-01",
+               "last_active": "2026-04-20"})
+        c.delete(next(iter(c.keys())))
+
+        assert removed_file.exists()
+        line = removed_file.read_text(encoding="utf-8").strip()
+        assert line  # at least one record
+        import json
+        rec = json.loads(line)
+        assert rec["cwd"] == "E:/Projects/Foo"
+        assert rec["label"] == "Foo"
+        assert rec["icon"] == "🚀"
+        assert rec["first_seen"] == "2026-01-01"
+        assert rec["last_active"] == "2026-04-20"
+        assert rec["removed_at"]  # populated
+
+    def test_load_removed_returns_newest_first(self, tmp_path, monkeypatch):
+        removed_file = tmp_path / "removed.jsonl"
+        config_file = tmp_path / "projects.json"
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        monkeypatch.setattr(
+            "switcher.config._removed_log_path", lambda: removed_file)
+        import json
+        removed_file.write_text(
+            json.dumps({"key": "a", "removed_at": "2026-01-01"}) + "\n" +
+            json.dumps({"key": "b", "removed_at": "2026-02-01"}) + "\n",
+            encoding="utf-8",
+        )
+        c = ProjectsConfig()
+        records = c.load_removed()
+        assert [r["key"] for r in records] == ["b", "a"]
+
+    def test_load_removed_skips_bad_lines(self, tmp_path, monkeypatch):
+        removed_file = tmp_path / "removed.jsonl"
+        config_file = tmp_path / "projects.json"
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        monkeypatch.setattr(
+            "switcher.config._removed_log_path", lambda: removed_file)
+        import json
+        removed_file.write_text(
+            json.dumps({"key": "a"}) + "\n"
+            "not json\n"
+            "\n"
+            + json.dumps({"key": "b"}) + "\n",
+            encoding="utf-8",
+        )
+        c = ProjectsConfig()
+        records = c.load_removed()
+        assert {r["key"] for r in records} == {"a", "b"}
+
+    def test_load_removed_missing_file(self, tmp_path, monkeypatch):
+        config_file = tmp_path / "projects.json"
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        monkeypatch.setattr(
+            "switcher.config._removed_log_path",
+            lambda: tmp_path / "does-not-exist.jsonl")
+        c = ProjectsConfig()
+        assert c.load_removed() == []
 
     def test_delete_by_key(self, cfg):
         cfg.set("E:/Projects/Foo", {"icon": "🚀"})

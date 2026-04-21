@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import tkinter as tk
+from datetime import datetime
 from tkinter import colorchooser, font as tkfont, messagebox
 from typing import Optional
 
@@ -26,6 +27,41 @@ FG_RUNNING = "#d97757"     # Claude-brand orange — running session, focusable
 FG_WINDOWLESS = "#888888"  # muted gray  — session with no window (rare)
 FG_DORMANT = "#cfcfcf"     # soft white  — known project, click to launch
 FG_BRAND = "#7fbfff"       # light blue  — app name + fish mascot
+
+
+def _fmt_ago(ts: str) -> str:
+    """Friendly relative time: 'just now', '3m ago', '2h ago', '4d ago',
+    or an ISO date for anything older than 30 days. Empty input → empty."""
+    if not ts:
+        return ""
+    try:
+        when = datetime.fromisoformat(ts)
+    except ValueError:
+        return ts
+    delta = datetime.now(when.tzinfo) - when
+    seconds = delta.total_seconds()
+    if seconds < 0:
+        return "in the future"
+    if seconds < 60:
+        return "just now"
+    if seconds < 3600:
+        return f"{int(seconds / 60)}m ago"
+    if seconds < 86400:
+        return f"{int(seconds / 3600)}h ago"
+    days = int(seconds / 86400)
+    if days < 30:
+        return f"{days}d ago"
+    return when.strftime("%Y-%m-%d")
+
+
+def _fmt_date(ts: str) -> str:
+    """Short absolute date '2026-04-21'. Empty input → empty."""
+    if not ts:
+        return ""
+    try:
+        return datetime.fromisoformat(ts).strftime("%Y-%m-%d")
+    except ValueError:
+        return ts
 
 
 def _label_fg(session: "Session") -> str:
@@ -537,6 +573,120 @@ class EditDialog(tk.Toplevel):
             self.destroy()
 
 
+class RemovedDialog(tk.Toplevel):
+    """Read-only list of entries that have been Removed from the config.
+
+    Read from removed.jsonl next to projects.json. Shows when each was
+    removed, what its label/cwd were, and when it was originally
+    first seen / last active."""
+
+    def __init__(self, parent: tk.Misc, config) -> None:
+        super().__init__(parent)
+        self.title("Removed entries")
+        self.configure(bg=BG)
+        self.geometry("560x460")
+        self.transient(parent)
+        self.grab_set()
+
+        self.config_obj = config
+
+        tk.Label(self, text="Removed projects",
+                 fg=FG, bg=BG, font=("Segoe UI", 12, "bold")
+                 ).pack(anchor="w", padx=12, pady=(12, 4))
+        tk.Label(self,
+                 text="Historical log of entries you've dropped via the "
+                      "Remove button. Newest first. Read-only.",
+                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                 wraplength=520, justify="left"
+                 ).pack(anchor="w", padx=12, pady=(0, 8))
+
+        container = tk.Frame(self, bg=BG)
+        container.pack(fill="both", expand=True, padx=12, pady=4)
+
+        canvas = tk.Canvas(container, bg=BG,
+                           highlightthickness=0, bd=0)
+        sb = tk.Scrollbar(container, orient="vertical",
+                          command=canvas.yview)
+        canvas.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        body = tk.Frame(canvas, bg=BG)
+        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+        body.bind(
+            "<Configure>",
+            lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind(
+            "<Configure>",
+            lambda e: canvas.itemconfigure(body_window, width=e.width))
+
+        records = config.load_removed()
+        if not records:
+            tk.Label(body, text="No removals recorded yet.",
+                     fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
+                     ).pack(pady=20)
+        else:
+            for rec in records:
+                self._row(body, rec)
+
+        def _on_wheel(event):
+            canvas.yview_scroll(int(-event.delta / 120), "units")
+
+        self.bind_all("<MouseWheel>", _on_wheel)
+        self.bind("<Destroy>", lambda _e: self.unbind_all("<MouseWheel>"))
+
+        tk.Button(self, text="Close", command=self.destroy,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=12, pady=4).pack(side="right",
+                                              padx=12, pady=(4, 12))
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    def _row(self, parent: tk.Widget, rec: dict) -> None:
+        row = tk.Frame(parent, bg=TILE_BG)
+        row.pack(fill="x", pady=3)
+
+        inner = tk.Frame(row, bg=TILE_BG)
+        inner.pack(fill="x", padx=10, pady=8)
+
+        head = tk.Frame(inner, bg=TILE_BG)
+        head.pack(fill="x")
+
+        icon = rec.get("icon") or ""
+        label = rec.get("label") or os.path.basename(
+            (rec.get("cwd") or rec.get("key", "")).rstrip("\\/")) or "(unknown)"
+
+        if icon:
+            tk.Label(head, text=icon, fg=FG_DIM, bg=TILE_BG,
+                     font=("Segoe UI Emoji", 11)).pack(side="left",
+                                                       padx=(0, 6))
+        tk.Label(head, text=label, fg=FG_DIM, bg=TILE_BG,
+                 font=("Segoe UI", 11, "bold")).pack(side="left")
+
+        removed_when = _fmt_date(rec.get("removed_at", ""))
+        if removed_when:
+            tk.Label(head, text=f"   removed {removed_when}",
+                     fg=FG_FAINT, bg=TILE_BG,
+                     font=("Consolas", 9)).pack(side="left")
+
+        tk.Label(inner, text=rec.get("cwd") or rec.get("key", ""),
+                 fg=FG_FAINT, bg=TILE_BG, font=("Consolas", 9),
+                 anchor="w", wraplength=460, justify="left"
+                 ).pack(fill="x")
+
+        first_seen = _fmt_date(rec.get("first_seen", ""))
+        last_active = _fmt_ago(rec.get("last_active", ""))
+        bits = []
+        if first_seen:
+            bits.append(f"first seen {first_seen}")
+        if last_active:
+            bits.append(f"last active {last_active}")
+        if bits:
+            tk.Label(inner, text="  ·  ".join(bits),
+                     fg=FG_FAINT, bg=TILE_BG,
+                     font=("Consolas", 8), anchor="w").pack(fill="x")
+
+
 class ManageDialog(tk.Toplevel):
     """List every project known to the config, regardless of running state."""
 
@@ -597,13 +747,22 @@ class ManageDialog(tk.Toplevel):
         # window's wheel handler can reattach.
         self.bind("<Destroy>", lambda _e: self.unbind_all("<MouseWheel>"))
 
-        tk.Button(self, text="Close", command=self.destroy,
+        footer = tk.Frame(self, bg=BG)
+        footer.pack(fill="x", padx=12, pady=(4, 12))
+        tk.Button(footer, text="Removed entries…",
+                  command=self._open_removed,
                   bg="#2d2d2d", fg=FG, relief="flat",
                   activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=12, pady=4).pack(side="right",
-                                              padx=12, pady=(4, 12))
+                  bd=0, padx=12, pady=4).pack(side="left")
+        tk.Button(footer, text="Close", command=self.destroy,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=12, pady=4).pack(side="right")
 
         self._render()
+
+    def _open_removed(self) -> None:
+        RemovedDialog(self, self.config_obj)
 
     def _render(self) -> None:
         for w in self.body.winfo_children():
@@ -666,9 +825,24 @@ class ManageDialog(tk.Toplevel):
                      fg=FG_FAINT, bg=TILE_BG,
                      font=("Consolas", 9)).pack(side="left")
 
-        tk.Label(inner, text=key, fg=FG_DIM, bg=TILE_BG,
+        # Prefer the original-case cwd when we have it.
+        display_path = prefs.get("cwd") or key
+        tk.Label(inner, text=display_path, fg=FG_DIM, bg=TILE_BG,
                  font=("Consolas", 9), anchor="w", wraplength=440,
                  justify="left").pack(fill="x")
+
+        # first seen / last active bar — only when at least one is known.
+        first_seen = _fmt_date(prefs.get("first_seen", ""))
+        last_active = _fmt_ago(prefs.get("last_active", ""))
+        bits = []
+        if first_seen:
+            bits.append(f"first seen {first_seen}")
+        if last_active:
+            bits.append(f"last active {last_active}")
+        if bits:
+            tk.Label(inner, text="  ·  ".join(bits),
+                     fg=FG_FAINT, bg=TILE_BG,
+                     font=("Consolas", 8), anchor="w").pack(fill="x")
 
         if prefs.get("note"):
             tk.Label(inner, text=prefs["note"], fg=FG_FAINT, bg=TILE_BG,
