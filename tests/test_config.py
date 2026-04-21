@@ -264,27 +264,24 @@ class TestActivityState:
         self._stub_home(tmp_path, monkeypatch)
         assert activity_state("E:\\Projects\\Nothing") == "unknown"
 
-    def test_working_when_mtime_is_recent(self, tmp_path, monkeypatch):
+    def test_working_when_assistant_tool_use_is_fresh(self, tmp_path,
+                                                       monkeypatch):
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Hot"
         d.mkdir(parents=True)
         f = d / "s.jsonl"
         self._write(f, stop_reason="tool_use")
-        # File is fresh (just written) → working regardless of stop_reason.
         assert activity_state("E:\\Projects\\Hot") == "working"
 
-    def test_short_inter_turn_gap_stays_working(self, tmp_path, monkeypatch):
-        """Regression: between a tool_result and the next tool_use, Claude's
-        think-gap is a few seconds with the file idle and last_convo being
-        a user record (so pending=False). Must stay working rather than
-        flipping to done (green) — the user sees that as flicker."""
-        import json
+    def test_user_record_stays_working_under_awaiting_threshold(
+            self, tmp_path, monkeypatch):
+        """Regression: between a tool_result and the next assistant turn,
+        last_convo is a user record. With a role-based classifier we stay
+        working until the awaiting threshold."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Gap"
         d.mkdir(parents=True)
         f = d / "s.jsonl"
-        # Last record is a user tool_result (Claude has finished the tool
-        # and is about to generate the next assistant turn).
         self._write_lines(f, [
             {"type": "assistant",
              "message": {"role": "assistant",
@@ -298,8 +295,40 @@ class TestActivityState:
                          "content": [{"type": "tool_result",
                                       "tool_use_id": "x"}]}},
         ])
-        self._age_file(f, 3.0)  # mid-gap; under the 5s working threshold
-        assert activity_state("E:\\Projects\\Gap") == "working"
+        # 3s, 5s, 8s — all under the 10s awaiting threshold → working.
+        for age in (0.5, 3.0, 5.0, 8.0):
+            self._age_file(f, age)
+            assert activity_state("E:\\Projects\\Gap") == "working", \
+                f"expected working at idle={age}s"
+
+    def test_user_record_becomes_done_when_stale(self, tmp_path,
+                                                  monkeypatch):
+        """If the user record has been idle ≥10s with no assistant reply,
+        treat it as stale (Claude not actively generating)."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Stale"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write_lines(f, [
+            {"type": "user",
+             "message": {"role": "user",
+                         "content": [{"type": "tool_result",
+                                      "tool_use_id": "x"}]}},
+        ])
+        self._age_file(f, 15.0)
+        assert activity_state("E:\\Projects\\Stale") == "done"
+
+    def test_assistant_end_turn_is_done_even_when_fresh(self, tmp_path,
+                                                         monkeypatch):
+        """Claude's end_turn is an explicit "I'm done" — don't wait for
+        an idle threshold before flipping green."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Fresh"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="end_turn")
+        # Freshly written — no aging. Should still be "done".
+        assert activity_state("E:\\Projects\\Fresh") == "done"
 
     def test_awaiting_permission_when_tool_use_and_long_idle(
             self, tmp_path, monkeypatch):

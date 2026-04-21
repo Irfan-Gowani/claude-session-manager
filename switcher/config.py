@@ -234,28 +234,21 @@ def _read_last_state(jsonl_path):
     return last_convo, last_usage
 
 
-# Idle thresholds for the activity-state classifier.
+# The state classifier uses the role + stop_reason of the last JSONL
+# conversation record as the primary signal, and file idle time only
+# as a secondary filter for two edge cases:
 #
-# Assistant turns that call tools always end with stop_reason="tool_use"
-# — regardless of whether the tool auto-approves or needs user approval.
-# Between the tool_use write and the tool_result that follows, the file
-# is briefly idle. We also have a second gap between tool_result and the
-# next assistant turn where Claude is generating internally but nothing
-# has hit disk yet.
+#   - assistant tool_use pending for ≥ AWAITING seconds  → Yes/No prompt
+#   - user record idle for ≥ AWAITING seconds            → probably stale
 #
-#   idle < WORKING        → definitely working (streaming)
-#   WORKING ≤ idle < AWAITING with pending tool_use
-#                          → still likely working (tool running, pre-reply)
-#   idle ≥ AWAITING with pending tool_use
-#                          → Yes/No prompt is almost certainly on screen
-#   anything else with no pending tool_use
-#                          → done
+# An assistant record with stop_reason in {end_turn, stop_sequence,
+# refusal, max_tokens, ...} means Claude explicitly ended its turn, so
+# it's "done" instantly — no idle threshold needed.
 #
-# WORKING is 5s rather than 2s so the inter-turn think-gap (tool_result
-# written, assistant still generating its next message — usually 1-3s)
-# doesn't flicker to "done" and back to "working". Cost: a real end-of-
-# turn takes ~5s to show green instead of ~2s. Worth it for stability.
-_WORKING_IDLE_THRESHOLD_S = 5.0
+# A user record (typed input or a tool_result) means Claude is/will be
+# processing, so it's "working" until either (a) Claude writes the next
+# assistant message or (b) a long time passes and we conclude nothing's
+# going to happen.
 _AWAITING_IDLE_THRESHOLD_S = 10.0
 
 
@@ -303,19 +296,10 @@ def session_status(cwd: str):
                 pct = max(0, min(100, pct))
         base = {
             "context_percent": pct,
-            # Only flag a pending tool-use prompt when the file's last
-            # conversation record is an assistant with stop_reason=tool_use.
-            # A later user record (tool_result) means the prompt was
-            # answered even if Claude's next assistant turn hasn't been
-            # written yet.
-            "pending_tool_use": (
-                last_convo is not None
-                and last_convo["role"] == "assistant"
-                and last_convo["stop_reason"] == "tool_use"
-            ),
-            "last_stop_reason": (
-                last_convo.get("stop_reason", "") if last_convo else ""
-            ),
+            "last_role": (last_convo.get("role", "")
+                          if last_convo else ""),
+            "last_stop_reason": (last_convo.get("stop_reason", "")
+                                 if last_convo else ""),
         }
         _context_cache[key] = (mtime, base)
 
@@ -323,22 +307,35 @@ def session_status(cwd: str):
         return None
 
     idle = max(0.0, time.time() - mtime)
-    pending = base.get("pending_tool_use", False)
-    if idle < _WORKING_IDLE_THRESHOLD_S:
-        state = "working"
-    elif pending and idle >= _AWAITING_IDLE_THRESHOLD_S:
-        state = "awaiting_permission"
-    elif pending:
-        # Pending tool_use with moderate idle — tool is probably still
-        # running, not a Yes/No prompt. Stay amber rather than flickering
-        # to red between tool call and tool result.
-        state = "working"
+    role = base.get("last_role", "")
+    stop = base.get("last_stop_reason", "")
+
+    if role == "assistant":
+        if stop == "tool_use":
+            # Tool call in flight. Working while fresh; Yes/No prompt
+            # after a long idle.
+            if idle >= _AWAITING_IDLE_THRESHOLD_S:
+                state = "awaiting_permission"
+            else:
+                state = "working"
+        else:
+            # end_turn / stop_sequence / refusal / max_tokens — Claude
+            # has explicitly ended its turn.
+            state = "done"
+    elif role == "user":
+        # A user record (typed input or tool_result) means Claude is
+        # about to respond / is running a tool. Stay working unless the
+        # file has been idle long enough to suggest nothing's happening.
+        if idle < _AWAITING_IDLE_THRESHOLD_S:
+            state = "working"
+        else:
+            state = "done"
     else:
-        state = "done"
+        state = "done"  # shouldn't happen; fallback
 
     return {
         "context_percent": base.get("context_percent"),
-        "stop_reason": base.get("last_stop_reason", ""),
+        "stop_reason": stop,
         "idle_seconds": idle,
         "activity_state": state,
     }
