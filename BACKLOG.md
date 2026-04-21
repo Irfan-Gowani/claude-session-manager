@@ -18,12 +18,14 @@ accumulating stale notes.
   - Per-tab focus on macOS is a follow-up (current backend activates the
     process, which brings its frontmost tab forward — fine for most cases).
 
-- **Session launcher.** Launch a new Claude Code session from a project tile
-  or from the Manage dialog. Design decisions pending:
-  - Unified dashboard (running + dormant tiles) vs. Manage-dialog-only launch.
-  - Terminal host: default to Windows Terminal / macOS Terminal.app /
-    `x-terminal-emulator` per platform, with a per-user override.
-  - `+ Add project…` directory picker for new folders with no prior session.
+- **Per-user terminal host override.** Launcher currently picks a sensible
+  default per platform (Windows Terminal → cmd fallback on Windows; first
+  of gnome-terminal/konsole/xfce4/x-terminal-emulator/xterm on Linux;
+  Terminal.app via osascript on macOS). Add a user preference (global
+  setting, not per-project) so folks who prefer iTerm2, Alacritty, or
+  PowerShell over the defaults can pin their choice. Likely a small
+  dropdown in a new Preferences dialog; store in projects.json under a
+  top-level "preferences" key so it survives per-project edits.
 
 - **Enable Gitea Actions + register a runner.** Workflow file
   `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu. Requires
