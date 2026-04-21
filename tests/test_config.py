@@ -193,6 +193,27 @@ class TestProjectsConfigBasics:
         cfg.set(home, {"label": "Home"})
         assert len(cfg.keys()) == 1
 
+    def test_register_creates_entry_with_timestamps(self, cfg):
+        cfg.register("E:/Projects/NewlyAdded")
+        got = cfg.get("E:/Projects/NewlyAdded")
+        assert got["cwd"] == "E:/Projects/NewlyAdded"
+        assert got["first_seen"]
+        assert got["last_active"] == got["first_seen"]
+
+    def test_register_bypasses_generic_filter(self, cfg):
+        """Unlike touch(), register() honors the user's explicit choice
+        even for home or drive roots."""
+        cfg.register(os.path.expanduser("~"))
+        assert len(cfg.keys()) == 1
+
+    def test_register_preserves_existing_prefs(self, cfg):
+        cfg.set("E:/Projects/Foo", {"icon": "🚀", "label": "Foo"})
+        cfg.register("E:/Projects/Foo")
+        got = cfg.get("E:/Projects/Foo")
+        # User prefs kept; nothing was clobbered.
+        assert got["icon"] == "🚀"
+        assert got["label"] == "Foo"
+
     def test_touch_sets_timestamps_on_first_sight(self, cfg):
         cfg.touch("E:/Projects/New")
         got = cfg.get("E:/Projects/New")

@@ -234,6 +234,37 @@ class ProjectsConfig:
         if needs_save:
             self.save()
 
+    def register(self, cwd: str) -> None:
+        """Explicitly register a project, bypassing is_generic_cwd.
+
+        Used by the + Add folder… button — when the user picks a directory
+        themselves we should honor it even if it happens to be home or a
+        drive root. Creates an entry with `first_seen`/`last_active`
+        timestamps when the key is new; preserves existing prefs when the
+        key is already present (only backfills missing metadata).
+        """
+        key = cwd_key(cwd)
+        if not key:
+            return
+        now = _now_iso()
+        existing = self.data.get(key)
+        if existing is None:
+            self.data[key] = {
+                **DEFAULT_PREFS, "cwd": cwd,
+                "first_seen": now, "last_active": now,
+            }
+            self.save()
+            return
+        changed = False
+        if not existing.get("cwd"):
+            existing["cwd"] = cwd
+            changed = True
+        if not existing.get("first_seen"):
+            existing["first_seen"] = now
+            changed = True
+        if changed:
+            self.save()
+
     def delete(self, key: str) -> None:
         """Remove an entry and append a record to removed.jsonl so the user
         can review what was dropped."""

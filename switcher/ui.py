@@ -1035,11 +1035,22 @@ class App:
             title="Add a project folder",
             mustexist=True,
         )
-        if folder:
-            self.config.touch(folder)
-            # Invalidate cached signature so the new tile lands immediately.
-            self._last_signature = None
-            self.refresh()
+        if not folder:
+            return
+        # Explicit user action — bypass touch()'s is_generic_cwd filter so
+        # the user's own choice is honored even for home or a drive root.
+        self.config.register(folder)
+        # Invalidate cached signature so the new tile lands immediately.
+        self._last_signature = None
+        self.refresh()
+
+        if messagebox.askyesno(
+                "Start a Claude session?",
+                f"Start a Claude session in this folder now?\n\n{folder}",
+                parent=self.root):
+            self.backend.spawn_terminal(folder)
+            # The new terminal takes a moment to register its window.
+            self.root.after(800, self.refresh)
 
     def open_edit(self, session: Session) -> None:
         if not session.cwd:
