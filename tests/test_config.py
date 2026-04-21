@@ -273,6 +273,34 @@ class TestActivityState:
         # File is fresh (just written) → working regardless of stop_reason.
         assert activity_state("E:\\Projects\\Hot") == "working"
 
+    def test_short_inter_turn_gap_stays_working(self, tmp_path, monkeypatch):
+        """Regression: between a tool_result and the next tool_use, Claude's
+        think-gap is a few seconds with the file idle and last_convo being
+        a user record (so pending=False). Must stay working rather than
+        flipping to done (green) — the user sees that as flicker."""
+        import json
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Gap"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        # Last record is a user tool_result (Claude has finished the tool
+        # and is about to generate the next assistant turn).
+        self._write_lines(f, [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "stop_reason": "tool_use",
+                         "usage": {"input_tokens": 0,
+                                   "cache_creation_input_tokens": 0,
+                                   "cache_read_input_tokens": 1000}}},
+            {"type": "user",
+             "message": {"role": "user",
+                         "content": [{"type": "tool_result",
+                                      "tool_use_id": "x"}]}},
+        ])
+        self._age_file(f, 3.0)  # mid-gap; under the 5s working threshold
+        assert activity_state("E:\\Projects\\Gap") == "working"
+
     def test_awaiting_permission_when_tool_use_and_long_idle(
             self, tmp_path, monkeypatch):
         """A Yes/No prompt leaves the file idle for a long time. Past 10s

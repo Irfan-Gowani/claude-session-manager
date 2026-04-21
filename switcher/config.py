@@ -239,8 +239,9 @@ def _read_last_state(jsonl_path):
 # Assistant turns that call tools always end with stop_reason="tool_use"
 # — regardless of whether the tool auto-approves or needs user approval.
 # Between the tool_use write and the tool_result that follows, the file
-# is briefly idle. We don't want to misread that as a Yes/No prompt and
-# start blinking, so we use two thresholds:
+# is briefly idle. We also have a second gap between tool_result and the
+# next assistant turn where Claude is generating internally but nothing
+# has hit disk yet.
 #
 #   idle < WORKING        → definitely working (streaming)
 #   WORKING ≤ idle < AWAITING with pending tool_use
@@ -249,7 +250,12 @@ def _read_last_state(jsonl_path):
 #                          → Yes/No prompt is almost certainly on screen
 #   anything else with no pending tool_use
 #                          → done
-_WORKING_IDLE_THRESHOLD_S = 2.0
+#
+# WORKING is 5s rather than 2s so the inter-turn think-gap (tool_result
+# written, assistant still generating its next message — usually 1-3s)
+# doesn't flicker to "done" and back to "working". Cost: a real end-of-
+# turn takes ~5s to show green instead of ~2s. Worth it for stability.
+_WORKING_IDLE_THRESHOLD_S = 5.0
 _AWAITING_IDLE_THRESHOLD_S = 10.0
 
 
