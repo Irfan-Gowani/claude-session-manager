@@ -56,19 +56,39 @@ class WindowsBackend(Backend):
     def spawn_terminal(self, cwd: str) -> None:
         if not cwd:
             return
+        # Ensure Windows path separators so wt and cmd don't get confused
+        # by mixed slashes.
+        import os
+        cwd = os.path.normpath(cwd)
+
+        # wt.exe ships in %LOCALAPPDATA%\Microsoft\WindowsApps but that
+        # path isn't always on PATH (especially when Python was launched
+        # from Git Bash). Check there as a fallback before giving up.
         wt = shutil.which("wt.exe")
+        if not wt:
+            local_appdata = os.environ.get("LOCALAPPDATA", "")
+            candidate = os.path.join(
+                local_appdata, "Microsoft", "WindowsApps", "wt.exe")
+            if os.path.exists(candidate):
+                wt = candidate
+
         try:
             if wt:
-                # Windows Terminal: -d sets cwd, then run `cmd /k claude`
-                # so the shell stays open after claude exits.
+                # Documented syntax: new-tab + --startingDirectory.
                 subprocess.Popen(
-                    [wt, "-d", cwd, "cmd", "/k", "claude"],
+                    [wt, "new-tab", "--startingDirectory", cwd,
+                     "cmd.exe", "/k", "claude"],
                     close_fds=True,
                 )
             else:
+                # Use `start`'s own /d flag to set the starting directory
+                # instead of a nested `cd /d "..."`, which requires quote
+                # escaping that cmd mis-parses.
+                # The empty "" title is required so `start` doesn't
+                # interpret /d as the window title.
                 subprocess.Popen(
-                    ["cmd", "/c", "start", "cmd", "/k",
-                     f'cd /d "{cwd}" && claude'],
+                    ["cmd", "/c", "start", "", "/d", cwd,
+                     "cmd", "/k", "claude"],
                     close_fds=True,
                 )
         except OSError:
