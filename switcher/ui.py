@@ -87,6 +87,12 @@ class Tile:
                                    fg=FG_FAINT, bg=TILE_BG,
                                    font=app.sub_font)
 
+        # Context-menu affordance on the right edge of every tile.
+        self.dots_lbl = tk.Label(self.title_row, text="⋯", fg=FG_FAINT,
+                                 bg=TILE_BG, font=app.title_font,
+                                 cursor="hand2", padx=4)
+        self.dots_lbl.pack(side="right")
+
         self.cwd_lbl = tk.Label(self.body, text="", fg=FG_DIM, bg=TILE_BG,
                                 font=app.sub_font, anchor="w",
                                 wraplength=380, justify="left")
@@ -152,11 +158,37 @@ class Tile:
             if self.session is not None:
                 self.app.show_tile_menu(event, self.session)
 
+        def on_dots(event):
+            if self.session is not None:
+                self.app.show_tile_menu(event, self.session)
+            return "break"  # don't fall through to the body's on_click
+
         for w in self._walk():
+            # Dots gets a dedicated click handler below; skip the generic one.
+            if w is self.dots_lbl:
+                continue
             w.bind("<Button-1>", on_click)
             w.bind("<Enter>", on_enter)
             w.bind("<Leave>", on_leave)
             w.bind("<Button-3>", on_right)
+
+        def on_dots_enter(_e=None):
+            # Re-assert tile hover bg: the dots live inside title_row, and
+            # a label's <Leave> as the pointer crosses into dots would
+            # otherwise un-hover the tile.
+            hover = TILE_HOVER if self._base_bg == TILE_BG else "#2a2a2a"
+            self._set_bg(hover)
+            self.dots_lbl.configure(fg=FG)
+
+        def on_dots_leave(_e=None):
+            # Only revert the dots' own foreground; let the outer tile
+            # frame's own <Leave> decide when to drop hover bg.
+            self.dots_lbl.configure(fg=FG_FAINT)
+
+        self.dots_lbl.bind("<Button-1>", on_dots)
+        self.dots_lbl.bind("<Button-3>", on_right)
+        self.dots_lbl.bind("<Enter>", on_dots_enter)
+        self.dots_lbl.bind("<Leave>", on_dots_leave)
 
     # --- state ---
 
@@ -702,6 +734,10 @@ class App:
                   bg="#2d2d2d", fg=FG, relief="flat",
                   activebackground="#3d3d3d", activeforeground=FG,
                   bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
+        tk.Button(header, text="+ Add folder…", command=self.add_folder,
+                  bg="#2d5a2d", fg=FG, relief="flat",
+                  activebackground="#3d7a3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
 
         opts = tk.Frame(root, bg=BG)
         opts.pack(fill="x", padx=12, pady=(0, 4))
@@ -781,6 +817,19 @@ class App:
 
     def open_manage(self) -> None:
         ManageDialog(self.root, self.config, on_change=self.refresh)
+
+    def add_folder(self) -> None:
+        from tkinter import filedialog
+        folder = filedialog.askdirectory(
+            parent=self.root,
+            title="Add a project folder",
+            mustexist=True,
+        )
+        if folder:
+            self.config.touch(folder)
+            # Invalidate cached signature so the new tile lands immediately.
+            self._last_signature = None
+            self.refresh()
 
     def open_edit(self, session: Session) -> None:
         if not session.cwd:
