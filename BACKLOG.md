@@ -75,5 +75,55 @@ accumulating stale notes.
 
 ## Deferred / parked
 
-- GitHub release. Waiting on: tests, README, cross-platform support, and a
-  round of polish. No date — user-driven.
+- **Networked sessions — monitor and launch Claude across multiple machines.**
+  Surface Claude sessions running on remote hosts alongside local ones.
+  Core idea: each configured host runs a small inspector script over SSH
+  (`ssh host python3 -c '<inspector>'`) that returns JSON per session
+  (pid, cwd, context_percent, window_title). Local sessions run the same
+  inspector in-process. Results merge into a single tile list.
+
+  Config shape (extend `projects.json` under a new top-level `hosts` key):
+  ```
+  [{"name": "build-box",
+    "ssh_target": "irfan@192.168.1.50",
+    "port": 22}, …]
+  ```
+  Host names must be strictly validated before interpolation into the
+  ssh command line — injection surface otherwise.
+
+  Per-tile actions:
+    - Focus window           local only (can't raise a remote window)
+    - Launch / Resume         both — local opens a terminal; remote opens
+                              a local terminal that SSHes, then runs
+                              `claude` / `claude --resume`
+    - Open folder             local only (unless UNC / sftp wired up later)
+    - Context %               both (remote reads its own `~/.claude/...`)
+    - Kill orphan             both (`ssh host kill <pid>` for remote)
+
+  Visual: remote tiles carry a `[hostname]` badge and a distinct accent
+  (maybe a small network icon in place of the fish on each tile).
+
+  Transport: SSH with `ControlMaster auto` for connection multiplexing
+  keeps per-tick latency under ~100 ms per host. Fallback to reconnect
+  if the master socket is stale.
+
+  Requirements on each remote host:
+    - OpenSSH server reachable
+    - Python 3 + `psutil` installed
+    - Key-based auth from the local user's key to the remote account
+
+  Known future extension: **same protocol can work over the public
+  internet later** — swap the SSH transport for a WireGuard/Tailscale
+  mesh, or ship a tiny HTTPS agent with token auth. The inspector
+  script itself is transport-agnostic since it just prints JSON.
+
+  Approximate effort: 3 focused commits + tests.
+    1. Inspector protocol and local↔remote shared code path, with
+       subprocess-based SSH transport.
+    2. Host config UI (Preferences dialog), tile rendering for remote
+       entries, state coloring per remote status.
+    3. Remote-aware actions (Launch/Resume that SSH, kill orphan,
+       context % via `ssh host cat ~/.claude/projects/<encoded>/*.jsonl`).
+
+- **GitHub release.** Waiting on: tests, README, cross-platform support,
+  and a round of polish. No date — user-driven.
