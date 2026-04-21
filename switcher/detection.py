@@ -11,7 +11,9 @@ from typing import Optional
 import psutil
 
 from switcher.backends import Backend
-from switcher.config import CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig
+from switcher.config import (
+    CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, cwd_key,
+)
 
 
 _SELF_PID = os.getpid()
@@ -116,6 +118,25 @@ class Session:
     def note(self) -> str:
         return self.prefs.get("note") or ""
 
+    @property
+    def state(self) -> str:
+        """One of 'running', 'windowless', or 'dormant'.
+
+        - running:    a real claude process + a focusable terminal window.
+        - windowless: the claude process is running but we couldn't find an
+                      owning window (orphaned after a terminal was closed,
+                      running as a service, etc.). Can be killed / relaunched
+                      but not focused.
+        - dormant:    no running process; synthesized from the config so the
+                      UI can offer a Launch action for known-but-not-running
+                      projects.
+        """
+        if self.pid == 0:
+            return "dormant"
+        if not self.window_handle:
+            return "windowless"
+        return "running"
+
 
 def session_key(s: Session) -> str:
     """Stable identity used to match sessions between refreshes."""
@@ -173,5 +194,22 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
             loose.append(s)
 
     result = list(by_handle.values()) + loose
+
+    # Fold in dormant entries: projects the user has customized that
+    # aren't currently running. Each shows up as a Session with pid=0 so
+    # the UI can offer a Launch action.
+    running_keys = {cwd_key(s.cwd) for s in result if s.cwd}
+    for key in config.keys():
+        if key in running_keys:
+            continue
+        result.append(Session(
+            pid=0,
+            cwd=key,
+            window_handle=None,
+            window_title="",
+            cpu_percent=0.0,
+            prefs=config.get(key),
+        ))
+
     result.sort(key=lambda s: (0 if s.pinned else 1, s.display_label.lower()))
     return result

@@ -111,6 +111,20 @@ class TestSession:
         assert _session(prefs=default_prefs).pinned is True
 
 
+class TestSessionState:
+    def test_running(self):
+        s = _session(pid=100, window_handle=555)
+        assert s.state == "running"
+
+    def test_windowless(self):
+        s = _session(pid=100, window_handle=None)
+        assert s.state == "windowless"
+
+    def test_dormant(self):
+        s = _session(pid=0, window_handle=None)
+        assert s.state == "dormant"
+
+
 # ---- session_key -----------------------------------------------------------
 
 class TestSessionKey:
@@ -217,3 +231,49 @@ class TestScanSessions:
         sessions = scan_sessions(cfg, backend)
         assert sessions[0].window_handle == 777
         assert sessions[0].window_title == "terminal"
+
+    def test_includes_dormant_entries_from_config(self, make_proc, cfg,
+                                                  monkeypatch):
+        """Projects in config that aren't running show up as dormant."""
+        cfg.set("E:/Projects/Alpha", {"icon": "🚀"})
+        cfg.set("E:/Projects/Beta", {"label": "Beta Project"})
+        # Only Alpha is running.
+        alpha = make_proc(100, "claude.exe", ["claude"],
+                          cwd="E:/Projects/Alpha")
+        _mock_process_iter(monkeypatch, [alpha])
+
+        backend = FakeBackend({100: (555, "win")})
+        sessions = scan_sessions(cfg, backend)
+
+        states = {s.state for s in sessions}
+        assert states == {"running", "dormant"}
+        # Beta is dormant with the custom label.
+        dormant = [s for s in sessions if s.state == "dormant"]
+        assert len(dormant) == 1
+        assert dormant[0].display_label == "Beta Project"
+        assert dormant[0].pid == 0
+        assert dormant[0].window_handle is None
+
+    def test_does_not_duplicate_running_projects(self, make_proc, cfg,
+                                                  monkeypatch):
+        """Running project must not also appear as dormant."""
+        cfg.set("E:/Projects/Foo", {"icon": "🚀"})
+        foo = make_proc(100, "claude.exe", ["claude"],
+                        cwd="E:/Projects/Foo")
+        _mock_process_iter(monkeypatch, [foo])
+
+        backend = FakeBackend({100: (555, "win")})
+        sessions = scan_sessions(cfg, backend)
+        assert len(sessions) == 1
+        assert sessions[0].state == "running"
+
+    def test_dormant_appears_without_any_running_sessions(self, cfg,
+                                                          monkeypatch):
+        cfg.set("E:/Projects/Solo", {"label": "Solo"})
+        _mock_process_iter(monkeypatch, [])
+
+        backend = FakeBackend({})
+        sessions = scan_sessions(cfg, backend)
+        assert len(sessions) == 1
+        assert sessions[0].state == "dormant"
+        assert sessions[0].display_label == "Solo"
