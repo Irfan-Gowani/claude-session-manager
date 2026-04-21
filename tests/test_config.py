@@ -273,16 +273,32 @@ class TestActivityState:
         # File is fresh (just written) → working regardless of stop_reason.
         assert activity_state("E:\\Projects\\Hot") == "working"
 
-    def test_awaiting_permission_when_tool_use_and_idle(
+    def test_awaiting_permission_when_tool_use_and_long_idle(
             self, tmp_path, monkeypatch):
+        """A Yes/No prompt leaves the file idle for a long time. Past 10s
+        of idle with pending tool_use, flag as awaiting_permission."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Prompt"
         d.mkdir(parents=True)
         f = d / "s.jsonl"
         self._write(f, stop_reason="tool_use")
-        self._age_file(f, 5.0)  # 5 seconds idle → past threshold
+        self._age_file(f, 15.0)
         assert activity_state("E:\\Projects\\Prompt") \
             == "awaiting_permission"
+
+    def test_moderate_idle_with_tool_use_stays_working(
+            self, tmp_path, monkeypatch):
+        """Regression: an auto-approved tool in flight leaves the file
+        idle for a few seconds between the tool_use write and the
+        tool_result. Must NOT flicker to awaiting_permission — stays
+        working (amber) until idle ≥ 10s."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-InFlight"
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        self._write(f, stop_reason="tool_use")
+        self._age_file(f, 5.0)  # past working threshold, under awaiting
+        assert activity_state("E:\\Projects\\InFlight") == "working"
 
     def test_done_on_end_turn_when_idle(self, tmp_path, monkeypatch):
         self._stub_home(tmp_path, monkeypatch)
@@ -332,7 +348,7 @@ class TestActivityState:
             {"type": "file-history-snapshot"},
             {"type": "queue-operation"},
         ])
-        self._age_file(f, 5.0)
+        self._age_file(f, 15.0)
         # Last conversation record is user-role tool_result → the
         # permission prompt has been answered → state is "done",
         # NOT "awaiting_permission".
@@ -341,7 +357,8 @@ class TestActivityState:
     def test_awaiting_when_tool_use_is_the_last_convo_record(
             self, tmp_path, monkeypatch):
         """Even with trailing telemetry after a tool_use assistant
-        message, state must still classify as awaiting_permission."""
+        message, state must still classify as awaiting_permission
+        (given sufficient idle)."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Trailing"
         d.mkdir(parents=True)
@@ -357,7 +374,7 @@ class TestActivityState:
             {"type": "file-history-snapshot"},
             {"type": "queue-operation"},
         ])
-        self._age_file(f, 5.0)
+        self._age_file(f, 15.0)
         assert activity_state("E:\\Projects\\Trailing") \
             == "awaiting_permission"
 

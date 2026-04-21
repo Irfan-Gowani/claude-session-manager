@@ -234,11 +234,23 @@ def _read_last_state(jsonl_path):
     return last_convo, last_usage
 
 
-# Idle threshold below which we consider the session "working" (actively
-# writing to the JSONL). Above it, we trust stop_reason to classify the
-# state. 2s is conservative — covers stream pauses and disk buffering —
-# while still feeling responsive.
+# Idle thresholds for the activity-state classifier.
+#
+# Assistant turns that call tools always end with stop_reason="tool_use"
+# — regardless of whether the tool auto-approves or needs user approval.
+# Between the tool_use write and the tool_result that follows, the file
+# is briefly idle. We don't want to misread that as a Yes/No prompt and
+# start blinking, so we use two thresholds:
+#
+#   idle < WORKING        → definitely working (streaming)
+#   WORKING ≤ idle < AWAITING with pending tool_use
+#                          → still likely working (tool running, pre-reply)
+#   idle ≥ AWAITING with pending tool_use
+#                          → Yes/No prompt is almost certainly on screen
+#   anything else with no pending tool_use
+#                          → done
 _WORKING_IDLE_THRESHOLD_S = 2.0
+_AWAITING_IDLE_THRESHOLD_S = 10.0
 
 
 def session_status(cwd: str):
@@ -305,10 +317,16 @@ def session_status(cwd: str):
         return None
 
     idle = max(0.0, time.time() - mtime)
+    pending = base.get("pending_tool_use", False)
     if idle < _WORKING_IDLE_THRESHOLD_S:
         state = "working"
-    elif base.get("pending_tool_use"):
+    elif pending and idle >= _AWAITING_IDLE_THRESHOLD_S:
         state = "awaiting_permission"
+    elif pending:
+        # Pending tool_use with moderate idle — tool is probably still
+        # running, not a Yes/No prompt. Stay amber rather than flickering
+        # to red between tool call and tool result.
+        state = "working"
     else:
         state = "done"
 
