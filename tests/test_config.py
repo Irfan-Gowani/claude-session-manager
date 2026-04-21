@@ -51,12 +51,20 @@ class TestProjectsConfigBasics:
         cfg.set("E:/Projects/Foo", {"icon": "🚀"})
         assert cfg.get("E:/PROJECTS/FOO")["icon"] == "🚀"
 
-    def test_set_all_defaults_removes_entry(self, cfg):
+    def test_set_with_all_defaults_keeps_entry(self, cfg):
+        """set() stores unconditionally; removal is delete()'s job.
+
+        This separates Reset (clear prefs, keep entry) from Remove
+        (drop the entry entirely) at the API layer — each action in
+        the UI maps to one of the two paths.
+        """
         cfg.set("E:/Projects/Foo", {"icon": "🚀"})
         assert len(cfg.keys()) == 1
-        # `cwd` is metadata and doesn't count toward "all defaults".
         cfg.set("E:/Projects/Foo", dict(DEFAULT_PREFS))
-        assert cfg.keys() == []
+        assert len(cfg.keys()) == 1
+        entry = cfg.get("E:/Projects/Foo")
+        assert entry["icon"] == ""
+        assert entry["cwd"] == "E:/Projects/Foo"
 
     def test_set_preserves_original_case_in_cwd_field(self, cfg):
         cfg.set("E:/Projects/MixedCase", {"icon": "🚀"})

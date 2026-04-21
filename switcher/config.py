@@ -27,11 +27,6 @@ DEFAULT_PREFS: dict = {
 }
 
 
-# Fields that count for the "is this entry all defaults?" check. `cwd` is
-# metadata: a record of which folder this key refers to, not a user preference.
-_METADATA_FIELDS = {"cwd"}
-
-
 def _config_dir() -> Path:
     """Platform-appropriate per-user config directory."""
     if sys.platform == "win32":
@@ -104,20 +99,12 @@ class ProjectsConfig:
         return {**DEFAULT_PREFS, **self.data.get(cwd_key(cwd_or_key), {})}
 
     def set(self, cwd: str, prefs: dict) -> None:
+        """Store prefs for `cwd`. Never auto-removes; callers who want to
+        forget the project entirely should use `delete()`."""
         key = cwd_key(cwd)
         if not key:
             return
-        merged = {**DEFAULT_PREFS, **prefs, "cwd": cwd}
-        # If every user-facing field matches defaults, drop the entry.
-        # Metadata fields (`cwd`) don't count toward this check.
-        user_fields = {k: v for k, v in merged.items()
-                       if k not in _METADATA_FIELDS}
-        default_user_fields = {k: v for k, v in DEFAULT_PREFS.items()
-                               if k not in _METADATA_FIELDS}
-        if user_fields == default_user_fields:
-            self.data.pop(key, None)
-        else:
-            self.data[key] = merged
+        self.data[key] = {**DEFAULT_PREFS, **prefs, "cwd": cwd}
         self.save()
 
     def touch(self, cwd: str) -> None:

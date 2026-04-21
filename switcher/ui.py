@@ -344,7 +344,7 @@ class EditDialog(tk.Toplevel):
     """Edit a project's preferences. Caller supplies current cwd + prefs."""
 
     def __init__(self, parent: tk.Misc, cwd: str, prefs: dict,
-                 on_save, on_delete=None) -> None:
+                 on_save, on_reset=None) -> None:
         super().__init__(parent)
         self.title("Edit project")
         self.configure(bg=BG)
@@ -354,7 +354,7 @@ class EditDialog(tk.Toplevel):
 
         self._cwd = cwd
         self._on_save = on_save
-        self._on_delete = on_delete
+        self._on_reset = on_reset
         self._color_value = prefs.get("color", "")
 
         pad = {"padx": 10, "pady": 4}
@@ -390,8 +390,8 @@ class EditDialog(tk.Toplevel):
         btn_row = tk.Frame(self, bg=BG)
         btn_row.grid(row=11, column=0, columnspan=3,
                      sticky="ew", padx=10, pady=(10, 10))
-        if on_delete is not None:
-            tk.Button(btn_row, text="Reset to defaults", command=self._delete,
+        if on_reset is not None:
+            tk.Button(btn_row, text="Reset to defaults", command=self._reset,
                       bg="#5a2a2a", fg=FG, relief="flat",
                       activebackground="#7a3030", activeforeground=FG,
                       bd=0, padx=10, pady=4).pack(side="left")
@@ -523,15 +523,17 @@ class EditDialog(tk.Toplevel):
         self._on_save(self._cwd, prefs)
         self.destroy()
 
-    def _delete(self) -> None:
-        if self._on_delete is None:
+    def _reset(self) -> None:
+        if self._on_reset is None:
             return
         if messagebox.askyesno(
                 "Reset to defaults",
                 "Clear this project's saved preferences "
-                "(icon, label, color, pin, hide, note)?",
+                "(icon, label, color, pin, hide, note)?\n\n"
+                "The project stays in the list — use Remove in the "
+                "Manage dialog to drop it entirely.",
                 parent=self):
-            self._on_delete(self._cwd)
+            self._on_reset(self._cwd)
             self.destroy()
 
 
@@ -539,7 +541,7 @@ class ManageDialog(tk.Toplevel):
     """List every project known to the config, regardless of running state."""
 
     def __init__(self, parent: tk.Misc, config: ProjectsConfig,
-                 on_change) -> None:
+                 on_change, get_states=None) -> None:
         super().__init__(parent)
         self.title("Manage projects")
         self.configure(bg=BG)
@@ -549,6 +551,9 @@ class ManageDialog(tk.Toplevel):
 
         self.config_obj = config
         self.on_change = on_change
+        # Returns {cwd_key: 'running'|'windowless'|'dormant'} for live session
+        # state. Defaults to empty so every entry reads as dormant.
+        self.get_states = get_states or (dict)
 
         tk.Label(self, text="Saved project entries",
                  fg=FG, bg=BG, font=("Segoe UI", 12, "bold")
@@ -609,10 +614,12 @@ class ManageDialog(tk.Toplevel):
                      fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
                      ).pack(pady=20)
             return
+        states = self.get_states()
         for key in keys:
-            self._row(key, self.config_obj.get(key))
+            self._row(key, self.config_obj.get(key),
+                      state=states.get(key, "dormant"))
 
-    def _row(self, key: str, prefs: dict) -> None:
+    def _row(self, key: str, prefs: dict, state: str = "dormant") -> None:
         row = tk.Frame(self.body, bg=TILE_BG)
         row.pack(fill="x", pady=3)
 
@@ -626,16 +633,30 @@ class ManageDialog(tk.Toplevel):
         label = prefs.get("label") or os.path.basename(key.rstrip("\\/")) or key
         color_dot = prefs.get("color") or "#555555"
 
+        # Match the main list's state-aware palette.
+        if prefs.get("hidden"):
+            label_fg = FG_HIDDEN
+        elif state == "running":
+            label_fg = FG_RUNNING
+        elif state == "windowless":
+            label_fg = FG_WINDOWLESS
+        else:
+            label_fg = FG_DORMANT
+
         tk.Label(head, text="●", fg=color_dot, bg=TILE_BG,
                  font=("Segoe UI", 11)).pack(side="left", padx=(0, 6))
         if icon:
             tk.Label(head, text=icon, fg=FG, bg=TILE_BG,
                      font=("Segoe UI Emoji", 11)).pack(side="left",
                                                        padx=(0, 6))
-        tk.Label(head, text=label, fg=FG_RUNNING, bg=TILE_BG,
+        tk.Label(head, text=label, fg=label_fg, bg=TILE_BG,
                  font=("Segoe UI", 11, "bold")).pack(side="left")
 
         flags = []
+        if state == "running":
+            flags.append("running")
+        elif state == "windowless":
+            flags.append("windowless")
         if prefs.get("pinned"):
             flags.append("pinned")
         if prefs.get("hidden"):
@@ -661,36 +682,38 @@ class ManageDialog(tk.Toplevel):
                   bg="#2d2d2d", fg=FG, relief="flat",
                   activebackground="#3d3d3d", activeforeground=FG,
                   bd=0, padx=10).pack(side="left")
-        tk.Button(actions, text="Reset to defaults",
-                  command=lambda k=key: self._delete(k),
+        tk.Button(actions, text="Remove",
+                  command=lambda k=key: self._remove(k),
                   bg="#5a2a2a", fg=FG, relief="flat",
                   activebackground="#7a3030", activeforeground=FG,
                   bd=0, padx=10).pack(side="left", padx=(6, 0))
 
     def _edit(self, key: str) -> None:
         prefs = self.config_obj.get(key)
+        # Use the original-case cwd from prefs when we have it; otherwise
+        # the (lowercased) key is the best we've got.
+        cwd_for_dialog = prefs.get("cwd") or key
 
-        def save(_cwd, new_prefs):
-            merged = {**DEFAULT_PREFS, **new_prefs}
-            if merged == DEFAULT_PREFS:
-                self.config_obj.data.pop(key, None)
-            else:
-                self.config_obj.data[key] = merged
-            self.config_obj.save()
+        def save(cwd, new_prefs):
+            self.config_obj.set(cwd, new_prefs)
             self.on_change()
             self._render()
 
-        def delete(_cwd):
-            self.config_obj.delete(key)
+        def reset(cwd):
+            self.config_obj.set(cwd, dict(DEFAULT_PREFS))
             self.on_change()
             self._render()
 
-        EditDialog(self, key, prefs, on_save=save, on_delete=delete)
+        EditDialog(self, cwd_for_dialog, prefs,
+                   on_save=save, on_reset=reset)
 
-    def _delete(self, key: str) -> None:
+    def _remove(self, key: str) -> None:
         if messagebox.askyesno(
-                "Reset to defaults",
-                f"Clear saved preferences for:\n{key}?",
+                "Remove entry",
+                f"Remove this project from the switcher?\n\n{key}\n\n"
+                f"Customizations and tracking are forgotten. The folder "
+                f"on disk is not affected. If Claude is running in that "
+                f"folder, it will re-register on the next scan.",
                 parent=self):
             self.config_obj.delete(key)
             self.on_change()
@@ -816,7 +839,13 @@ class App:
     # --- actions ---
 
     def open_manage(self) -> None:
-        ManageDialog(self.root, self.config, on_change=self.refresh)
+        def get_states():
+            sessions = scan_sessions(self.config, self.backend)
+            return {cwd_key(s.cwd): s.state
+                    for s in sessions if s.cwd}
+
+        ManageDialog(self.root, self.config,
+                     on_change=self.refresh, get_states=get_states)
 
     def add_folder(self) -> None:
         from tkinter import filedialog
@@ -844,12 +873,13 @@ class App:
             self.config.set(cwd, new_prefs)
             self.refresh()
 
-        def delete(cwd):
-            self.config.delete(cwd_key(cwd))
+        def reset(cwd):
+            # Clear prefs but preserve the entry — project stays in the list.
+            self.config.set(cwd, dict(DEFAULT_PREFS))
             self.refresh()
 
         EditDialog(self.root, session.cwd, prefs,
-                   on_save=save, on_delete=delete)
+                   on_save=save, on_reset=reset)
 
     def toggle_bool(self, session: Session, field_name: str) -> None:
         if not session.cwd:
