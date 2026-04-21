@@ -1154,9 +1154,6 @@ class App:
             menu.add_command(
                 label="Launch another session here",
                 command=lambda: self.launch_session(session))
-            menu.add_command(
-                label="Resume a previous session here",
-                command=lambda: self.launch_session(session, resume=True))
         elif state == "windowless":
             menu.add_command(
                 label="Kill orphan process",
