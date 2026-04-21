@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from typing import Optional, Tuple
 
 import win32con
@@ -50,3 +52,24 @@ class WindowsBackend(Backend):
                 win32gui.BringWindowToTop(handle)
             except Exception:
                 pass
+
+    def spawn_terminal(self, cwd: str) -> None:
+        if not cwd:
+            return
+        wt = shutil.which("wt.exe")
+        try:
+            if wt:
+                # Windows Terminal: -d sets cwd, then run `cmd /k claude`
+                # so the shell stays open after claude exits.
+                subprocess.Popen(
+                    [wt, "-d", cwd, "cmd", "/k", "claude"],
+                    close_fds=True,
+                )
+            else:
+                subprocess.Popen(
+                    ["cmd", "/c", "start", "cmd", "/k",
+                     f'cd /d "{cwd}" && claude'],
+                    close_fds=True,
+                )
+        except OSError:
+            pass

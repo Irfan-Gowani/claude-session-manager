@@ -22,8 +22,20 @@ FG = "#ffffff"
 FG_DIM = "#aaaaaa"
 FG_FAINT = "#777777"
 FG_HIDDEN = "#666666"
-FG_LABEL = "#d97757"  # Claude-brand orange — folder/project labels
-FG_BRAND = "#7fbfff"  # light blue — app name + fish mascot
+FG_RUNNING = "#d97757"     # Claude-brand orange — running session, focusable
+FG_WINDOWLESS = "#888888"  # muted gray  — session with no window (rare)
+FG_DORMANT = "#cfcfcf"     # soft white  — known project, click to launch
+FG_BRAND = "#7fbfff"       # light blue  — app name + fish mascot
+
+
+def _label_fg(session: "Session") -> str:
+    if session.hidden:
+        return FG_HIDDEN
+    if session.state == "dormant":
+        return FG_DORMANT
+    if session.state == "windowless":
+        return FG_WINDOWLESS
+    return FG_RUNNING
 
 
 # ---------------------------------------------------------------------------
@@ -120,8 +132,14 @@ class Tile:
 
     def _bind_events(self) -> None:
         def on_click(_e=None):
-            if self.session and self.session.window_handle:
+            if self.session is None:
+                return
+            state = self.session.state
+            if state == "running" and self.session.window_handle:
                 self.app.backend.focus_window(self.session.window_handle)
+            elif state == "dormant":
+                self.app.launch_session(self.session)
+            # windowless: no-op on body click; user uses the context menu
 
         def on_enter(_e=None):
             hover = TILE_HOVER if self._base_bg == TILE_BG else "#2a2a2a"
@@ -173,10 +191,17 @@ class Tile:
 
         self.label.configure(
             text=session.display_label,
-            fg=(FG_HIDDEN if session.hidden else FG_LABEL),
+            fg=_label_fg(session),
             bg=self._base_bg)
-        self.pid_lbl.configure(text=f"  pid {session.pid}", fg=faint_fg,
-                               bg=self._base_bg)
+
+        # Dormant entries have pid=0 — suppress the pid indicator.
+        if session.state == "dormant":
+            self.pid_lbl.pack_forget()
+        else:
+            self.pid_lbl.configure(text=f"  pid {session.pid}",
+                                   fg=faint_fg, bg=self._base_bg)
+            self.pid_lbl.pack_forget()
+            self.pid_lbl.pack(side="left")
 
         if session.hidden:
             self.hidden_lbl.configure(fg=faint_fg, bg=self._base_bg)
@@ -206,7 +231,9 @@ class Tile:
         else:
             self.wintitle_lbl.pack_forget()
 
-        if not session.window_handle:
+        # "(no window)" notice only makes sense for windowless sessions —
+        # dormant entries are intentionally windowless.
+        if session.state == "windowless":
             self.no_window_lbl.configure(bg=self._base_bg)
             self.no_window_lbl.pack_forget()
             self.no_window_lbl.pack(fill="x")
@@ -573,7 +600,7 @@ class ManageDialog(tk.Toplevel):
             tk.Label(head, text=icon, fg=FG, bg=TILE_BG,
                      font=("Segoe UI Emoji", 11)).pack(side="left",
                                                        padx=(0, 6))
-        tk.Label(head, text=label, fg=FG_LABEL, bg=TILE_BG,
+        tk.Label(head, text=label, fg=FG_RUNNING, bg=TILE_BG,
                  font=("Segoe UI", 11, "bold")).pack(side="left")
 
         flags = []
@@ -863,10 +890,34 @@ class App:
 
     def show_tile_menu(self, event, session: Session) -> None:
         menu = tk.Menu(self.root, tearoff=0)
-        menu.add_command(
-            label="Focus window",
-            command=lambda: self.backend.focus_window(session.window_handle or 0),
-            state="normal" if session.window_handle else "disabled")
+        state = session.state
+
+        # Primary action per state
+        if state == "running":
+            menu.add_command(
+                label="Focus window",
+                command=lambda: self.backend.focus_window(
+                    session.window_handle or 0))
+            menu.add_command(
+                label="Launch another session here",
+                command=lambda: self.launch_session(session))
+        elif state == "windowless":
+            menu.add_command(
+                label="Kill orphan process",
+                command=lambda: self._kill_orphan(session))
+            menu.add_command(
+                label="Launch session here",
+                command=lambda: self.launch_session(session))
+        else:  # dormant
+            menu.add_command(
+                label="Launch session here",
+                command=lambda: self.launch_session(session))
+
+        menu.add_separator()
+        menu.add_command(label="Open folder",
+                         command=lambda: self._open_folder(session))
+        menu.add_command(label="Copy path",
+                         command=lambda: self._copy_path(session))
         menu.add_separator()
         menu.add_command(label="Edit…",
                          command=lambda: self.open_edit(session))
@@ -880,6 +931,54 @@ class App:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
             menu.grab_release()
+
+    # --- new action handlers ---
+
+    def launch_session(self, session: Session) -> None:
+        if not session.cwd:
+            return
+        self.backend.spawn_terminal(session.cwd)
+        # Schedule a refresh soon; the new terminal typically takes
+        # a moment to register its window.
+        self.root.after(800, self.refresh)
+
+    def _open_folder(self, session: Session) -> None:
+        if not session.cwd:
+            return
+        import subprocess
+        import sys
+        try:
+            if sys.platform == "win32":
+                os.startfile(session.cwd)  # type: ignore[attr-defined]
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", session.cwd])
+            else:
+                subprocess.Popen(["xdg-open", session.cwd])
+        except OSError:
+            pass
+
+    def _copy_path(self, session: Session) -> None:
+        if not session.cwd:
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(session.cwd)
+
+    def _kill_orphan(self, session: Session) -> None:
+        if not session.pid:
+            return
+        import psutil
+        if not messagebox.askyesno(
+                "Kill orphan process",
+                f"Terminate pid {session.pid}?\n\n"
+                f"This is meant for Claude processes whose terminal was "
+                f"closed and can't be focused. It's equivalent to `kill` "
+                f"(SIGTERM on POSIX).",
+                parent=self.root):
+            return
+        try:
+            psutil.Process(session.pid).terminate()
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
 
 
 def main() -> None:

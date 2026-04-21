@@ -54,3 +54,15 @@ class MacOSBackend(Backend):
             )
         except (OSError, subprocess.SubprocessError):
             pass
+
+    def spawn_terminal(self, cwd: str) -> None:
+        if not self.available or not cwd:
+            return
+        # Escape embedded backslashes and quotes for embedding in AppleScript.
+        esc = cwd.replace("\\", "\\\\").replace('"', '\\"')
+        script = (f'tell application "Terminal" to do script '
+                  f'"cd \\"{esc}\\" && claude"')
+        try:
+            subprocess.Popen(["osascript", "-e", script])
+        except OSError:
+            pass

@@ -112,6 +112,47 @@ class TestLinuxBackend:
         assert backend.find_window_for_pid(1) == (None, "")
         backend.focus_window(1)
 
+    def test_spawn_terminal_uses_first_available(self, backend, monkeypatch):
+        calls = []
+
+        def fake_popen(cmd, **kw):
+            calls.append(cmd)
+            return MagicMock()
+
+        def fake_which(name):
+            # Pretend only xterm is installed.
+            return "/usr/bin/xterm" if name == "xterm" else None
+
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.Popen", fake_popen)
+        monkeypatch.setattr(
+            "switcher.backends.linux.shutil.which", fake_which)
+        backend.spawn_terminal("/home/user/project")
+        assert len(calls) == 1
+        assert calls[0][0] == "xterm"
+        # cwd must appear in the shell command string.
+        script = " ".join(calls[0])
+        assert "/home/user/project" in script
+        assert "claude" in script
+
+    def test_spawn_terminal_empty_cwd_noop(self, backend, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.Popen",
+            lambda *a, **k: calls.append(a) or MagicMock())
+        backend.spawn_terminal("")
+        assert calls == []
+
+    def test_spawn_terminal_no_terminal_found(self, backend, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.Popen",
+            lambda *a, **k: calls.append(a) or MagicMock())
+        monkeypatch.setattr(
+            "switcher.backends.linux.shutil.which", lambda _n: None)
+        backend.spawn_terminal("/tmp/x")
+        assert calls == []
+
 
 # ---- MacOSBackend ---------------------------------------------------------
 
@@ -160,6 +201,41 @@ class TestMacOSBackend:
                 stdout="", returncode=0))
         assert b.find_window_for_pid(1) == (None, "")
         b.focus_window(1)
+        assert calls == []
+
+    def test_spawn_terminal_calls_osascript_with_cwd(self, backend,
+                                                      monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.Popen",
+            lambda cmd, **kw: calls.append(cmd) or MagicMock())
+        backend.spawn_terminal("/Users/u/Projects/Foo")
+        assert len(calls) == 1
+        assert calls[0][0] == "osascript"
+        script = calls[0][-1]
+        assert "/Users/u/Projects/Foo" in script
+        assert "Terminal" in script
+        assert "claude" in script
+
+    def test_spawn_terminal_escapes_embedded_quotes(self, backend,
+                                                     monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.Popen",
+            lambda cmd, **kw: calls.append(cmd) or MagicMock())
+        # A cwd containing a double-quote should be escaped in the script.
+        backend.spawn_terminal('/tmp/weird"dir')
+        script = calls[0][-1]
+        # Embedded quotes must be escaped so the AppleScript string closes
+        # correctly: look for the backslash-escaped form.
+        assert '\\"' in script
+
+    def test_spawn_terminal_empty_cwd_noop(self, backend, monkeypatch):
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.Popen",
+            lambda *a, **k: calls.append(a) or MagicMock())
+        backend.spawn_terminal("")
         assert calls == []
 
 

@@ -7,6 +7,7 @@ the backend is marked unavailable and window-focus actions become no-ops.
 
 from __future__ import annotations
 
+import shlex
 import shutil
 import subprocess
 from typing import Optional, Tuple
@@ -59,3 +60,33 @@ class LinuxBackend(Backend):
             )
         except (OSError, subprocess.SubprocessError):
             pass
+
+    # Ordered by popularity; first one found on PATH wins.
+    _TERMINALS = [
+        ("gnome-terminal",
+         lambda cwd: ["gnome-terminal", "--working-directory", cwd, "--",
+                      "bash", "-c", "claude; exec bash"]),
+        ("konsole",
+         lambda cwd: ["konsole", "--workdir", cwd, "-e", "bash", "-c",
+                      "claude; exec bash"]),
+        ("xfce4-terminal",
+         lambda cwd: ["xfce4-terminal", f"--working-directory={cwd}",
+                      "-e", "bash -c 'claude; exec bash'"]),
+        ("x-terminal-emulator",
+         lambda cwd: ["x-terminal-emulator", "-e", "bash", "-c",
+                      f"cd {shlex.quote(cwd)} && claude; exec bash"]),
+        ("xterm",
+         lambda cwd: ["xterm", "-e", "bash", "-c",
+                      f"cd {shlex.quote(cwd)} && claude; exec bash"]),
+    ]
+
+    def spawn_terminal(self, cwd: str) -> None:
+        if not cwd:
+            return
+        for name, cmd_for in self._TERMINALS:
+            if shutil.which(name):
+                try:
+                    subprocess.Popen(cmd_for(cwd))
+                    return
+                except OSError:
+                    continue

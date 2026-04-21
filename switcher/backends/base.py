@@ -27,3 +27,11 @@ class Backend:
         Best-effort; silently no-ops if the window no longer exists or the
         OS refuses the activation."""
         raise NotImplementedError
+
+    def spawn_terminal(self, cwd: str) -> None:
+        """Open a new terminal window in `cwd` and start `claude` in it.
+
+        Best-effort; silently no-ops if no terminal emulator is found.
+        The spawned shell is kept open after claude exits so the user can
+        see error output or continue working."""
+        raise NotImplementedError
