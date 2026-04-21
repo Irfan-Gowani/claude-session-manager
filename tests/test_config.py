@@ -275,9 +275,9 @@ class TestActivityState:
 
     def test_user_record_stays_working_under_awaiting_threshold(
             self, tmp_path, monkeypatch):
-        """Regression: between a tool_result and the next assistant turn,
-        last_convo is a user record. With a role-based classifier we stay
-        working until the awaiting threshold."""
+        """Between a tool_result and the next assistant turn,
+        last_convo is a user record. Stay working until the awaiting
+        threshold."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Gap"
         d.mkdir(parents=True)
@@ -295,16 +295,17 @@ class TestActivityState:
                          "content": [{"type": "tool_result",
                                       "tool_use_id": "x"}]}},
         ])
-        # 3s, 5s, 8s — all under the 10s awaiting threshold → working.
-        for age in (0.5, 3.0, 5.0, 8.0):
+        # All values under the 5s awaiting threshold stay working.
+        for age in (0.5, 2.0, 3.5, 4.5):
             self._age_file(f, age)
             assert activity_state("E:\\Projects\\Gap") == "working", \
                 f"expected working at idle={age}s"
 
     def test_user_record_becomes_done_when_stale(self, tmp_path,
                                                   monkeypatch):
-        """If the user record has been idle ≥10s with no assistant reply,
-        treat it as stale (Claude not actively generating)."""
+        """If the user record has been idle past the threshold with no
+        assistant reply, treat it as stale (Claude not actively
+        generating)."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Stale"
         d.mkdir(parents=True)
@@ -315,7 +316,7 @@ class TestActivityState:
                          "content": [{"type": "tool_result",
                                       "tool_use_id": "x"}]}},
         ])
-        self._age_file(f, 15.0)
+        self._age_file(f, 10.0)
         assert activity_state("E:\\Projects\\Stale") == "done"
 
     def test_assistant_end_turn_is_done_even_when_fresh(self, tmp_path,
@@ -332,29 +333,28 @@ class TestActivityState:
 
     def test_awaiting_permission_when_tool_use_and_long_idle(
             self, tmp_path, monkeypatch):
-        """A Yes/No prompt leaves the file idle for a long time. Past 10s
-        of idle with pending tool_use, flag as awaiting_permission."""
+        """Past the awaiting idle threshold with pending tool_use
+        → awaiting_permission."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Prompt"
         d.mkdir(parents=True)
         f = d / "s.jsonl"
         self._write(f, stop_reason="tool_use")
-        self._age_file(f, 15.0)
+        self._age_file(f, 10.0)
         assert activity_state("E:\\Projects\\Prompt") \
             == "awaiting_permission"
 
-    def test_moderate_idle_with_tool_use_stays_working(
+    def test_short_idle_with_tool_use_stays_working(
             self, tmp_path, monkeypatch):
-        """Regression: an auto-approved tool in flight leaves the file
-        idle for a few seconds between the tool_use write and the
-        tool_result. Must NOT flicker to awaiting_permission — stays
-        working (amber) until idle ≥ 10s."""
+        """Fast tool execution (under the awaiting threshold) stays
+        working; the red-blink only kicks in when the prompt genuinely
+        sits idle."""
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-InFlight"
         d.mkdir(parents=True)
         f = d / "s.jsonl"
         self._write(f, stop_reason="tool_use")
-        self._age_file(f, 5.0)  # past working threshold, under awaiting
+        self._age_file(f, 2.0)
         assert activity_state("E:\\Projects\\InFlight") == "working"
 
     def test_done_on_end_turn_when_idle(self, tmp_path, monkeypatch):
@@ -405,7 +405,7 @@ class TestActivityState:
             {"type": "file-history-snapshot"},
             {"type": "queue-operation"},
         ])
-        self._age_file(f, 15.0)
+        self._age_file(f, 10.0)
         # Last conversation record is user-role tool_result → the
         # permission prompt has been answered → state is "done",
         # NOT "awaiting_permission".
@@ -431,7 +431,7 @@ class TestActivityState:
             {"type": "file-history-snapshot"},
             {"type": "queue-operation"},
         ])
-        self._age_file(f, 15.0)
+        self._age_file(f, 10.0)
         assert activity_state("E:\\Projects\\Trailing") \
             == "awaiting_permission"
 

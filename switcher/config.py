@@ -249,7 +249,7 @@ def _read_last_state(jsonl_path):
 # processing, so it's "working" until either (a) Claude writes the next
 # assistant message or (b) a long time passes and we conclude nothing's
 # going to happen.
-_AWAITING_IDLE_THRESHOLD_S = 10.0
+_AWAITING_IDLE_THRESHOLD_S = 5.0
 
 
 def session_status(cwd: str):
