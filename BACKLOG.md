@@ -27,14 +27,8 @@ accumulating stale notes.
   dropdown in a new Preferences dialog; store in projects.json under a
   top-level "preferences" key so it survives per-project edits.
 
-- **Enable Gitea Actions + register a runner.** Workflow file
-  `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu. Requires
-  (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
-  (b) at least one `act_runner` registered to the instance. Until that's
-  done, pushes succeed but no CI job runs.
-
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (60 tests, ~0.4s). UI tests (`switcher/ui.py`) and the Windows backend
+  (132 tests, ~0.7s). UI tests (`switcher/ui.py`) and the Windows backend
   are deliberately uncovered — add them when cross-platform verification
   lands or when the UI logic grows more than trivial. Pre-commit hook
   (`.githooks/pre-commit`) enforces that the suite stays green; enable
@@ -72,6 +66,15 @@ accumulating stale notes.
 - **Multi-session grouping.** When a single cwd has ≥N sessions, consider
   collapsing into one tile with a count badge and a submenu. Current
   per-session tiles with `↳ title` differentiation are fine up to a few.
+
+- **(Optional) Enable Gitea Actions + register a runner.** Workflow file
+  `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu on push.
+  Requires (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
+  (b) at least one `act_runner` registered to the instance. Optional
+  because the pre-commit hook already runs pytest locally and this is a
+  solo project; CI only adds value as a safety net for `--no-verify`
+  bypasses, clean-env platform checks, and eventual multi-contributor
+  use. About 20 min of one-time setup on the Gitea server.
 
 ## Deferred / parked
 
