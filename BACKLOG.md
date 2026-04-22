@@ -37,6 +37,41 @@ accumulating stale notes.
 - **README.md** with install steps, a screenshot, Windows-only note (until
   cross-platform lands), config-file location, and keyboard shortcuts.
 
+- **Dock the switcher as a sidebar.** Let the user pin the switcher to the
+  left or right edge of the screen (instead of floating), with the Claude
+  terminal filling the remaining space. A Preferences dropdown with
+  `Float / Dock left / Dock right`. Saved under the same top-level
+  `preferences` key in `projects.json` as the terminal-host override.
+
+  Three levels of sophistication — start at the middle:
+
+  1. **Simple** — resize the switcher to a fixed width (~300 px) and full
+     screen height, position it flush to the chosen edge, optionally
+     topmost. Terminal placement stays the user's responsibility. ~50 LOC
+     per backend via `SetWindowPos` / equivalent.
+
+  2. **Middle (recommended start)** — simple mode plus: on every "Focus
+     window" and "Launch session here" action, also snap the target
+     terminal to fill the opposite half of the screen. Uses the window
+     handle we already track. Cross-platform-friendly (three small
+     functions in each backend). Doesn't reserve desktop space, so other
+     maximized windows can still overlap if the user maximizes them.
+
+  3. **Full** — register the switcher as a Windows AppBar
+     (`SHAppBarMessage`) so the OS reserves a strip the way it does for
+     the taskbar. Maximized windows automatically respect the reserve.
+     Windows-only; Linux's equivalent is `_NET_WM_STRUT_PARTIAL` on X11,
+     and macOS has no direct analog (would need NSWindow-level hacks).
+     About 200-300 LOC of Win32 on top, plus multi-monitor + DPI edge
+     cases.
+
+  Open design questions:
+    - Should per-tile Focus always re-snap the terminal, or only when
+      the user toggles docked mode? (Default: always, while docked.)
+    - Multi-monitor: dock to primary only, or ask which monitor?
+    - On dock change, should the app remember the previous floating
+      size/position so "back to float" restores it cleanly?
+
 ## Nice-to-have
 
 - **Diff-less refresh.** Tile state diff is already skipped when signatures
