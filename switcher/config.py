@@ -119,19 +119,59 @@ _DEFAULT_CONTEXT_LIMIT = 200_000
 def _limit_for_model(model: str, tokens: int = 0) -> int:
     """Context-window size in tokens for `model`.
 
-    The model ID stored in the JSONL does not encode the 1M-extended
-    variant (Claude Code shows `[1m]` as a display suffix only). We can't
-    always tell from the ID alone, so we also fall back to a heuristic:
-    if the session's measured token usage already exceeds the standard
-    200K, it must physically be on a 1M window — upgrade the limit.
+    The model ID stored in the JSONL doesn't encode the 1M-extended
+    variant (Claude Code's `[1m]` suffix is display-only). We make a
+    best guess from the model family:
+
+      Opus 4.x on Claude Code defaults to 1M, so assume 1M for any
+      "opus" model unless explicitly in the 200K map.
+
+      Sonnet and Haiku default to 200K (standard).
+
+    A final fallback: if observed tokens already exceed 200K, the
+    session must physically be on 1M regardless of model ID.
     """
+    mlow = (model or "").lower()
     if model in _MODEL_CONTEXT_LIMITS:
         return _MODEL_CONTEXT_LIMITS[model]
-    if model and "[1m]" in model.lower():
+    if "[1m]" in mlow:
+        return 1_000_000
+    # Opus 4.x: Claude Code's default context is 1M for Opus.
+    if "opus" in mlow:
         return 1_000_000
     if tokens > _DEFAULT_CONTEXT_LIMIT:
         return 1_000_000
     return _DEFAULT_CONTEXT_LIMIT
+
+
+def _jsonl_for_pid(pid: int):
+    """Look up the specific .jsonl file a given Claude process is writing.
+
+    Claude Code stores per-pid metadata at `~/.claude/sessions/<pid>.json`
+    with the session's UUID (the .jsonl filename) and cwd. Using that is
+    more reliable than "most recently modified jsonl in the project dir",
+    which picks the wrong file when a project has multiple sessions.
+
+    Returns a Path or None.
+    """
+    try:
+        pid_int = int(pid)
+    except (TypeError, ValueError):
+        return None
+    meta_path = Path.home() / ".claude" / "sessions" / f"{pid_int}.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, OSError, json.JSONDecodeError):
+        return None
+    session_id = meta.get("sessionId")
+    cwd = meta.get("cwd")
+    if not session_id or not cwd:
+        return None
+    project_dir = _claude_project_dir(cwd)
+    if project_dir is None:
+        return None
+    jsonl = project_dir / f"{session_id}.jsonl"
+    return jsonl if jsonl.exists() else None
 
 
 # Cache keyed by jsonl path: (mtime_at_last_read, pct_we_computed_then).
@@ -219,16 +259,23 @@ def _read_last_state(jsonl_path):
                 "stop_reason": msg.get("stop_reason", "") or "",
             }
         if last_usage is None and role == "assistant":
+            model = msg.get("model", "") or ""
             usage = msg.get("usage") or {}
-            if usage:
-                last_usage = {
-                    "model": msg.get("model", ""),
-                    "input_tokens": int(usage.get("input_tokens", 0) or 0),
-                    "cache_creation":
-                        int(usage.get("cache_creation_input_tokens", 0) or 0),
-                    "cache_read":
-                        int(usage.get("cache_read_input_tokens", 0) or 0),
-                }
+            # Skip synthetic placeholder records Claude Code writes after
+            # server errors — their model is "<synthetic>" and tokens are
+            # all zero, which would falsely pin context_percent to 0.
+            # Keep scanning for the last *real* assistant turn.
+            if usage and model != "<synthetic>":
+                t_in = int(usage.get("input_tokens", 0) or 0)
+                t_cc = int(usage.get("cache_creation_input_tokens", 0) or 0)
+                t_cr = int(usage.get("cache_read_input_tokens", 0) or 0)
+                if t_in + t_cc + t_cr > 0:
+                    last_usage = {
+                        "model": model,
+                        "input_tokens": t_in,
+                        "cache_creation": t_cc,
+                        "cache_read": t_cr,
+                    }
         if last_convo is not None and last_usage is not None:
             break
     return last_convo, last_usage
@@ -252,22 +299,29 @@ def _read_last_state(jsonl_path):
 _AWAITING_IDLE_THRESHOLD_S = 5.0
 
 
-def session_status(cwd: str):
-    """Snapshot of the most recent Claude session in `cwd`.
+def session_status(cwd: str, pid=None):
+    """Snapshot of a Claude session's state.
+
+    When `pid` is provided, look up the exact .jsonl via
+    ~/.claude/sessions/<pid>.json so multi-session projects don't get
+    their tiles confused. Falls back to "newest jsonl in cwd's project
+    dir" when no pid is given or the metadata file is missing.
 
     Returns a dict with `context_percent`, `activity_state`, and
     `stop_reason`, or None if nothing can be read.
 
     Mtime-cached: successive calls on an unchanged file skip the JSONL
     read. Only `idle_seconds` (and so `activity_state`) are recomputed
-    from wall-clock each call, because the session can transition from
-    "working" to "awaiting_permission" / "done" purely by the passage
-    of time without the file changing.
+    each call.
     """
-    project_dir = _claude_project_dir(cwd)
-    if project_dir is None:
-        return None
-    jsonl = _latest_jsonl(project_dir)
+    jsonl = None
+    if pid:
+        jsonl = _jsonl_for_pid(pid)
+    if jsonl is None:
+        project_dir = _claude_project_dir(cwd)
+        if project_dir is None:
+            return None
+        jsonl = _latest_jsonl(project_dir)
     if jsonl is None:
         return None
 
@@ -341,18 +395,21 @@ def session_status(cwd: str):
     }
 
 
-def context_percent(cwd: str):
-    """Approximate context-window % for the most recent Claude session in
-    `cwd`. None if unavailable. Thin wrapper over session_status()."""
-    s = session_status(cwd)
+def context_percent(cwd: str, pid=None):
+    """Approximate context-window % for a Claude session.
+
+    When `pid` is provided, reads the specific session's JSONL via
+    metadata; otherwise falls back to the newest JSONL in cwd.
+    """
+    s = session_status(cwd, pid)
     if s is None:
         return None
     return s.get("context_percent")
 
 
-def activity_state(cwd: str) -> str:
+def activity_state(cwd: str, pid=None) -> str:
     """One of 'working', 'awaiting_permission', 'done', or 'unknown'."""
-    s = session_status(cwd)
+    s = session_status(cwd, pid)
     if s is None:
         return "unknown"
     return s.get("activity_state", "unknown")

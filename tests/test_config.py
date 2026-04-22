@@ -109,18 +109,116 @@ class TestContextPercent:
             parents=True)
         assert context_percent("E:\\Projects\\Foo") is None
 
-    def test_standard_model_200k_limit(self, tmp_path, monkeypatch):
+    def test_opus_model_defaults_to_1m(self, tmp_path, monkeypatch):
+        """Regression: Claude Code's default context on Opus is 1M, but
+        the model ID stored in the JSONL doesn't reflect that. Without
+        this, a session at 17% of 1M was being shown as 83% of 200K."""
         self._stub_home(tmp_path, monkeypatch)
-        d = tmp_path / ".claude" / "projects" / "E--Projects-Std"
+        d = tmp_path / ".claude" / "projects" / "E--Projects-OpusStd"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 170_000},
+            model="claude-opus-4-7")  # no [1m] suffix
+        # 170k / 1M = 17%, not 85% of 200K.
+        assert context_percent("E:\\Projects\\OpusStd") == 17
+
+    def test_sonnet_model_stays_on_200k(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Sonnet"
         d.mkdir(parents=True)
         self._write_jsonl(
             d / "s.jsonl",
             {"input_tokens": 0,
              "cache_creation_input_tokens": 0,
              "cache_read_input_tokens": 100_000},
+            model="claude-sonnet-4-6")
+        assert context_percent("E:\\Projects\\Sonnet") == 50
+
+    def test_skips_synthetic_assistant_records(self, tmp_path, monkeypatch):
+        """Regression: after a server error Claude Code writes a synthetic
+        assistant message with model="<synthetic>" and zero-token usage.
+        Ignoring it and scanning further back must return the last REAL
+        usage, not pin the %% to 0."""
+        import json
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-Err"
+        d.mkdir(parents=True)
+        lines = [
+            # Real usage from earlier in the session.
+            json.dumps({"type": "assistant",
+                        "message": {"role": "assistant",
+                                    "model": "claude-opus-4-7",
+                                    "stop_reason": "end_turn",
+                                    "usage": {"input_tokens": 0,
+                                              "cache_creation_input_tokens": 0,
+                                              "cache_read_input_tokens": 300_000}}}),
+            # Synthetic error record at the end.
+            json.dumps({"type": "assistant",
+                        "message": {"role": "assistant",
+                                    "model": "<synthetic>",
+                                    "stop_reason": "stop_sequence",
+                                    "usage": {"input_tokens": 0,
+                                              "cache_creation_input_tokens": 0,
+                                              "cache_read_input_tokens": 0}}}),
+        ]
+        (d / "s.jsonl").write_text("\n".join(lines) + "\n",
+                                    encoding="utf-8")
+        # 300k / 1M = 30% (Opus → 1M default).
+        assert context_percent("E:\\Projects\\Err") == 30
+
+    def test_pid_selects_specific_jsonl(self, tmp_path, monkeypatch):
+        """When pid is given, use the session metadata to pick the right
+        jsonl — NOT the most-recently-modified one."""
+        import json, os, time
+        self._stub_home(tmp_path, monkeypatch)
+        # Two jsonls in the same project: old session at 10%, new at 90%.
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-Multi"
+        proj.mkdir(parents=True)
+        # Session A — this is what pid 42 owns.
+        self._write_jsonl(
+            proj / "session-A.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 100_000},
             model="claude-opus-4-7")
-        # 100k / 200k → 50%
-        assert context_percent("E:\\Projects\\Std") == 50
+        # Session B — newest jsonl, but NOT pid 42's.
+        session_b = proj / "session-B.jsonl"
+        self._write_jsonl(
+            session_b,
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 900_000},
+            model="claude-opus-4-7")
+        os.utime(session_b, (time.time() + 10, time.time() + 10))
+        # Write pid metadata pointing at session A.
+        sessions_dir = tmp_path / ".claude" / "sessions"
+        sessions_dir.mkdir(parents=True)
+        (sessions_dir / "42.json").write_text(json.dumps({
+            "pid": 42,
+            "sessionId": "session-A",
+            "cwd": "E:\\Projects\\Multi",
+        }), encoding="utf-8")
+        # Without pid: gets session B (newest). With pid=42: gets A.
+        assert context_percent("E:\\Projects\\Multi") == 90
+        assert context_percent("E:\\Projects\\Multi", pid=42) == 10
+
+    def test_pid_fallback_when_metadata_missing(self, tmp_path, monkeypatch):
+        """If ~/.claude/sessions/<pid>.json doesn't exist, fall back to
+        the newest-jsonl approach."""
+        self._stub_home(tmp_path, monkeypatch)
+        d = tmp_path / ".claude" / "projects" / "E--Projects-NoMeta"
+        d.mkdir(parents=True)
+        self._write_jsonl(
+            d / "s.jsonl",
+            {"input_tokens": 0,
+             "cache_creation_input_tokens": 0,
+             "cache_read_input_tokens": 500_000},
+            model="claude-opus-4-7")
+        # pid=99 has no metadata — should still return 50% (1M default).
+        assert context_percent("E:\\Projects\\NoMeta", pid=99) == 50
 
     def test_one_million_model_flagged_by_suffix(self, tmp_path, monkeypatch):
         self._stub_home(tmp_path, monkeypatch)
@@ -152,19 +250,21 @@ class TestContextPercent:
         self._stub_home(tmp_path, monkeypatch)
         d = tmp_path / ".claude" / "projects" / "E--Projects-Many"
         d.mkdir(parents=True)
-        # Older file: 10%
+        # Sonnet so the limit stays a predictable 200K. Older file: 10%
         self._write_jsonl(
             d / "old.jsonl",
             {"input_tokens": 0,
              "cache_creation_input_tokens": 0,
-             "cache_read_input_tokens": 20_000})
+             "cache_read_input_tokens": 20_000},
+            model="claude-sonnet-4-6")
         # Newer file: 80%
         newer = d / "new.jsonl"
         self._write_jsonl(
             newer,
             {"input_tokens": 0,
              "cache_creation_input_tokens": 0,
-             "cache_read_input_tokens": 160_000})
+             "cache_read_input_tokens": 160_000},
+            model="claude-sonnet-4-6")
         # Bump newer's mtime so it's unambiguously newest.
         import os, time
         os.utime(newer, (time.time() + 10, time.time() + 10))
@@ -177,9 +277,10 @@ class TestContextPercent:
         d = tmp_path / ".claude" / "projects" / "E--Projects-Mixed"
         d.mkdir(parents=True)
         import json
+        # Sonnet so 200K is the limit (40k → 20%).
         lines = [
             json.dumps({"message": {"role": "assistant",
-                                     "model": "claude-opus-4-7",
+                                     "model": "claude-sonnet-4-6",
                                      "usage": {"input_tokens": 0,
                                                "cache_creation_input_tokens": 0,
                                                "cache_read_input_tokens": 40_000}}}),
