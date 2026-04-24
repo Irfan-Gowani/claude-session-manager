@@ -56,8 +56,12 @@ class WindowsBackend(Backend):
             except Exception:
                 pass
 
-    _VK_CONTROL = 0x11
-    _VK_V = 0x56
+    # Shift+Insert is the most broadly-accepted paste keystroke across
+    # Windows terminals — Windows Terminal, cmd, PowerShell, mintty
+    # (Git Bash), and ConEmu all honor it. Ctrl+V works in cmd/WT/PS but
+    # NOT in mintty, so using it would silently no-op for Git Bash users.
+    _VK_SHIFT = 0x10
+    _VK_INSERT = 0x2D
 
     def arrange_side_by_side(self, left_handle: int,
                              right_handle: int) -> bool:
@@ -125,16 +129,17 @@ class WindowsBackend(Backend):
         # Small settle so the new foreground window is ready to receive input.
         time.sleep(0.12)
 
-        # 3) Synthesize Ctrl+V. Modern terminals (Windows Terminal, cmd,
-        # PowerShell, most third-party) accept it as paste.
+        # 3) Synthesize Shift+Insert — universally accepted paste keystroke
+        # across Windows terminals, including mintty (Git Bash) which
+        # doesn't honor Ctrl+V.
         try:
-            win32api.keybd_event(self._VK_CONTROL, 0, 0, 0)
-            win32api.keybd_event(self._VK_V, 0, 0, 0)
+            win32api.keybd_event(self._VK_SHIFT, 0, 0, 0)
+            win32api.keybd_event(self._VK_INSERT, 0, 0, 0)
             time.sleep(0.03)
             win32api.keybd_event(
-                self._VK_V, 0, win32con.KEYEVENTF_KEYUP, 0)
+                self._VK_INSERT, 0, win32con.KEYEVENTF_KEYUP, 0)
             win32api.keybd_event(
-                self._VK_CONTROL, 0, win32con.KEYEVENTF_KEYUP, 0)
+                self._VK_SHIFT, 0, win32con.KEYEVENTF_KEYUP, 0)
         except Exception:
             return False
         return True

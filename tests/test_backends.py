@@ -414,12 +414,12 @@ class TestWindowsBackend:
         assert clipboard_calls == [
             "open", "empty", ("set", "hello"), "close"]
         assert focus_calls == [12345]
-        # Ctrl down, V down, V up, Ctrl up.
+        # Shift down, Insert down, Insert up, Shift up.
         assert len(key_events) == 4
-        assert key_events[0][0] == 0x11   # VK_CONTROL
-        assert key_events[1][0] == 0x56   # VK_V
-        assert key_events[2][1] & 0x02    # KEYEVENTF_KEYUP on V
-        assert key_events[3][1] & 0x02    # KEYEVENTF_KEYUP on Ctrl
+        assert key_events[0][0] == 0x10   # VK_SHIFT
+        assert key_events[1][0] == 0x2D   # VK_INSERT
+        assert key_events[2][1] & 0x02    # KEYEVENTF_KEYUP on Insert
+        assert key_events[3][1] & 0x02    # KEYEVENTF_KEYUP on Shift
 
     def test_send_to_terminal_empty_or_missing_is_noop(
             self, backend, monkeypatch):
