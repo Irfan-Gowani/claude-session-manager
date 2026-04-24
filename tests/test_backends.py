@@ -441,6 +441,63 @@ class TestWindowsBackend:
             boom)
         assert backend.send_to_terminal(123, "text") is False
 
+    def test_arrange_side_by_side_splits_work_area(
+            self, backend, monkeypatch):
+        """Left handle gets the left half, right handle gets the right half,
+        both sized to the monitor's work area (not the raw screen)."""
+        # Fake a 1920x1040 work area starting at (0, 0) — taskbar implied
+        # at the bottom, so 1040 instead of 1080.
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.MonitorFromWindow",
+            lambda h, flags: "MON1")
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.GetMonitorInfo",
+            lambda m: {"Work": (0, 0, 1920, 1040),
+                       "Monitor": (0, 0, 1920, 1080)})
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.ShowWindow",
+            lambda h, cmd: None)
+        placements = []
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.SetWindowPos",
+            lambda h, after, x, y, w, ht, flags:
+                placements.append((h, x, y, w, ht)))
+
+        ok = backend.arrange_side_by_side(100, 200)
+        assert ok is True
+        assert placements == [
+            (100, 0, 0, 960, 1040),    # left half
+            (200, 960, 0, 960, 1040),  # right half (half_w = 960)
+        ]
+
+    def test_arrange_side_by_side_restores_windows_first(
+            self, backend, monkeypatch):
+        """Both windows must be SW_RESTORE'd before SetWindowPos, so
+        maximized terminals can be repositioned."""
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.MonitorFromWindow",
+            lambda h, flags: "MON1")
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.GetMonitorInfo",
+            lambda m: {"Work": (0, 0, 1600, 900),
+                       "Monitor": (0, 0, 1600, 900)})
+        shown = []
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.ShowWindow",
+            lambda h, cmd: shown.append((h, cmd)))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.SetWindowPos",
+            lambda *a, **k: None)
+        backend.arrange_side_by_side(111, 222)
+        import win32con
+        assert (111, win32con.SW_RESTORE) in shown
+        assert (222, win32con.SW_RESTORE) in shown
+
+    def test_arrange_side_by_side_missing_handle_returns_false(
+            self, backend):
+        assert backend.arrange_side_by_side(0, 200) is False
+        assert backend.arrange_side_by_side(100, 0) is False
+
     def test_spawn_terminal_empty_args_ends_with_just_k(
             self, backend, monkeypatch):
         """args=() → cmd /k with nothing after (opens cmd in cwd)."""

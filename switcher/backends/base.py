@@ -41,6 +41,16 @@ class Backend:
         user can see output or continue working."""
         raise NotImplementedError
 
+    def arrange_side_by_side(self, left_handle: int,
+                             right_handle: int) -> bool:
+        """Position `left_handle` on the left half of the primary monitor's
+        work area and `right_handle` on the right half. Both windows are
+        restored first if minimized or maximized. Returns True on success,
+        False if the platform can't do this automatically (user can still
+        Win+Snap manually in that case).
+        """
+        return False
+
     def send_to_terminal(self, handle: int, text: str) -> bool:
         """Paste `text` into the terminal window identified by `handle`.
 

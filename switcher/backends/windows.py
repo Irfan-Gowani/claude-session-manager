@@ -59,6 +59,42 @@ class WindowsBackend(Backend):
     _VK_CONTROL = 0x11
     _VK_V = 0x56
 
+    def arrange_side_by_side(self, left_handle: int,
+                             right_handle: int) -> bool:
+        if not left_handle or not right_handle:
+            return False
+        # Use the primary monitor's WORK area (excludes taskbar).
+        try:
+            monitor = win32api.MonitorFromWindow(
+                left_handle, win32con.MONITOR_DEFAULTTONEAREST)
+            info = win32api.GetMonitorInfo(monitor)
+            wx, wy, wr, wb = info["Work"]
+        except Exception:
+            return False
+
+        width = wr - wx
+        height = wb - wy
+        half_w = width // 2
+
+        def _place(handle, x, y, w, h):
+            try:
+                # SW_RESTORE handles both minimized and maximized cases
+                # in one call; on a window already in normal state it
+                # just activates. Needed because SetWindowPos on a
+                # maximized window is a no-op until it's restored.
+                win32gui.ShowWindow(handle, win32con.SW_RESTORE)
+                win32gui.SetWindowPos(
+                    handle, win32con.HWND_TOP, x, y, w, h,
+                    win32con.SWP_SHOWWINDOW)
+                return True
+            except Exception:
+                return False
+
+        ok_left = _place(left_handle, wx, wy, half_w, height)
+        ok_right = _place(right_handle, wx + half_w, wy,
+                          width - half_w, height)
+        return ok_left or ok_right
+
     def send_to_terminal(self, handle: int, text: str) -> bool:
         if not handle or not text:
             return False

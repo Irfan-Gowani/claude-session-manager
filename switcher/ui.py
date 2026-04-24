@@ -1791,17 +1791,38 @@ class App:
             on_pick=lambda other: self._start_bridge(primary, other))
 
     def _start_bridge(self, left: Session, right: Session) -> None:
-        """Focus both sessions (so the user can Win+Snap them) and open
-        the bridge dialog."""
-        if left.window_handle:
-            self.backend.focus_window(left.window_handle)
-        # Short delay before the right focus so the OS has time to
-        # process the first SetForegroundWindow.
-        if right.window_handle:
-            self.root.after(
-                250, lambda h=right.window_handle:
-                    self.backend.focus_window(h))
+        """Snap both sessions side-by-side and open the bridge dialog
+        centered between them. If side-by-side isn't supported on this
+        platform (or fails), fall back to just focusing both windows so
+        the user can Win+Snap manually."""
+        arranged = False
+        if left.window_handle and right.window_handle:
+            arranged = self.backend.arrange_side_by_side(
+                left.window_handle, right.window_handle)
+        if not arranged:
+            # Fallback: sequential focus so user can snap manually.
+            if left.window_handle:
+                self.backend.focus_window(left.window_handle)
+            if right.window_handle:
+                self.root.after(
+                    250, lambda h=right.window_handle:
+                        self.backend.focus_window(h))
+
         self._bridge = BridgeDialog(self.root, self, left, right)
+        # Center the bridge horizontally over the monitor so it floats
+        # in the middle between the two halves. Tk's screen dimensions
+        # are usable here even on multi-monitor (primary screen).
+        self.root.update_idletasks()
+        try:
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            bw = self._bridge.winfo_reqwidth() or 540
+            bh = self._bridge.winfo_reqheight() or 440
+            x = max(0, (sw - bw) // 2)
+            y = max(0, (sh - bh) // 2)
+            self._bridge.geometry(f"{bw}x{bh}+{x}+{y}")
+        except tk.TclError:
+            pass
 
     def _open_folder(self, session: Session) -> None:
         if not session.cwd:
