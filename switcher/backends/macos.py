@@ -60,12 +60,19 @@ class MacOSBackend(Backend):
                        args: tuple = ("claude",)) -> None:
         if not self.available or not cwd:
             return
-        args = tuple(args) or ("claude",)
+        # args=None → default to ("claude",). args=() → no command, just
+        # open Terminal.app in the cwd.
+        if args is None:
+            args = ("claude",)
+        args = tuple(args)
         cmd = " ".join(shlex.quote(a) for a in args)
         # Escape embedded backslashes and quotes for embedding in AppleScript.
         esc = cwd.replace("\\", "\\\\").replace('"', '\\"')
-        script = (f'tell application "Terminal" to do script '
-                  f'"cd \\"{esc}\\" && {cmd}"')
+        if cmd:
+            do_script = f'cd \\"{esc}\\" && {cmd}'
+        else:
+            do_script = f'cd \\"{esc}\\"'
+        script = f'tell application "Terminal" to do script "{do_script}"'
         try:
             subprocess.Popen(["osascript", "-e", script])
         except OSError:

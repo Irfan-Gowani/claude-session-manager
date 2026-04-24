@@ -61,30 +61,44 @@ class LinuxBackend(Backend):
         except (OSError, subprocess.SubprocessError):
             pass
 
-    # Ordered by popularity; first one found on PATH wins.
+    # Ordered by popularity; first one found on PATH wins. The `cmd`
+    # argument is a pre-quoted shell string (or empty for "open a shell
+    # without running anything"); the lambdas use `{cmd}; exec bash` when
+    # there's a command and plain `exec bash` when there isn't.
     _TERMINALS = [
         ("gnome-terminal",
          lambda cwd, cmd: ["gnome-terminal", "--working-directory", cwd,
-                           "--", "bash", "-c", f"{cmd}; exec bash"]),
+                           "--", "bash", "-c",
+                           (f"{cmd}; exec bash" if cmd else "exec bash")]),
         ("konsole",
          lambda cwd, cmd: ["konsole", "--workdir", cwd, "-e", "bash", "-c",
-                           f"{cmd}; exec bash"]),
+                           (f"{cmd}; exec bash" if cmd else "exec bash")]),
         ("xfce4-terminal",
          lambda cwd, cmd: ["xfce4-terminal", f"--working-directory={cwd}",
-                           "-e", f"bash -c '{cmd}; exec bash'"]),
+                           "-e",
+                           (f"bash -c '{cmd}; exec bash'"
+                            if cmd else "bash -c 'exec bash'")]),
         ("x-terminal-emulator",
          lambda cwd, cmd: ["x-terminal-emulator", "-e", "bash", "-c",
-                           f"cd {shlex.quote(cwd)} && {cmd}; exec bash"]),
+                           (f"cd {shlex.quote(cwd)} && {cmd}; exec bash"
+                            if cmd else
+                            f"cd {shlex.quote(cwd)} && exec bash")]),
         ("xterm",
          lambda cwd, cmd: ["xterm", "-e", "bash", "-c",
-                           f"cd {shlex.quote(cwd)} && {cmd}; exec bash"]),
+                           (f"cd {shlex.quote(cwd)} && {cmd}; exec bash"
+                            if cmd else
+                            f"cd {shlex.quote(cwd)} && exec bash")]),
     ]
 
     def spawn_terminal(self, cwd: str,
                        args: tuple = ("claude",)) -> None:
         if not cwd:
             return
-        args = tuple(args) or ("claude",)
+        # args=None → default to ("claude",). args=() → no command, just
+        # open a shell in the cwd.
+        if args is None:
+            args = ("claude",)
+        args = tuple(args)
         cmd = " ".join(shlex.quote(a) for a in args)
         for name, cmd_for in self._TERMINALS:
             if shutil.which(name):

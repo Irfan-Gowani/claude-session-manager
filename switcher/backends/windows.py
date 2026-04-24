@@ -73,7 +73,11 @@ class WindowsBackend(Backend):
             if os.path.exists(candidate):
                 wt = candidate
 
-        args = tuple(args) or ("claude",)
+        # args=None → default to ("claude",). args=() → no command, just
+        # open a shell in the cwd. Anything else → run those argv items.
+        if args is None:
+            args = ("claude",)
+        args = tuple(args)
         try:
             if wt:
                 # Documented syntax: new-tab + --startingDirectory.

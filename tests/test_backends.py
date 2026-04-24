@@ -167,6 +167,23 @@ class TestLinuxBackend:
         shell_cmd = calls[0][-1]
         assert "claude --resume" in shell_cmd
 
+    def test_spawn_terminal_empty_args_opens_shell_only(
+            self, backend, monkeypatch):
+        """args=() → open a shell in cwd without running anything."""
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.linux.subprocess.Popen",
+            lambda cmd, **k: calls.append(cmd) or MagicMock())
+        monkeypatch.setattr(
+            "switcher.backends.linux.shutil.which",
+            lambda n: "/usr/bin/xterm" if n == "xterm" else None)
+        backend.spawn_terminal("/home/u/p", args=())
+        shell_cmd = calls[0][-1]
+        # No 'claude' should appear when args is empty.
+        assert "claude" not in shell_cmd
+        # But the cwd should still be changed into.
+        assert "/home/u/p" in shell_cmd
+
 
 # ---- MacOSBackend ---------------------------------------------------------
 
@@ -261,6 +278,20 @@ class TestMacOSBackend:
         script = calls[0][-1]
         assert "claude --resume" in script
 
+    def test_spawn_terminal_empty_args_has_no_command(
+            self, backend, monkeypatch):
+        """args=() → the AppleScript just cd's, no trailing && <cmd>."""
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.Popen",
+            lambda cmd, **kw: calls.append(cmd) or MagicMock())
+        backend.spawn_terminal("/Users/u/p", args=())
+        script = calls[0][-1]
+        assert "claude" not in script
+        # Should cd but not && something.
+        assert "cd \\\"/Users/u/p\\\"" in script
+        assert "&&" not in script
+
 
 # ---- get_backend dispatch -------------------------------------------------
 
@@ -348,6 +379,22 @@ class TestWindowsBackend:
             lambda *a, **k: calls.append(a) or MagicMock())
         backend.spawn_terminal("")
         assert calls == []
+
+    def test_spawn_terminal_empty_args_ends_with_just_k(
+            self, backend, monkeypatch):
+        """args=() → cmd /k with nothing after (opens cmd in cwd)."""
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.windows.subprocess.Popen",
+            lambda *a, **k: calls.append(a) or MagicMock())
+        monkeypatch.setattr(
+            "switcher.backends.windows.shutil.which", lambda _n: None)
+        monkeypatch.setenv("LOCALAPPDATA", "C:/nonexistent")
+
+        backend.spawn_terminal(r"E:\Projects\Test", args=())
+        args = calls[0][0]
+        assert args[-1] == "/k"
+        assert "claude" not in args
 
 
 class TestGetBackend:

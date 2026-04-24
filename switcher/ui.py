@@ -1443,6 +1443,12 @@ class App:
                     command=lambda: self.launch_session(session,
                                                         resume=True))
 
+        # "Open terminal here" is available in every state — useful for
+        # running git, an editor, tests, etc. without starting Claude.
+        menu.add_command(
+            label="Open terminal here",
+            command=lambda: self.open_terminal(session))
+
         menu.add_separator()
         menu.add_command(label="Open folder",
                          command=lambda: self._open_folder(session))
@@ -1479,6 +1485,13 @@ class App:
         # Schedule a refresh soon; the new terminal typically takes
         # a moment to register its window.
         self.root.after(800, self.refresh)
+
+    def open_terminal(self, session: Session) -> None:
+        """Open a terminal in the project's cwd without starting a Claude
+        session — useful for running git, an editor, tests, etc."""
+        if not session.cwd:
+            return
+        self.backend.spawn_terminal(session.cwd, args=())
 
     def _open_folder(self, session: Session) -> None:
         if not session.cwd:
