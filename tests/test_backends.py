@@ -405,6 +405,9 @@ class TestWindowsBackend:
             "switcher.backends.windows.win32gui.SetForegroundWindow",
             lambda h: focus_calls.append(h))
         monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.GetForegroundWindow",
+            lambda: 12345)  # pretend the foreground switch succeeded
+        monkeypatch.setattr(
             "switcher.backends.windows.win32api.keybd_event",
             lambda vk, sc, flags, extra: key_events.append((vk, flags)))
         monkeypatch.setattr(
@@ -444,6 +447,45 @@ class TestWindowsBackend:
             "switcher.backends.windows.win32clipboard.OpenClipboard",
             boom)
         assert backend.send_to_terminal(123, "text") is False
+
+    def test_send_to_terminal_returns_false_when_foreground_didnt_switch(
+            self, backend, monkeypatch):
+        """Regression: SetForegroundWindow can silently not promote the
+        target (Windows flashes the taskbar button instead). Verify via
+        GetForegroundWindow and bail out so the UI can offer the
+        clipboard-fallback dialog rather than pretend the send worked."""
+        key_events = []
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.OpenClipboard",
+            lambda: None)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.EmptyClipboard",
+            lambda: None)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.SetClipboardText",
+            lambda t, fmt: None)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.CloseClipboard",
+            lambda: None)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.IsIconic",
+            lambda h: False)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.SetForegroundWindow",
+            lambda h: None)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.GetForegroundWindow",
+            lambda: 99999)  # some other window wound up foreground
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.keybd_event",
+            lambda vk, sc, flags, extra: key_events.append((vk, flags)))
+        monkeypatch.setattr(
+            "switcher.backends.windows.time.sleep", lambda _s: None)
+
+        assert backend.send_to_terminal(12345, "hello") is False
+        # Shift+Insert must NOT have been synthesized (only the Alt-tap).
+        vks = [vk for vk, _flags in key_events]
+        assert 0x2D not in vks  # VK_INSERT — paste keystroke
 
     def test_arrange_side_by_side_splits_work_area(
             self, backend, monkeypatch):

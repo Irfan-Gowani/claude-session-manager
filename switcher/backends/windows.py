@@ -147,6 +147,7 @@ class WindowsBackend(Backend):
             except Exception:
                 attached = False
 
+        focus_ok = False
         try:
             # Alt-tap to bypass foreground-lock timeout.
             try:
@@ -160,16 +161,13 @@ class WindowsBackend(Backend):
                 if win32gui.IsIconic(handle):
                     win32gui.ShowWindow(handle, win32con.SW_RESTORE)
                 win32gui.SetForegroundWindow(handle)
-                # SetFocus nudges keyboard focus within the (attached) thread.
                 try:
                     win32gui.SetFocus(handle)
                 except Exception:
                     pass
+                focus_ok = True
             except Exception:
-                try:
-                    win32gui.BringWindowToTop(handle)
-                except Exception:
-                    return False
+                focus_ok = False
         finally:
             if attached:
                 try:
@@ -178,8 +176,27 @@ class WindowsBackend(Backend):
                 except Exception:
                     pass
 
-        # Settle so the new foreground window is ready to receive input.
+        if not focus_ok:
+            return False
+
+        # Settle so the new foreground window is actually promoted before
+        # we verify and synthesize keystrokes.
         time.sleep(0.15)
+
+        # VERIFY the foreground switch actually happened. Without this,
+        # SetForegroundWindow often "succeeds" (no exception) but Windows
+        # silently substitutes flashing the target's taskbar button —
+        # focus never transferred, so our Shift+Insert would just route
+        # back to whoever had focus before (typically our own app), and
+        # the paste appears to do nothing. If the foreground isn't where
+        # we expected, bail out — the clipboard-fallback path in the UI
+        # lets the user paste manually.
+        try:
+            fg = win32gui.GetForegroundWindow()
+        except Exception:
+            fg = 0
+        if fg != handle:
+            return False
 
         # 3) Synthesize Shift+Insert — universally accepted paste keystroke
         # across Windows terminals, including mintty (Git Bash) which
