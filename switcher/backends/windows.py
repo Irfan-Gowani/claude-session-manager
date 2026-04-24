@@ -99,11 +99,13 @@ class WindowsBackend(Backend):
                           width - half_w, height)
         return ok_left or ok_right
 
+    _VK_MENU = 0x12  # Alt key
+
     def send_to_terminal(self, handle: int, text: str) -> bool:
         if not handle or not text:
             return False
 
-        # 1) Put the text on the Windows clipboard so Ctrl+V picks it up.
+        # 1) Put the text on the Windows clipboard so Shift+Insert picks it up.
         try:
             win32clipboard.OpenClipboard()
             try:
@@ -115,19 +117,69 @@ class WindowsBackend(Backend):
         except Exception:
             return False
 
-        # 2) Raise + focus the destination terminal so SendInput lands there.
+        # 2) Robust foreground switch. Windows restricts SetForegroundWindow
+        # — if the target lives in a different thread, its input queue is
+        # separate and our Tk thread's recent activity doesn't "count" as
+        # permission to steal focus. The reliable workaround is:
+        #   - AttachThreadInput temporarily shares input state so both
+        #     threads are treated as one.
+        #   - Tapping Alt momentarily bypasses the foreground-lock timer,
+        #     a documented behavior relied on by many automation tools.
+        # Both combined almost always make SetForegroundWindow succeed.
+        target_thread = None
         try:
-            if win32gui.IsIconic(handle):
-                win32gui.ShowWindow(handle, win32con.SW_RESTORE)
-            win32gui.SetForegroundWindow(handle)
+            target_thread, _ = win32process.GetWindowThreadProcessId(handle)
         except Exception:
-            try:
-                win32gui.BringWindowToTop(handle)
-            except Exception:
-                return False
+            pass
+        our_thread = None
+        try:
+            our_thread = win32api.GetCurrentThreadId()
+        except Exception:
+            pass
 
-        # Small settle so the new foreground window is ready to receive input.
-        time.sleep(0.12)
+        attached = False
+        if (target_thread and our_thread
+                and target_thread != our_thread):
+            try:
+                import win32process as _wp
+                _wp.AttachThreadInput(our_thread, target_thread, True)
+                attached = True
+            except Exception:
+                attached = False
+
+        try:
+            # Alt-tap to bypass foreground-lock timeout.
+            try:
+                win32api.keybd_event(self._VK_MENU, 0, 0, 0)
+                win32api.keybd_event(
+                    self._VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
+            except Exception:
+                pass
+
+            try:
+                if win32gui.IsIconic(handle):
+                    win32gui.ShowWindow(handle, win32con.SW_RESTORE)
+                win32gui.SetForegroundWindow(handle)
+                # SetFocus nudges keyboard focus within the (attached) thread.
+                try:
+                    win32gui.SetFocus(handle)
+                except Exception:
+                    pass
+            except Exception:
+                try:
+                    win32gui.BringWindowToTop(handle)
+                except Exception:
+                    return False
+        finally:
+            if attached:
+                try:
+                    import win32process as _wp
+                    _wp.AttachThreadInput(our_thread, target_thread, False)
+                except Exception:
+                    pass
+
+        # Settle so the new foreground window is ready to receive input.
+        time.sleep(0.15)
 
         # 3) Synthesize Shift+Insert — universally accepted paste keystroke
         # across Windows terminals, including mintty (Git Bash) which

@@ -997,7 +997,26 @@ class BridgeDialog(tk.Toplevel):
                 f"The {side_label} session no longer has a focusable "
                 f"window.", parent=self)
             return
-        ok = self.app.backend.send_to_terminal(handle, text)
+        # Release topmost so SetForegroundWindow on the terminal doesn't
+        # have to fight a WS_EX_TOPMOST sibling for input priority, then
+        # defer the actual send via `after(0)` so Tk finishes handling
+        # the button click before we start stealing focus.
+        try:
+            self.attributes("-topmost", False)
+        except tk.TclError:
+            pass
+        self.after(0, lambda: self._perform_send(
+            handle, text, side_label))
+
+    def _perform_send(self, handle: int, text: str,
+                      side_label: str) -> None:
+        try:
+            ok = self.app.backend.send_to_terminal(handle, text)
+        finally:
+            # Reassert topmost shortly after, once the terminal has had
+            # time to process the pasted keystroke.
+            self.after(250, lambda: self._restore_topmost())
+
         if not ok:
             # Fallback: put on clipboard, tell the user to paste manually.
             self.clipboard_clear()
@@ -1010,6 +1029,12 @@ class BridgeDialog(tk.Toplevel):
             return
         # Clear scratchpad after a successful send — one pad, one transfer.
         self.text.delete("1.0", "end")
+
+    def _restore_topmost(self) -> None:
+        try:
+            self.attributes("-topmost", True)
+        except tk.TclError:
+            pass
 
     def _send_left(self) -> None:
         self._send_to(self.left, "left")

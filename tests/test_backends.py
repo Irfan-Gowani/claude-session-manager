@@ -414,12 +414,16 @@ class TestWindowsBackend:
         assert clipboard_calls == [
             "open", "empty", ("set", "hello"), "close"]
         assert focus_calls == [12345]
-        # Shift down, Insert down, Insert up, Shift up.
-        assert len(key_events) == 4
-        assert key_events[0][0] == 0x10   # VK_SHIFT
-        assert key_events[1][0] == 0x2D   # VK_INSERT
-        assert key_events[2][1] & 0x02    # KEYEVENTF_KEYUP on Insert
-        assert key_events[3][1] & 0x02    # KEYEVENTF_KEYUP on Shift
+        # Alt-tap for foreground-lock bypass, then Shift+Insert paste:
+        # Alt down, Alt up, Shift down, Insert down, Insert up, Shift up.
+        assert len(key_events) == 6
+        assert key_events[0][0] == 0x12   # VK_MENU (Alt) down
+        assert key_events[1][0] == 0x12   # VK_MENU (Alt) up
+        assert key_events[1][1] & 0x02    # KEYEVENTF_KEYUP
+        assert key_events[2][0] == 0x10   # VK_SHIFT down
+        assert key_events[3][0] == 0x2D   # VK_INSERT down
+        assert key_events[4][1] & 0x02    # KEYEVENTF_KEYUP on Insert
+        assert key_events[5][1] & 0x02    # KEYEVENTF_KEYUP on Shift
 
     def test_send_to_terminal_empty_or_missing_is_noop(
             self, backend, monkeypatch):
