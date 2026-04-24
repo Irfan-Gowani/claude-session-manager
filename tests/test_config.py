@@ -6,7 +6,8 @@ from datetime import datetime, timedelta, timezone
 
 from switcher.config import (
     DEFAULT_PREFS, ProjectsConfig, activity_state, context_percent,
-    cwd_key, has_claude_sessions, is_generic_cwd, session_status,
+    cwd_key, has_claude_sessions, is_generic_cwd, last_assistant_text,
+    load_scratchpad, save_scratchpad, session_status,
 )
 
 
@@ -552,6 +553,117 @@ class TestActivityState:
         assert s["stop_reason"] == "end_turn"
         assert s["activity_state"] == "done"
         assert s["idle_seconds"] >= 4.0
+
+
+class TestScratchpad:
+    def test_load_empty_when_file_missing(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config._scratchpad_path",
+            lambda: tmp_path / "scratchpad.md")
+        assert load_scratchpad() == ""
+
+    def test_save_then_load_roundtrip(self, tmp_path, monkeypatch):
+        path = tmp_path / "scratchpad.md"
+        monkeypatch.setattr(
+            "switcher.config._scratchpad_path", lambda: path)
+        save_scratchpad("line one\nline two\n")
+        assert load_scratchpad() == "line one\nline two\n"
+        # Overwrite.
+        save_scratchpad("new content")
+        assert load_scratchpad() == "new content"
+
+    def test_save_is_atomic_no_tempfile_leftover(self, tmp_path,
+                                                  monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config._scratchpad_path",
+            lambda: tmp_path / "scratchpad.md")
+        save_scratchpad("x")
+        leftovers = [p for p in tmp_path.iterdir()
+                     if p.name.startswith(".scratchpad-")]
+        assert leftovers == []
+
+
+class TestLastAssistantText:
+    def _stub_home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config.Path.home",
+            classmethod(lambda cls: tmp_path))
+        import switcher.config as cfg_mod
+        cfg_mod._context_cache.clear()
+
+    def _jsonl_with(self, tmp_path, name, records):
+        import json
+        d = tmp_path / ".claude" / "projects" / name
+        d.mkdir(parents=True)
+        f = d / "s.jsonl"
+        f.write_text("\n".join(json.dumps(r) for r in records) + "\n",
+                     encoding="utf-8")
+        return f
+
+    def test_returns_text_blocks_joined(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        self._jsonl_with(tmp_path, "E--Projects-Chatty", [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "content": [
+                             {"type": "text", "text": "First paragraph."},
+                             {"type": "text", "text": "Second paragraph."},
+                         ]}},
+        ])
+        out = last_assistant_text("E:\\Projects\\Chatty")
+        assert out == "First paragraph.\n\nSecond paragraph."
+
+    def test_skips_thinking_and_tool_use_blocks(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        self._jsonl_with(tmp_path, "E--Projects-Mixed", [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "content": [
+                             {"type": "thinking", "thinking": "internal…"},
+                             {"type": "text", "text": "Hello."},
+                             {"type": "tool_use", "id": "x",
+                              "name": "Bash", "input": {}},
+                         ]}},
+        ])
+        out = last_assistant_text("E:\\Projects\\Mixed")
+        assert out == "Hello."
+
+    def test_skips_synthetic_and_finds_earlier_real(self, tmp_path,
+                                                     monkeypatch):
+        """After a server error, the last assistant record is synthetic
+        and has no usable content — should fall back to the previous
+        real assistant message."""
+        self._stub_home(tmp_path, monkeypatch)
+        self._jsonl_with(tmp_path, "E--Projects-Err", [
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "claude-opus-4-7",
+                         "content": [{"type": "text",
+                                       "text": "Real reply."}]}},
+            {"type": "assistant",
+             "message": {"role": "assistant",
+                         "model": "<synthetic>",
+                         "content": [{"type": "text",
+                                       "text": "Error placeholder"}]}},
+        ])
+        out = last_assistant_text("E:\\Projects\\Err")
+        assert out == "Real reply."
+
+    def test_returns_none_when_no_assistant_text(self, tmp_path,
+                                                  monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        # Only user records, no assistant.
+        self._jsonl_with(tmp_path, "E--Projects-Silent", [
+            {"type": "user",
+             "message": {"role": "user", "content": "hi"}},
+        ])
+        assert last_assistant_text("E:\\Projects\\Silent") is None
+
+    def test_returns_none_when_no_session_dir(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        assert last_assistant_text("E:\\Projects\\Nowhere") is None
 
 
 class TestIsGenericCwd:

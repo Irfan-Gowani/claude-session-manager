@@ -11,7 +11,8 @@ from typing import Optional
 from switcher.backends import Backend, get_backend
 from switcher.config import (
     DEFAULT_PREFS, REFRESH_MS, ProjectsConfig, cwd_key,
-    has_claude_sessions,
+    has_claude_sessions, last_assistant_text,
+    load_scratchpad, save_scratchpad,
 )
 from switcher.detection import Session, scan_sessions, session_key
 
@@ -770,6 +771,138 @@ class RemovedDialog(tk.Toplevel):
                      font=("Consolas", 8), anchor="w").pack(fill="x")
 
 
+class ScratchpadDialog(tk.Toplevel):
+    """Shared plain-text scratchpad across all Claude sessions.
+
+    Sessions don't talk to each other directly; the user is the curator.
+    Right-click any running tile and "Append last response" pulls its
+    newest assistant text in, with a header line; user rewrites/trims
+    as needed; "Copy all" round-trips to the clipboard for pasting into
+    a destination terminal.
+
+    Persistence: the scratchpad is saved to disk (atomic write) on every
+    edit, debounced ~500ms. Survives restarts.
+    """
+
+    _SAVE_DEBOUNCE_MS = 500
+
+    def __init__(self, parent: tk.Misc) -> None:
+        super().__init__(parent)
+        self.title("Scratchpad — Claude Session Manager")
+        self.configure(bg=BG)
+        self.geometry("640x520")
+        self.minsize(400, 300)
+
+        self._save_after: Optional[str] = None
+        self._suppress_save = False
+
+        # --- toolbar ---
+        toolbar = tk.Frame(self, bg=BG)
+        toolbar.pack(fill="x", padx=10, pady=(10, 4))
+        tk.Label(toolbar, text="Shared scratchpad", fg=FG_BRAND, bg=BG,
+                 font=("Segoe UI", 12, "bold")).pack(side="left")
+        tk.Button(toolbar, text="Clear", command=self._clear,
+                  bg="#5a2a2a", fg=FG, relief="flat",
+                  activebackground="#7a3030", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right")
+        tk.Button(toolbar, text="Copy all", command=self._copy_all,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
+
+        tk.Label(self,
+                 text="Any session can drop its last response here (right-"
+                      "click a tile → Append last response). Edit freely;"
+                      " \"Copy all\" sends the whole thing to your clipboard.",
+                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                 wraplength=600, justify="left"
+                 ).pack(anchor="w", padx=10, pady=(0, 6))
+
+        # --- text area + scrollbar ---
+        text_frame = tk.Frame(self, bg=BG)
+        text_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
+        sb = tk.Scrollbar(text_frame, orient="vertical")
+        sb.pack(side="right", fill="y")
+        self.text = tk.Text(
+            text_frame, wrap="word", bg="#1a1a1a", fg=FG,
+            insertbackground=FG, relief="flat", bd=0,
+            highlightthickness=1, highlightbackground="#3a3a3a",
+            highlightcolor="#5a5a5a", font=("Consolas", 10),
+            yscrollcommand=sb.set, undo=True)
+        self.text.pack(side="left", fill="both", expand=True)
+        sb.configure(command=self.text.yview)
+
+        # Load persisted content WITHOUT triggering a save cycle.
+        self._suppress_save = True
+        self.text.insert("1.0", load_scratchpad())
+        self._suppress_save = False
+
+        # Save on any edit, debounced.
+        self.text.bind("<<Modified>>", self._on_modified)
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    # --- persistence ---
+
+    def _on_modified(self, _event=None) -> None:
+        # Tk's <<Modified>> fires once then needs reset.
+        self.text.edit_modified(False)
+        if self._suppress_save:
+            return
+        if self._save_after is not None:
+            try:
+                self.after_cancel(self._save_after)
+            except Exception:
+                pass
+        self._save_after = self.after(
+            self._SAVE_DEBOUNCE_MS, self._flush)
+
+    def _flush(self) -> None:
+        self._save_after = None
+        save_scratchpad(self.text.get("1.0", "end-1c"))
+
+    # --- toolbar actions ---
+
+    def _copy_all(self) -> None:
+        content = self.text.get("1.0", "end-1c")
+        self.clipboard_clear()
+        self.clipboard_append(content)
+
+    def _clear(self) -> None:
+        if not messagebox.askyesno(
+                "Clear scratchpad",
+                "Erase the entire scratchpad?",
+                parent=self):
+            return
+        self.text.delete("1.0", "end")
+        # Explicitly flush so the empty state is persisted immediately.
+        self._flush()
+
+    # --- public API for appending ---
+
+    def append_block(self, header: str, body: str) -> None:
+        """Append a headered block to the pad. Auto-scrolls only when the
+        caret was already at the bottom, so the user's reading position
+        is preserved when they're reviewing older content."""
+        body = body.rstrip()
+        # Detect whether the caret is already at (or near) the bottom.
+        current = self.text.get("1.0", "end-1c")
+        was_at_end = False
+        try:
+            insert_line = int(self.text.index("insert").split(".")[0])
+            end_line = int(self.text.index("end-1c").split(".")[0])
+            was_at_end = (insert_line >= end_line - 1)
+        except (ValueError, tk.TclError):
+            was_at_end = True
+        prefix = "" if not current or current.endswith("\n") else "\n"
+        block = f"{prefix}\n{header}\n{body}\n"
+        self.text.insert("end", block)
+        if was_at_end:
+            self.text.see("end")
+        # Trigger a save right away, bypassing the debounce for responsiveness.
+        self._flush()
+
+
 class ManageDialog(tk.Toplevel):
     """List every project known to the config, regardless of running state."""
 
@@ -994,6 +1127,7 @@ class App:
         self._tiles: dict[str, Tile] = {}
         self._empty_label: Optional[tk.Label] = None
         self._last_signature: Optional[tuple] = None
+        self._scratchpad: Optional[ScratchpadDialog] = None
 
         self.header_font = tkfont.Font(family="Segoe UI", size=13, weight="bold")
         self.title_font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
@@ -1023,6 +1157,11 @@ class App:
         tk.Button(header, text="+ Add folder…", command=self.add_folder,
                   bg="#2d5a2d", fg=FG, relief="flat",
                   activebackground="#3d7a3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
+        tk.Button(header, text="📝 Scratchpad",
+                  command=self.open_scratchpad,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
                   bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
 
         opts = tk.Frame(root, bg=BG)
@@ -1100,6 +1239,33 @@ class App:
         return c
 
     # --- actions ---
+
+    def open_scratchpad(self) -> ScratchpadDialog:
+        """Open the scratchpad, reusing the window if it's already open."""
+        if (self._scratchpad is not None
+                and self._scratchpad.winfo_exists()):
+            self._scratchpad.deiconify()
+            self._scratchpad.lift()
+            self._scratchpad.focus_force()
+            return self._scratchpad
+        self._scratchpad = ScratchpadDialog(self.root)
+        return self._scratchpad
+
+    def append_to_scratchpad(self, session: Session) -> None:
+        """Pull the last assistant text for `session` and append it to the
+        scratchpad, opening the scratchpad if it wasn't already open."""
+        text = last_assistant_text(session.cwd, pid=session.pid)
+        if not text:
+            messagebox.showinfo(
+                "Nothing to append",
+                "No assistant response yet in this session.",
+                parent=self.root)
+            return
+        pad = self.open_scratchpad()
+        label = session.display_label or "(unknown)"
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        header = f"--- {label} · {stamp} ---"
+        pad.append_block(header, text)
 
     def open_manage(self) -> None:
         def get_states():
@@ -1282,6 +1448,13 @@ class App:
                          command=lambda: self._open_folder(session))
         menu.add_command(label="Copy path",
                          command=lambda: self._copy_path(session))
+        # Append-to-scratchpad only makes sense for sessions that have at
+        # least one stored session transcript (a dormant tile with no
+        # history has nothing to copy).
+        if session.cwd and has_claude_sessions(session.cwd):
+            menu.add_command(
+                label="Append last response → Scratchpad",
+                command=lambda: self.append_to_scratchpad(session))
         menu.add_separator()
         menu.add_command(label="Edit…",
                          command=lambda: self.open_edit(session))

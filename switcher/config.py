@@ -79,6 +79,39 @@ def _removed_log_path() -> Path:
     return _config_dir() / "removed.jsonl"
 
 
+def _scratchpad_path() -> Path:
+    return _config_dir() / "scratchpad.md"
+
+
+def load_scratchpad() -> str:
+    """Read the shared scratchpad from disk, or return an empty string if
+    it doesn't exist yet."""
+    try:
+        return _scratchpad_path().read_text(encoding="utf-8")
+    except (FileNotFoundError, OSError):
+        return ""
+
+
+def save_scratchpad(text: str) -> None:
+    """Write the scratchpad atomically. Best-effort — silently tolerates
+    a failed write rather than losing the in-memory copy."""
+    path = _scratchpad_path()
+    try:
+        fd, tmp_path = tempfile.mkstemp(
+            prefix=".scratchpad-", suffix=".tmp", dir=str(path.parent))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(text)
+            os.replace(tmp_path, path)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
 def cwd_key(cwd: str) -> str:
     """Normalize a cwd into a stable dict key.
 
@@ -413,6 +446,75 @@ def activity_state(cwd: str, pid=None) -> str:
     if s is None:
         return "unknown"
     return s.get("activity_state", "unknown")
+
+
+def last_assistant_text(cwd: str, pid=None):
+    """Concatenated text of the most recent real assistant message.
+
+    Walks the session's JSONL from the end, finds the newest assistant
+    record with `content` blocks, and joins the text-type blocks.
+    Thinking and tool_use blocks are skipped (internal reasoning and
+    tool invocations aren't what a user wants to paste into a
+    scratchpad). Synthetic error placeholders are skipped too.
+
+    Returns None when no such message is found.
+    """
+    jsonl = None
+    if pid:
+        jsonl = _jsonl_for_pid(pid)
+    if jsonl is None:
+        project_dir = _claude_project_dir(cwd)
+        if project_dir is None:
+            return None
+        jsonl = _latest_jsonl(project_dir)
+    if jsonl is None:
+        return None
+
+    try:
+        size = jsonl.stat().st_size
+    except OSError:
+        return None
+    if size == 0:
+        return None
+    chunk = min(size, 262144)  # 256 KB — plenty for typical message sizes
+    try:
+        with jsonl.open("rb") as f:
+            if size > chunk:
+                f.seek(-chunk, 2)
+                f.readline()  # drop partial first line after seek
+            raw = f.read().decode("utf-8", errors="ignore")
+    except OSError:
+        return None
+
+    for line in reversed(raw.splitlines()):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        msg = obj.get("message") or {}
+        if not isinstance(msg, dict) or msg.get("role") != "assistant":
+            continue
+        model = msg.get("model", "") or ""
+        if model == "<synthetic>":
+            continue
+        content = msg.get("content")
+        if not isinstance(content, list):
+            continue
+        chunks = []
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") != "text":
+                continue
+            text = block.get("text")
+            if isinstance(text, str) and text:
+                chunks.append(text)
+        if chunks:
+            return "\n\n".join(chunks).strip()
+    return None
 
 
 def has_claude_sessions(cwd: str) -> bool:
