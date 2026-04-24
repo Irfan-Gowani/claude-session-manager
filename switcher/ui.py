@@ -771,6 +771,253 @@ class RemovedDialog(tk.Toplevel):
                      font=("Consolas", 8), anchor="w").pack(fill="x")
 
 
+class SharingPicker(tk.Toplevel):
+    """Pick a running session to pair with for the Sharing bridge.
+
+    Shows a simple click-to-pick list of other running sessions
+    (the primary session the user right-clicked on is excluded).
+    """
+
+    def __init__(self, parent: tk.Misc, primary_label: str,
+                 candidates: list, on_pick) -> None:
+        super().__init__(parent)
+        self.title(f"Share with — {primary_label}")
+        self.configure(bg=BG)
+        self.geometry("420x360")
+        self.transient(parent)
+        self.grab_set()
+        self._on_pick = on_pick
+
+        tk.Label(self, text=f"Pair '{primary_label}' with…",
+                 fg=FG, bg=BG, font=("Segoe UI", 11, "bold")
+                 ).pack(anchor="w", padx=12, pady=(12, 4))
+        tk.Label(self,
+                 text="Click a running session to pair. A bridge window "
+                      "opens and stays on top until you close it.",
+                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                 wraplength=380, justify="left"
+                 ).pack(anchor="w", padx=12, pady=(0, 8))
+
+        container = tk.Frame(self, bg=BG)
+        container.pack(fill="both", expand=True, padx=12, pady=4)
+
+        canvas = tk.Canvas(container, bg=BG, highlightthickness=0, bd=0)
+        sb = tk.Scrollbar(container, orient="vertical",
+                          command=canvas.yview)
+        canvas.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        canvas.pack(side="left", fill="both", expand=True)
+
+        body = tk.Frame(canvas, bg=BG)
+        body_win = canvas.create_window((0, 0), window=body, anchor="nw")
+        body.bind("<Configure>",
+                  lambda _e: canvas.configure(
+                      scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>",
+                    lambda e: canvas.itemconfigure(body_win, width=e.width))
+
+        if not candidates:
+            tk.Label(body,
+                     text="No other running sessions to pair with.",
+                     fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
+                     ).pack(pady=20)
+        else:
+            for s in candidates:
+                self._row(body, s)
+
+        tk.Button(self, text="Cancel", command=self.destroy,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=12, pady=4).pack(side="right",
+                                              padx=12, pady=(4, 12))
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    def _row(self, parent: tk.Widget, session: Session) -> None:
+        row = tk.Frame(parent, bg=TILE_BG, cursor="hand2")
+        row.pack(fill="x", pady=3)
+
+        inner = tk.Frame(row, bg=TILE_BG)
+        inner.pack(fill="x", padx=10, pady=8)
+
+        top = tk.Frame(inner, bg=TILE_BG)
+        top.pack(fill="x")
+        if session.icon:
+            tk.Label(top, text=session.icon, fg=FG, bg=TILE_BG,
+                     font=("Segoe UI Emoji", 11)).pack(side="left",
+                                                       padx=(0, 6))
+        tk.Label(top, text=session.display_label, fg=FG_RUNNING,
+                 bg=TILE_BG, font=("Segoe UI", 11, "bold")
+                 ).pack(side="left")
+        tk.Label(top, text=f"  pid {session.pid}", fg=FG_FAINT,
+                 bg=TILE_BG, font=("Consolas", 9)).pack(side="left")
+
+        if session.window_title:
+            tk.Label(inner, text=f"↳ {session.window_title}",
+                     fg=FG_FAINT, bg=TILE_BG, font=("Consolas", 9),
+                     anchor="w", wraplength=360, justify="left"
+                     ).pack(fill="x")
+
+        def pick(_e=None):
+            self._on_pick(session)
+            self.destroy()
+
+        # Every widget in the row triggers pick.
+        for w in (row, inner, top, *top.winfo_children(),
+                  *inner.winfo_children()):
+            try:
+                w.bind("<Button-1>", pick)
+            except tk.TclError:
+                pass
+
+
+class BridgeDialog(tk.Toplevel):
+    """Pair two running sessions. Pull either side's last response into
+    an editable scratchpad; send the edited text into either terminal.
+
+    Always-on-top, singleton — only one bridge is allowed at a time.
+    Scratchpad clears after every send so one pad = one transfer.
+    """
+
+    def __init__(self, parent: tk.Misc, app: "App",
+                 left_session: Session, right_session: Session) -> None:
+        super().__init__(parent)
+        self.app = app
+        self.left = left_session
+        self.right = right_session
+        self.title(
+            f"Sharing — {left_session.display_label} ↔ "
+            f"{right_session.display_label}")
+        self.configure(bg=BG)
+        self.geometry("540x440")
+        self.minsize(420, 320)
+        try:
+            self.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+
+        # --- header strip showing the paired sessions ---
+        head = tk.Frame(self, bg=BG)
+        head.pack(fill="x", padx=12, pady=(12, 4))
+        tk.Label(head, text=left_session.display_label, fg=FG_RUNNING,
+                 bg=BG, font=("Segoe UI", 11, "bold")).pack(side="left")
+        tk.Label(head, text="  ↔  ", fg=FG_DIM, bg=BG,
+                 font=("Segoe UI", 11)).pack(side="left")
+        tk.Label(head, text=right_session.display_label, fg=FG_RUNNING,
+                 bg=BG, font=("Segoe UI", 11, "bold")).pack(side="left")
+
+        tk.Label(self,
+                 text="Pull either side's last response into the pad, "
+                      "edit, and send. Scratchpad clears after each send.",
+                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                 wraplength=510, justify="left"
+                 ).pack(anchor="w", padx=12, pady=(0, 6))
+
+        # --- pull row ---
+        pull_row = tk.Frame(self, bg=BG)
+        pull_row.pack(fill="x", padx=12, pady=(4, 4))
+        tk.Button(pull_row, text="← Pull from left",
+                  command=self._pull_left,
+                  bg="#2d3a4d", fg=FG, relief="flat",
+                  activebackground="#3d4a5d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="left")
+        tk.Button(pull_row, text="Pull from right →",
+                  command=self._pull_right,
+                  bg="#2d3a4d", fg=FG, relief="flat",
+                  activebackground="#3d4a5d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right")
+
+        # --- scratchpad ---
+        text_frame = tk.Frame(self, bg=BG)
+        text_frame.pack(fill="both", expand=True, padx=12, pady=(4, 4))
+        sb = tk.Scrollbar(text_frame, orient="vertical")
+        sb.pack(side="right", fill="y")
+        self.text = tk.Text(
+            text_frame, wrap="word", bg="#1a1a1a", fg=FG,
+            insertbackground=FG, relief="flat", bd=0,
+            highlightthickness=1, highlightbackground="#3a3a3a",
+            highlightcolor="#5a5a5a", font=("Consolas", 10),
+            yscrollcommand=sb.set, undo=True, height=8)
+        self.text.pack(side="left", fill="both", expand=True)
+        sb.configure(command=self.text.yview)
+
+        # --- send row ---
+        send_row = tk.Frame(self, bg=BG)
+        send_row.pack(fill="x", padx=12, pady=(4, 12))
+        tk.Button(send_row, text="← Send to left",
+                  command=self._send_left,
+                  bg="#2d5a2d", fg=FG, relief="flat",
+                  activebackground="#3d7a3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="left")
+        tk.Button(send_row, text="Close",
+                  command=self.destroy,
+                  bg="#2d2d2d", fg=FG, relief="flat",
+                  activebackground="#3d3d3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="left", padx=(10, 0))
+        tk.Button(send_row, text="Send to right →",
+                  command=self._send_right,
+                  bg="#2d5a2d", fg=FG, relief="flat",
+                  activebackground="#3d7a3d", activeforeground=FG,
+                  bd=0, padx=10, pady=4).pack(side="right")
+
+        self.bind("<Escape>", lambda _e: self.destroy())
+
+    # --- pull actions ---
+
+    def _pull_into_pad(self, session: Session, side_label: str) -> None:
+        text = last_assistant_text(session.cwd, pid=session.pid)
+        if not text:
+            messagebox.showinfo(
+                "Nothing to pull",
+                f"No assistant response yet in the {side_label} session.",
+                parent=self)
+            return
+        # Replace pad contents with the pulled response, ready to edit.
+        self.text.delete("1.0", "end")
+        self.text.insert("1.0", text)
+
+    def _pull_left(self) -> None:
+        self._pull_into_pad(self.left, "left")
+
+    def _pull_right(self) -> None:
+        self._pull_into_pad(self.right, "right")
+
+    # --- send actions ---
+
+    def _send_to(self, session: Session, side_label: str) -> None:
+        text = self.text.get("1.0", "end-1c")
+        if not text.strip():
+            messagebox.showinfo(
+                "Nothing to send",
+                "The scratchpad is empty.", parent=self)
+            return
+        handle = session.window_handle
+        if not handle:
+            messagebox.showinfo(
+                "Can't send",
+                f"The {side_label} session no longer has a focusable "
+                f"window.", parent=self)
+            return
+        ok = self.app.backend.send_to_terminal(handle, text)
+        if not ok:
+            # Fallback: put on clipboard, tell the user to paste manually.
+            self.clipboard_clear()
+            self.clipboard_append(text)
+            messagebox.showinfo(
+                "Copied to clipboard",
+                f"Automation isn't available on this platform. The text "
+                f"is on your clipboard — paste into the {side_label} "
+                f"session's terminal.", parent=self)
+            return
+        # Clear scratchpad after a successful send — one pad, one transfer.
+        self.text.delete("1.0", "end")
+
+    def _send_left(self) -> None:
+        self._send_to(self.left, "left")
+
+    def _send_right(self) -> None:
+        self._send_to(self.right, "right")
+
+
 class ScratchpadDialog(tk.Toplevel):
     """Shared plain-text scratchpad across all Claude sessions.
 
@@ -1128,6 +1375,7 @@ class App:
         self._empty_label: Optional[tk.Label] = None
         self._last_signature: Optional[tuple] = None
         self._scratchpad: Optional[ScratchpadDialog] = None
+        self._bridge: Optional[BridgeDialog] = None
 
         self.header_font = tkfont.Font(family="Segoe UI", size=13, weight="bold")
         self.title_font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
@@ -1421,6 +1669,9 @@ class App:
             menu.add_command(
                 label="Launch another session here",
                 command=lambda: self.launch_session(session))
+            menu.add_command(
+                label="Sharing with…",
+                command=lambda: self.open_sharing_picker(session))
         elif state == "windowless":
             menu.add_command(
                 label="Kill orphan process",
@@ -1492,6 +1743,65 @@ class App:
         if not session.cwd:
             return
         self.backend.spawn_terminal(session.cwd, args=())
+
+    # --- sharing / bridge ---
+
+    def _active_bridge(self) -> Optional["BridgeDialog"]:
+        """Return the current bridge dialog if it still exists, else None."""
+        if self._bridge is not None and not self._bridge.winfo_exists():
+            self._bridge = None
+        return self._bridge
+
+    def _running_sessions(self) -> list:
+        """Snapshot of currently-rendered running Sessions (from tiles)."""
+        return [t.session for t in self._tiles.values()
+                if t.session is not None
+                and t.session.state == "running"]
+
+    def open_sharing_picker(self, primary: Session) -> None:
+        """Menu entry point: show the picker to pair `primary` with
+        another running session. If a bridge is already open, prompt
+        to close it first — only one pairing at a time."""
+        existing = self._active_bridge()
+        if existing is not None:
+            if not messagebox.askyesno(
+                    "Bridge already open",
+                    f"A sharing bridge is already active:\n\n"
+                    f"    {existing.left.display_label}  ↔  "
+                    f"{existing.right.display_label}\n\n"
+                    f"Close it and start a new bridge with "
+                    f"'{primary.display_label}'?",
+                    parent=self.root):
+                return
+            existing.destroy()
+            self._bridge = None
+
+        candidates = [s for s in self._running_sessions()
+                      if s.pid != primary.pid]
+        if not candidates:
+            messagebox.showinfo(
+                "No partners",
+                "No other running sessions to pair with. Sharing "
+                "needs at least two running Claude sessions.",
+                parent=self.root)
+            return
+
+        SharingPicker(
+            self.root, primary.display_label, candidates,
+            on_pick=lambda other: self._start_bridge(primary, other))
+
+    def _start_bridge(self, left: Session, right: Session) -> None:
+        """Focus both sessions (so the user can Win+Snap them) and open
+        the bridge dialog."""
+        if left.window_handle:
+            self.backend.focus_window(left.window_handle)
+        # Short delay before the right focus so the OS has time to
+        # process the first SetForegroundWindow.
+        if right.window_handle:
+            self.root.after(
+                250, lambda h=right.window_handle:
+                    self.backend.focus_window(h))
+        self._bridge = BridgeDialog(self.root, self, left, right)
 
     def _open_folder(self, session: Session) -> None:
         if not session.cwd:
