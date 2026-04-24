@@ -380,11 +380,13 @@ class TestWindowsBackend:
         backend.spawn_terminal("")
         assert calls == []
 
-    def test_send_to_terminal_happy_path(self, backend, monkeypatch):
-        """Clipboard set, target focused, Ctrl+V synthesized."""
+    def test_send_to_terminal_posts_wm_char_per_character(
+            self, backend, monkeypatch):
+        """WM_CHAR goes to the target window's queue character-by-character.
+        No focus switch, no keystroke synthesis — works regardless of
+        who has keyboard focus."""
         clipboard_calls = []
-        key_events = []
-        focus_calls = []
+        posted = []
 
         monkeypatch.setattr(
             "switcher.backends.windows.win32clipboard.OpenClipboard",
@@ -399,62 +401,58 @@ class TestWindowsBackend:
             "switcher.backends.windows.win32clipboard.CloseClipboard",
             lambda: clipboard_calls.append("close"))
         monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.IsIconic",
-            lambda h: False)
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.SetForegroundWindow",
-            lambda h: focus_calls.append(h))
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.GetForegroundWindow",
-            lambda: 12345)  # pretend the foreground switch succeeded
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32api.keybd_event",
-            lambda vk, sc, flags, extra: key_events.append((vk, flags)))
-        monkeypatch.setattr(
-            "switcher.backends.windows.time.sleep", lambda _s: None)
+            "switcher.backends.windows.win32gui.PostMessage",
+            lambda hwnd, msg, wp, lp:
+                posted.append((hwnd, msg, wp, lp)))
 
-        assert backend.send_to_terminal(12345, "hello") is True
+        assert backend.send_to_terminal(12345, "hi!") is True
+        # Clipboard still set for the manual-paste safety net.
         assert clipboard_calls == [
-            "open", "empty", ("set", "hello"), "close"]
-        assert focus_calls == [12345]
-        # Alt-tap for foreground-lock bypass, then Shift+Insert paste:
-        # Alt down, Alt up, Shift down, Insert down, Insert up, Shift up.
-        assert len(key_events) == 6
-        assert key_events[0][0] == 0x12   # VK_MENU (Alt) down
-        assert key_events[1][0] == 0x12   # VK_MENU (Alt) up
-        assert key_events[1][1] & 0x02    # KEYEVENTF_KEYUP
-        assert key_events[2][0] == 0x10   # VK_SHIFT down
-        assert key_events[3][0] == 0x2D   # VK_INSERT down
-        assert key_events[4][1] & 0x02    # KEYEVENTF_KEYUP on Insert
-        assert key_events[5][1] & 0x02    # KEYEVENTF_KEYUP on Shift
+            "open", "empty", ("set", "hi!"), "close"]
+        # One WM_CHAR posted per character, to the target handle.
+        import win32con
+        assert len(posted) == 3
+        assert all(p[0] == 12345 for p in posted)
+        assert all(p[1] == win32con.WM_CHAR for p in posted)
+        assert [p[2] for p in posted] == [ord("h"), ord("i"), ord("!")]
+
+    def test_send_to_terminal_clipboard_failure_still_posts_chars(
+            self, backend, monkeypatch):
+        """Clipboard is a safety net — if it fails, we still try WM_CHAR
+        which is the primary delivery mechanism now."""
+        posted = []
+
+        def clipboard_fail():
+            raise OSError("clipboard broken")
+
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.OpenClipboard",
+            clipboard_fail)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.PostMessage",
+            lambda hwnd, msg, wp, lp:
+                posted.append((hwnd, msg, wp, lp)))
+
+        assert backend.send_to_terminal(999, "ok") is True
+        assert len(posted) == 2
 
     def test_send_to_terminal_empty_or_missing_is_noop(
             self, backend, monkeypatch):
-        # Clipboard shouldn't be touched.
         opened = []
+        posted = []
         monkeypatch.setattr(
             "switcher.backends.windows.win32clipboard.OpenClipboard",
             lambda: opened.append(True))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.PostMessage",
+            lambda *a, **k: posted.append(a))
         assert backend.send_to_terminal(0, "hi") is False
         assert backend.send_to_terminal(123, "") is False
         assert opened == []
+        assert posted == []
 
-    def test_send_to_terminal_clipboard_failure_returns_false(
+    def test_send_to_terminal_post_failure_returns_false(
             self, backend, monkeypatch):
-        def boom():
-            raise OSError("clipboard broken")
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32clipboard.OpenClipboard",
-            boom)
-        assert backend.send_to_terminal(123, "text") is False
-
-    def test_send_to_terminal_returns_false_when_foreground_didnt_switch(
-            self, backend, monkeypatch):
-        """Regression: SetForegroundWindow can silently not promote the
-        target (Windows flashes the taskbar button instead). Verify via
-        GetForegroundWindow and bail out so the UI can offer the
-        clipboard-fallback dialog rather than pretend the send worked."""
-        key_events = []
         monkeypatch.setattr(
             "switcher.backends.windows.win32clipboard.OpenClipboard",
             lambda: None)
@@ -467,25 +465,13 @@ class TestWindowsBackend:
         monkeypatch.setattr(
             "switcher.backends.windows.win32clipboard.CloseClipboard",
             lambda: None)
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.IsIconic",
-            lambda h: False)
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.SetForegroundWindow",
-            lambda h: None)
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32gui.GetForegroundWindow",
-            lambda: 99999)  # some other window wound up foreground
-        monkeypatch.setattr(
-            "switcher.backends.windows.win32api.keybd_event",
-            lambda vk, sc, flags, extra: key_events.append((vk, flags)))
-        monkeypatch.setattr(
-            "switcher.backends.windows.time.sleep", lambda _s: None)
 
-        assert backend.send_to_terminal(12345, "hello") is False
-        # Shift+Insert must NOT have been synthesized (only the Alt-tap).
-        vks = [vk for vk, _flags in key_events]
-        assert 0x2D not in vks  # VK_INSERT — paste keystroke
+        def boom(*a, **k):
+            raise OSError("post failed")
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.PostMessage", boom)
+
+        assert backend.send_to_terminal(123, "text") is False
 
     def test_arrange_side_by_side_splits_work_area(
             self, backend, monkeypatch):

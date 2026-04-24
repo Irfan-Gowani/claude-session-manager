@@ -102,10 +102,23 @@ class WindowsBackend(Backend):
     _VK_MENU = 0x12  # Alt key
 
     def send_to_terminal(self, handle: int, text: str) -> bool:
+        """Deliver text directly into a target terminal's window message
+        queue via WM_CHAR. This bypasses the foreground/focus chain
+        entirely — messages are processed by the target's own thread
+        regardless of who has keyboard focus. Works for mintty, Windows
+        Terminal, and most GUI-based terminals.
+
+        Legacy cmd.exe via conhost uses the console input buffer rather
+        than window messages, so WM_CHAR won't land there; for that case
+        we'd need WriteConsoleInput (requires AttachConsole). The
+        clipboard is also set so the user can Shift+Insert manually as
+        a belt-and-suspenders fallback.
+        """
         if not handle or not text:
             return False
 
-        # 1) Put the text on the Windows clipboard so Shift+Insert picks it up.
+        # 1) Set clipboard as a safety net — if the WM_CHAR stream doesn't
+        # land, the user can still paste manually with Shift+Insert.
         try:
             win32clipboard.OpenClipboard()
             try:
@@ -115,100 +128,16 @@ class WindowsBackend(Backend):
             finally:
                 win32clipboard.CloseClipboard()
         except Exception:
-            return False
-
-        # 2) Robust foreground switch. Windows restricts SetForegroundWindow
-        # — if the target lives in a different thread, its input queue is
-        # separate and our Tk thread's recent activity doesn't "count" as
-        # permission to steal focus. The reliable workaround is:
-        #   - AttachThreadInput temporarily shares input state so both
-        #     threads are treated as one.
-        #   - Tapping Alt momentarily bypasses the foreground-lock timer,
-        #     a documented behavior relied on by many automation tools.
-        # Both combined almost always make SetForegroundWindow succeed.
-        target_thread = None
-        try:
-            target_thread, _ = win32process.GetWindowThreadProcessId(handle)
-        except Exception:
-            pass
-        our_thread = None
-        try:
-            our_thread = win32api.GetCurrentThreadId()
-        except Exception:
+            # Non-fatal: continue to WM_CHAR.
             pass
 
-        attached = False
-        if (target_thread and our_thread
-                and target_thread != our_thread):
-            try:
-                import win32process as _wp
-                _wp.AttachThreadInput(our_thread, target_thread, True)
-                attached = True
-            except Exception:
-                attached = False
-
-        focus_ok = False
+        # 2) Post WM_CHAR per character directly to the target window.
+        # Newlines are passed through as-is; mintty treats 0x0A as LF
+        # and the user can decide whether to press Enter separately.
         try:
-            # Alt-tap to bypass foreground-lock timeout.
-            try:
-                win32api.keybd_event(self._VK_MENU, 0, 0, 0)
-                win32api.keybd_event(
-                    self._VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
-            except Exception:
-                pass
-
-            try:
-                if win32gui.IsIconic(handle):
-                    win32gui.ShowWindow(handle, win32con.SW_RESTORE)
-                win32gui.SetForegroundWindow(handle)
-                try:
-                    win32gui.SetFocus(handle)
-                except Exception:
-                    pass
-                focus_ok = True
-            except Exception:
-                focus_ok = False
-        finally:
-            if attached:
-                try:
-                    import win32process as _wp
-                    _wp.AttachThreadInput(our_thread, target_thread, False)
-                except Exception:
-                    pass
-
-        if not focus_ok:
-            return False
-
-        # Settle so the new foreground window is actually promoted before
-        # we verify and synthesize keystrokes.
-        time.sleep(0.15)
-
-        # VERIFY the foreground switch actually happened. Without this,
-        # SetForegroundWindow often "succeeds" (no exception) but Windows
-        # silently substitutes flashing the target's taskbar button —
-        # focus never transferred, so our Shift+Insert would just route
-        # back to whoever had focus before (typically our own app), and
-        # the paste appears to do nothing. If the foreground isn't where
-        # we expected, bail out — the clipboard-fallback path in the UI
-        # lets the user paste manually.
-        try:
-            fg = win32gui.GetForegroundWindow()
-        except Exception:
-            fg = 0
-        if fg != handle:
-            return False
-
-        # 3) Synthesize Shift+Insert — universally accepted paste keystroke
-        # across Windows terminals, including mintty (Git Bash) which
-        # doesn't honor Ctrl+V.
-        try:
-            win32api.keybd_event(self._VK_SHIFT, 0, 0, 0)
-            win32api.keybd_event(self._VK_INSERT, 0, 0, 0)
-            time.sleep(0.03)
-            win32api.keybd_event(
-                self._VK_INSERT, 0, win32con.KEYEVENTF_KEYUP, 0)
-            win32api.keybd_event(
-                self._VK_SHIFT, 0, win32con.KEYEVENTF_KEYUP, 0)
+            for ch in text:
+                win32gui.PostMessage(
+                    handle, win32con.WM_CHAR, ord(ch), 0)
         except Exception:
             return False
         return True
