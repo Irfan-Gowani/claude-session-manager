@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import time
 from typing import Optional, Tuple
 
+import win32api
+import win32clipboard
 import win32con
 import win32gui
 import win32process
@@ -52,6 +55,53 @@ class WindowsBackend(Backend):
                 win32gui.BringWindowToTop(handle)
             except Exception:
                 pass
+
+    _VK_CONTROL = 0x11
+    _VK_V = 0x56
+
+    def send_to_terminal(self, handle: int, text: str) -> bool:
+        if not handle or not text:
+            return False
+
+        # 1) Put the text on the Windows clipboard so Ctrl+V picks it up.
+        try:
+            win32clipboard.OpenClipboard()
+            try:
+                win32clipboard.EmptyClipboard()
+                win32clipboard.SetClipboardText(
+                    text, win32clipboard.CF_UNICODETEXT)
+            finally:
+                win32clipboard.CloseClipboard()
+        except Exception:
+            return False
+
+        # 2) Raise + focus the destination terminal so SendInput lands there.
+        try:
+            if win32gui.IsIconic(handle):
+                win32gui.ShowWindow(handle, win32con.SW_RESTORE)
+            win32gui.SetForegroundWindow(handle)
+        except Exception:
+            try:
+                win32gui.BringWindowToTop(handle)
+            except Exception:
+                return False
+
+        # Small settle so the new foreground window is ready to receive input.
+        time.sleep(0.12)
+
+        # 3) Synthesize Ctrl+V. Modern terminals (Windows Terminal, cmd,
+        # PowerShell, most third-party) accept it as paste.
+        try:
+            win32api.keybd_event(self._VK_CONTROL, 0, 0, 0)
+            win32api.keybd_event(self._VK_V, 0, 0, 0)
+            time.sleep(0.03)
+            win32api.keybd_event(
+                self._VK_V, 0, win32con.KEYEVENTF_KEYUP, 0)
+            win32api.keybd_event(
+                self._VK_CONTROL, 0, win32con.KEYEVENTF_KEYUP, 0)
+        except Exception:
+            return False
+        return True
 
     def spawn_terminal(self, cwd: str,
                        args: tuple = ("claude",)) -> None:

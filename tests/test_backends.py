@@ -380,6 +380,67 @@ class TestWindowsBackend:
         backend.spawn_terminal("")
         assert calls == []
 
+    def test_send_to_terminal_happy_path(self, backend, monkeypatch):
+        """Clipboard set, target focused, Ctrl+V synthesized."""
+        clipboard_calls = []
+        key_events = []
+        focus_calls = []
+
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.OpenClipboard",
+            lambda: clipboard_calls.append("open"))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.EmptyClipboard",
+            lambda: clipboard_calls.append("empty"))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.SetClipboardText",
+            lambda t, fmt: clipboard_calls.append(("set", t)))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.CloseClipboard",
+            lambda: clipboard_calls.append("close"))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.IsIconic",
+            lambda h: False)
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32gui.SetForegroundWindow",
+            lambda h: focus_calls.append(h))
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32api.keybd_event",
+            lambda vk, sc, flags, extra: key_events.append((vk, flags)))
+        monkeypatch.setattr(
+            "switcher.backends.windows.time.sleep", lambda _s: None)
+
+        assert backend.send_to_terminal(12345, "hello") is True
+        assert clipboard_calls == [
+            "open", "empty", ("set", "hello"), "close"]
+        assert focus_calls == [12345]
+        # Ctrl down, V down, V up, Ctrl up.
+        assert len(key_events) == 4
+        assert key_events[0][0] == 0x11   # VK_CONTROL
+        assert key_events[1][0] == 0x56   # VK_V
+        assert key_events[2][1] & 0x02    # KEYEVENTF_KEYUP on V
+        assert key_events[3][1] & 0x02    # KEYEVENTF_KEYUP on Ctrl
+
+    def test_send_to_terminal_empty_or_missing_is_noop(
+            self, backend, monkeypatch):
+        # Clipboard shouldn't be touched.
+        opened = []
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.OpenClipboard",
+            lambda: opened.append(True))
+        assert backend.send_to_terminal(0, "hi") is False
+        assert backend.send_to_terminal(123, "") is False
+        assert opened == []
+
+    def test_send_to_terminal_clipboard_failure_returns_false(
+            self, backend, monkeypatch):
+        def boom():
+            raise OSError("clipboard broken")
+        monkeypatch.setattr(
+            "switcher.backends.windows.win32clipboard.OpenClipboard",
+            boom)
+        assert backend.send_to_terminal(123, "text") is False
+
     def test_spawn_terminal_empty_args_ends_with_just_k(
             self, backend, monkeypatch):
         """args=() → cmd /k with nothing after (opens cmd in cwd)."""

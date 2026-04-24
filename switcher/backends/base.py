@@ -40,3 +40,17 @@ class Backend:
         The spawned shell is kept open after the command exits so the
         user can see output or continue working."""
         raise NotImplementedError
+
+    def send_to_terminal(self, handle: int, text: str) -> bool:
+        """Paste `text` into the terminal window identified by `handle`.
+
+        Used by the Sharing/Bridge feature to deliver edited content
+        from one session into another's input buffer. Does NOT press
+        Enter — the user reviews the pasted text in place and submits
+        when ready.
+
+        Returns True on a successful paste attempt; False if the
+        platform isn't supported, the handle is missing, or something
+        in the automation chain (clipboard, focus, keystroke) failed.
+        """
+        return False
