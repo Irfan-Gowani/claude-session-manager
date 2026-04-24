@@ -28,7 +28,7 @@ accumulating stale notes.
   top-level "preferences" key so it survives per-project edits.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (132 tests, ~0.7s). UI tests (`switcher/ui.py`) and the Windows backend
+  (154 tests, ~0.9s). UI tests (`switcher/ui.py`) and the Windows backend
   are deliberately uncovered — add them when cross-platform verification
   lands or when the UI logic grows more than trivial. Pre-commit hook
   (`.githooks/pre-commit`) enforces that the suite stays green; enable
