@@ -131,11 +131,19 @@ class WindowsBackend(Backend):
             # Non-fatal: continue to WM_CHAR.
             pass
 
-        # 2) Post WM_CHAR per character directly to the target window.
-        # Newlines are passed through as-is; mintty treats 0x0A as LF
-        # and the user can decide whether to press Enter separately.
+        # 2) Wrap in bracketed-paste escape sequences so newlines in the
+        # payload don't each get treated as Enter. Bash (4+), zsh, fish,
+        # and most other modern shells with bracketed-paste awareness
+        # recognize \x1b[200~ ... \x1b[201~ as "literal paste — don't
+        # interpret this as typed input", which means multi-line content
+        # lands intact without submitting partially line by line.
+        # Shells that DON'T support bracketed paste will show the
+        # markers as literal "200~" text — cosmetic, not session-killing.
+        wrapped = "\x1b[200~" + text + "\x1b[201~"
+
+        # 3) Post WM_CHAR per character directly to the target window.
         try:
-            for ch in text:
+            for ch in wrapped:
                 win32gui.PostMessage(
                     handle, win32con.WM_CHAR, ord(ch), 0)
         except Exception:

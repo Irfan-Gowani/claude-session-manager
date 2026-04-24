@@ -409,12 +409,17 @@ class TestWindowsBackend:
         # Clipboard still set for the manual-paste safety net.
         assert clipboard_calls == [
             "open", "empty", ("set", "hi!"), "close"]
-        # One WM_CHAR posted per character, to the target handle.
+        # Bracketed-paste wrapping: ESC [ 2 0 0 ~  + text  + ESC [ 2 0 1 ~
         import win32con
-        assert len(posted) == 3
         assert all(p[0] == 12345 for p in posted)
         assert all(p[1] == win32con.WM_CHAR for p in posted)
-        assert [p[2] for p in posted] == [ord("h"), ord("i"), ord("!")]
+        codes = [p[2] for p in posted]
+        expected = (
+            [0x1B, ord("["), ord("2"), ord("0"), ord("0"), ord("~")] +
+            [ord("h"), ord("i"), ord("!")] +
+            [0x1B, ord("["), ord("2"), ord("0"), ord("1"), ord("~")]
+        )
+        assert codes == expected
 
     def test_send_to_terminal_clipboard_failure_still_posts_chars(
             self, backend, monkeypatch):
@@ -434,7 +439,8 @@ class TestWindowsBackend:
                 posted.append((hwnd, msg, wp, lp)))
 
         assert backend.send_to_terminal(999, "ok") is True
-        assert len(posted) == 2
+        # 6 bracketed-paste prefix chars + 2 text chars + 6 suffix chars.
+        assert len(posted) == 14
 
     def test_send_to_terminal_empty_or_missing_is_noop(
             self, backend, monkeypatch):
