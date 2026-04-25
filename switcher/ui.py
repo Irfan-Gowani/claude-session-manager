@@ -1,4 +1,6 @@
-"""Tkinter UI: main App, Tile, EditDialog, ManageDialog, IconPicker."""
+"""Tkinter UI: main App, Tile, and the dialog set —
+IconPicker, EditDialog, RemovedDialog, ScratchpadDialog, SharingPicker,
+BridgeDialog, and ManageDialog."""
 
 from __future__ import annotations
 
