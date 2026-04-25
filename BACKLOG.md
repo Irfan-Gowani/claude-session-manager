@@ -102,6 +102,14 @@ accumulating stale notes.
   collapsing into one tile with a count badge and a submenu. Current
   per-session tiles with `↳ title` differentiation are fine up to a few.
 
+- **Rotate / cap removed.jsonl.** Every Remove appends one JSON line
+  to `%APPDATA%\claude_switcher\removed.jsonl` with no rotation or
+  compaction. `load_removed()` reads the entire file into memory every
+  time the RemovedDialog opens. Low severity in practice (removals are
+  infrequent) but could accrete to tens of MB over months. Options:
+  keep the most recent N records on save, or add a "Clear older than
+  X days" button in RemovedDialog.
+
 - **(Optional) Enable Gitea Actions + register a runner.** Workflow file
   `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu on push.
   Requires (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
