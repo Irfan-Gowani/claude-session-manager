@@ -85,7 +85,7 @@ SOURCE_STRINGS: list[str] = [
     "Close",
     # ScratchpadDialog
     "Scratchpad — Claude Session Manager",
-    "Shared scratchpad",
+    "Scratchpad",
     "Copy all",
     "Notebook for arbitrary text. "
     "Edit freely; \"Copy all\" sends the whole thing "
@@ -273,7 +273,7 @@ T["es"] = {
         "de la sesión derecha.",
     "Scratchpad — Claude Session Manager":
         "Bloc — Gestor de sesiones de Claude",
-    "Shared scratchpad": "Bloc compartido",
+    "Scratchpad": "Bloc",
     "Copy all": "Copiar todo",
     "Notebook for arbitrary text. "
     "Edit freely; \"Copy all\" sends the whole thing "
@@ -471,7 +471,7 @@ T["fr"] = {
         "terminal de la session de droite.",
     "Scratchpad — Claude Session Manager":
         "Bloc — Gestionnaire de sessions Claude",
-    "Shared scratchpad": "Bloc partagé",
+    "Scratchpad": "Bloc",
     "Copy all": "Tout copier",
     "Notebook for arbitrary text. "
     "Edit freely; \"Copy all\" sends the whole thing "
@@ -673,7 +673,7 @@ T["de"] = {
         "Terminal der rechten Sitzung ein.",
     "Scratchpad — Claude Session Manager":
         "Notizblock — Claude-Sitzungsverwaltung",
-    "Shared scratchpad": "Gemeinsamer Notizblock",
+    "Scratchpad": "Notizblock",
     "Copy all": "Alles kopieren",
     "Notebook for arbitrary text. "
     "Edit freely; \"Copy all\" sends the whole thing "
@@ -840,7 +840,7 @@ T["it"] = {
     "Copied to clipboard": "Copiato negli appunti",
     "Scratchpad — Claude Session Manager":
         "Blocco — Gestore sessioni Claude",
-    "Shared scratchpad": "Blocco condiviso",
+    "Scratchpad": "Blocco",
     "Copy all": "Copia tutto",
     "Clear scratchpad": "Cancella blocco",
     "Erase the entire scratchpad?":
@@ -952,7 +952,7 @@ T["ja"] = {
     "Copied to clipboard": "クリップボードにコピーしました",
     "Scratchpad — Claude Session Manager":
         "スクラッチパッド — Claudeセッションマネージャー",
-    "Shared scratchpad": "共有スクラッチパッド",
+    "Scratchpad": "スクラッチパッド",
     "Copy all": "すべてコピー",
     "Clear scratchpad": "スクラッチパッドをクリア",
     "Erase the entire scratchpad?":
@@ -1058,7 +1058,7 @@ T["zh_CN"] = {
     "Copied to clipboard": "已复制到剪贴板",
     "Scratchpad — Claude Session Manager":
         "草稿 — Claude会话管理器",
-    "Shared scratchpad": "共享草稿",
+    "Scratchpad": "草稿",
     "Copy all": "全部复制",
     "Clear scratchpad": "清除草稿",
     "Erase the entire scratchpad?":
@@ -1155,7 +1155,7 @@ T["ko"] = {
     "Copied to clipboard": "클립보드에 복사됨",
     "Scratchpad — Claude Session Manager":
         "스크래치패드 — Claude 세션 관리자",
-    "Shared scratchpad": "공유 스크래치패드",
+    "Scratchpad": "스크래치패드",
     "Copy all": "모두 복사",
     "Clear scratchpad": "스크래치패드 지우기",
     "Manage projects": "프로젝트 관리",
@@ -1253,7 +1253,7 @@ T["pt_BR"] = {
         "Copiado para a área de transferência",
     "Scratchpad — Claude Session Manager":
         "Bloco — Gerenciador de sessões Claude",
-    "Shared scratchpad": "Bloco compartilhado",
+    "Scratchpad": "Bloco",
     "Copy all": "Copiar tudo",
     "Clear scratchpad": "Limpar bloco",
     "Manage projects": "Gerenciar projetos",
@@ -1352,7 +1352,7 @@ T["ru"] = {
     "Copied to clipboard": "Скопировано в буфер обмена",
     "Scratchpad — Claude Session Manager":
         "Блокнот — Менеджер сессий Claude",
-    "Shared scratchpad": "Общий блокнот",
+    "Scratchpad": "Блокнот",
     "Copy all": "Копировать всё",
     "Clear scratchpad": "Очистить блокнот",
     "Manage projects": "Управление проектами",
@@ -1450,7 +1450,7 @@ T["ar"] = {
     "Copied to clipboard": "نُسخ إلى الحافظة",
     "Scratchpad — Claude Session Manager":
         "اللوحة — مدير جلسات Claude",
-    "Shared scratchpad": "لوحة مشتركة",
+    "Scratchpad": "لوحة",
     "Copy all": "نسخ الكل",
     "Clear scratchpad": "مسح اللوحة",
     "Manage projects": "إدارة المشاريع",
@@ -1549,7 +1549,7 @@ T["ur"] = {
     "Focus window": "ونڈو پر توجہ",
     "Launch session here": "یہاں سیشن شروع کریں",
     "Open terminal here": "یہاں ٹرمینل کھولیں",
-    "Shared scratchpad": "مشترکہ اسکریچ پیڈ",
+    "Scratchpad": "اسکریچ پیڈ",
     "Copy all": "سب کاپی کریں",
     "by {name}": "بطرف {name}",
     "in the future": "مستقبل میں",
@@ -1598,7 +1598,7 @@ T["fa"] = {
     "Focus window": "تمرکز پنجره",
     "Launch session here": "شروع جلسه اینجا",
     "Open terminal here": "باز کردن ترمینال اینجا",
-    "Shared scratchpad": "یادداشت مشترک",
+    "Scratchpad": "یادداشت",
     "Copy all": "کپی همه",
     "by {name}": "توسط {name}",
     "in the future": "در آینده",
@@ -1646,7 +1646,7 @@ T["nl"] = {
     "Focus window": "Venster focussen",
     "Launch session here": "Sessie hier starten",
     "Open terminal here": "Terminal hier openen",
-    "Shared scratchpad": "Gedeeld kladblok",
+    "Scratchpad": "Kladblok",
     "Copy all": "Alles kopiëren",
     "by {name}": "door {name}",
     "in the future": "in de toekomst",
@@ -1694,7 +1694,7 @@ T["pl"] = {
     "Focus window": "Skup okno",
     "Launch session here": "Uruchom sesję tutaj",
     "Open terminal here": "Otwórz terminal tutaj",
-    "Shared scratchpad": "Wspólny notatnik",
+    "Scratchpad": "Notatnik",
     "Copy all": "Kopiuj wszystko",
     "by {name}": "od {name}",
     "in the future": "w przyszłości",
@@ -1742,7 +1742,7 @@ T["tr"] = {
     "Focus window": "Pencereye odaklan",
     "Launch session here": "Burada oturum başlat",
     "Open terminal here": "Burada terminal aç",
-    "Shared scratchpad": "Paylaşılan karalama",
+    "Scratchpad": "Karalama",
     "Copy all": "Tümünü kopyala",
     "by {name}": "yazan: {name}",
     "in the future": "gelecekte",
@@ -1790,7 +1790,7 @@ T["id"] = {
     "Focus window": "Fokus jendela",
     "Launch session here": "Mulai sesi di sini",
     "Open terminal here": "Buka terminal di sini",
-    "Shared scratchpad": "Coretan bersama",
+    "Scratchpad": "Coretan",
     "Copy all": "Salin semua",
     "by {name}": "oleh {name}",
     "in the future": "di masa depan",
@@ -1838,7 +1838,7 @@ T["vi"] = {
     "Focus window": "Tập trung cửa sổ",
     "Launch session here": "Bắt đầu phiên ở đây",
     "Open terminal here": "Mở terminal ở đây",
-    "Shared scratchpad": "Bản ghi dùng chung",
+    "Scratchpad": "Bản ghi",
     "Copy all": "Sao chép tất cả",
     "by {name}": "bởi {name}",
     "in the future": "trong tương lai",
@@ -1886,7 +1886,7 @@ T["th"] = {
     "Focus window": "โฟกัสหน้าต่าง",
     "Launch session here": "เริ่มเซสชันที่นี่",
     "Open terminal here": "เปิดเทอร์มินัลที่นี่",
-    "Shared scratchpad": "สแครชแพดที่ใช้ร่วมกัน",
+    "Scratchpad": "สแครชแพด",
     "Copy all": "คัดลอกทั้งหมด",
     "by {name}": "โดย {name}",
     "in the future": "ในอนาคต",
@@ -1934,7 +1934,7 @@ T["hi"] = {
     "Focus window": "विंडो फ़ोकस",
     "Launch session here": "यहाँ सत्र शुरू करें",
     "Open terminal here": "यहाँ टर्मिनल खोलें",
-    "Shared scratchpad": "साझा स्क्रैचपैड",
+    "Scratchpad": "स्क्रैचपैड",
     "Copy all": "सब कॉपी",
     "by {name}": "द्वारा {name}",
     "in the future": "भविष्य में",

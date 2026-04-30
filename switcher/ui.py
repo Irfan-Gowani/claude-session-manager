@@ -871,7 +871,7 @@ class ScratchpadDialog(tk.Toplevel):
         title_lbl = tk.Label(toolbar, fg=FG_BRAND, bg=BG,
                              font=("Segoe UI", 12, "bold"))
         title_lbl.pack(side="left")
-        configure_tr(title_lbl, "text", "Shared scratchpad")
+        configure_tr(title_lbl, "text", "Scratchpad")
         clr = tk.Button(toolbar, command=self._clear,
                         bg="#5a2a2a", fg=FG, relief="flat",
                         activebackground="#7a3030", activeforeground=FG,

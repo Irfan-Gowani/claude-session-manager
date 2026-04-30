@@ -84,7 +84,7 @@ def _scratchpad_path() -> Path:
 
 
 def load_scratchpad() -> str:
-    """Read the shared scratchpad from disk, or return an empty string if
+    """Read the scratchpad from disk, or return an empty string if
     it doesn't exist yet."""
     try:
         return _scratchpad_path().read_text(encoding="utf-8")

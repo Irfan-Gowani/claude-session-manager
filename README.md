@@ -5,7 +5,7 @@ sessions and gives you one place to focus, launch, resume, and kill them.
 One color-coded tile per project working directory, with per-project
 preferences (icon, label, color, pin, hide, note) and live activity
 indicators (working / done / awaiting Yes-No prompt). Optional fit-to-list
-window sizing, a shared scratchpad, and a Manage dialog with a 20-language
+window sizing, a persistent scratchpad, and a Manage dialog with a 20-language
 locale picker that switches the UI in place.
 
 By Irfan Gowani.
@@ -36,8 +36,8 @@ once you try it.
 - **Per-tile actions** (right-click): focus the terminal, launch another
   session, resume a previous session, open a plain terminal in the cwd, open
   the folder in your file manager, copy the path, edit prefs, pin/hide.
-- **Shared scratchpad.** A persistent plain-text notebook, auto-saved on
-  every edit. Type freely; "Copy all" sends the contents to your clipboard.
+- **Scratchpad.** A persistent plain-text notebook, auto-saved on every
+  edit. Type freely; "Copy all" sends the contents to your clipboard.
 - **Internationalization.** Twenty supported languages (English, Spanish,
   French, Italian, German, Japanese, Korean, Simplified Chinese, Brazilian
   Portuguese, Russian, Arabic, Urdu, Farsi, Dutch, Polish, Turkish,
@@ -96,7 +96,7 @@ Files:
   crashes).
 - `removed.jsonl` — append-only log of projects you've removed via
   Manage… → Remove. Browsable via Manage… → Removed entries.
-- `scratchpad.md` — shared scratchpad content.
+- `scratchpad.md` — scratchpad contents.
 
 There's nothing to edit by hand; the dialogs cover everything.
 
