@@ -17,6 +17,12 @@ venv/
 env/
 .eggs/
 
+# Secrets — prophylactic; the project doesn't currently load .env, but
+# adding it now means a future integration won't accidentally leak.
+.env
+.env.local
+*.pem
+
 # Editors / OS
 .vscode/
 .idea/

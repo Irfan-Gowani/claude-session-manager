@@ -28,14 +28,12 @@ accumulating stale notes.
   top-level "preferences" key so it survives per-project edits.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (154 tests, ~0.9s). UI tests (`switcher/ui.py`) and the Windows backend
-  are deliberately uncovered — add them when cross-platform verification
-  lands or when the UI logic grows more than trivial. Pre-commit hook
-  (`.githooks/pre-commit`) enforces that the suite stays green; enable
-  per-clone with `git config core.hooksPath .githooks`.
-
-- **README.md** with install steps, a screenshot, Windows-only note (until
-  cross-platform lands), config-file location, and keyboard shortcuts.
+  (196 tests, ~1.2s). Pure-logic UI helpers are covered; the Tk dialog/
+  Tile/App layer and the Windows backend remain deliberately uncovered —
+  add them when cross-platform verification lands or via a guarded Tk-
+  root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
+  the suite stays green; enable per-clone with
+  `git config core.hooksPath .githooks`.
 
 - **Dock the switcher as a sidebar.** Let the user pin the switcher to the
   left or right edge of the screen (instead of floating), with the Claude
