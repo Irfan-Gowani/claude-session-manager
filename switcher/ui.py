@@ -1301,8 +1301,13 @@ class App:
         header = tk.Frame(root, bg=BG)
         header.pack(fill="x", padx=12, pady=(12, 4))
         self._header_frame = header  # referenced by _apply_fit_height
-        self._draw_fish(header).pack(side="left", padx=(0, 8))
-        title_box = tk.Frame(header, bg=BG)
+
+        # Row 1: title with fish mascot. Title and subtitle stack
+        # vertically inside title_box; the fish floats to their left.
+        title_row = tk.Frame(header, bg=BG)
+        title_row.pack(fill="x")
+        self._draw_fish(title_row).pack(side="left", padx=(0, 8))
+        title_box = tk.Frame(title_row, bg=BG)
         title_box.pack(side="left")
         app_name = tk.Label(title_box, fg=FG_BRAND, bg=BG,
                             font=self.header_font)
@@ -1315,25 +1320,30 @@ class App:
         author.pack(anchor="w")
         configure_tr(author, "text", "by {name}", name="Irfan Gowani")
 
-        rfr = tk.Button(header, command=self.refresh,
+        # Row 2: action buttons. Live on their own row so they don't
+        # fight the title for horizontal space — long translations
+        # (German, Polish, Indonesian) overflow the title row otherwise.
+        button_row = tk.Frame(header, bg=BG)
+        button_row.pack(fill="x", pady=(6, 0))
+        rfr = tk.Button(button_row, command=self.refresh,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
         rfr.pack(side="right")
         configure_tr(rfr, "text", "Refresh")
-        mng = tk.Button(header, command=self.open_manage,
+        mng = tk.Button(button_row, command=self.open_manage,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
         mng.pack(side="right", padx=(0, 6))
         configure_tr(mng, "text", "Manage…")
-        add = tk.Button(header, command=self.add_folder,
+        add = tk.Button(button_row, command=self.add_folder,
                         bg="#2d5a2d", fg=FG, relief="flat",
                         activebackground="#3d7a3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
         add.pack(side="right", padx=(0, 6))
         configure_tr(add, "text", "+ Add folder…")
-        scr = tk.Button(header, command=self.open_scratchpad,
+        scr = tk.Button(button_row, command=self.open_scratchpad,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
