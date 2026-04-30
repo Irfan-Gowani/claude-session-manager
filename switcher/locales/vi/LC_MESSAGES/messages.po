@@ -1,0 +1,315 @@
+# Vietnamese translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-04-30 11:32-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: vi\n"
+"Language-Team: vi <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Chọn biểu tượng"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr ""
+
+msgid "Clear"
+msgstr "Xóa"
+
+msgid "Cancel"
+msgstr "Hủy"
+
+msgid "Edit project"
+msgstr "Sửa dự án"
+
+msgid "Label"
+msgstr ""
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "Ghim lên đầu"
+
+msgid "Hide from list"
+msgstr "Ẩn khỏi danh sách"
+
+msgid "Reset to defaults"
+msgstr ""
+
+msgid "Save"
+msgstr "Lưu"
+
+msgid "Icon"
+msgstr ""
+
+msgid "Pick…"
+msgstr "Chọn…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr ""
+
+msgid "Removed projects"
+msgstr ""
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(không rõ)"
+
+msgid "No removals recorded yet."
+msgstr ""
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr ""
+
+msgid "Close"
+msgstr "Đóng"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr ""
+
+msgid "Shared scratchpad"
+msgstr "Bản ghi dùng chung"
+
+msgid "Copy all"
+msgstr "Sao chép tất cả"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr ""
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "Quản lý dự án"
+
+msgid "Saved project entries"
+msgstr "Mục dự án đã lưu"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "Ngôn ngữ:"
+
+msgid "System default"
+msgstr "Mặc định hệ thống"
+
+msgid "(takes effect immediately)"
+msgstr "(có hiệu lực ngay)"
+
+msgid "Removed entries…"
+msgstr "Mục đã xóa…"
+
+msgid "No saved entries yet."
+msgstr ""
+
+msgid "running"
+msgstr "đang chạy"
+
+msgid "windowless"
+msgstr "không cửa sổ"
+
+msgid "pinned"
+msgstr "đã ghim"
+
+msgid "hidden"
+msgstr "đã ẩn"
+
+msgid "Edit…"
+msgstr "Sửa…"
+
+msgid "Remove"
+msgstr "Loại bỏ"
+
+msgid "Remove entry"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Remove this project from the switcher?\n"
+"\n"
+"{key}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, it will re-register on the "
+"next scan."
+msgstr ""
+
+msgid "Claude Session Manager"
+msgstr "Trình quản lý phiên Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "bởi {name}"
+
+msgid "Refresh"
+msgstr "Làm mới"
+
+msgid "Manage…"
+msgstr "Quản lý…"
+
+msgid "+ Add folder…"
+msgstr "+ Thêm thư mục…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Bản ghi"
+
+msgid "Show hidden"
+msgstr "Hiện ẩn"
+
+msgid "Fit height"
+msgstr "Vừa chiều cao"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr ""
+
+msgid "Focus window"
+msgstr "Tập trung cửa sổ"
+
+msgid "Launch another session here"
+msgstr ""
+
+msgid "Kill orphan process"
+msgstr ""
+
+msgid "Launch session here"
+msgstr "Bắt đầu phiên ở đây"
+
+msgid "Resume a previous session here"
+msgstr ""
+
+msgid "Open terminal here"
+msgstr "Mở terminal ở đây"
+
+msgid "Open folder"
+msgstr "Mở thư mục"
+
+msgid "Copy path"
+msgstr "Sao chép đường dẫn"
+
+msgid "Unpin"
+msgstr "Bỏ ghim"
+
+msgid "Unhide"
+msgstr "Hiện"
+
+msgid "Hide"
+msgstr "Ẩn"
+
+msgid "Add a project folder"
+msgstr ""
+
+msgid "Start a Claude session?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr ""
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "trong tương lai"
+
+msgid "just now"
+msgstr "vừa xong"
+
+msgid "  (hidden)"
+msgstr "  (đã ẩn)"
+
+msgid "(no window — cannot focus)"
+msgstr ""
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} phiên"
+

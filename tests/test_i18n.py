@@ -1,0 +1,238 @@
+"""Tests for switcher.i18n — translation/registry helpers and locale-aware
+formatters. Each test resets module state via _reset_for_tests so they're
+order-independent."""
+
+from datetime import datetime, timedelta
+
+import pytest
+
+from switcher import i18n
+
+
+@pytest.fixture(autouse=True)
+def reset():
+    i18n._reset_for_tests()
+    yield
+    i18n._reset_for_tests()
+
+
+# ---- detection / normalize ------------------------------------------------
+
+class TestDetect:
+    def test_returns_string(self):
+        # Doesn't crash; returns something sensible.
+        result = i18n.detect_system_locale()
+        assert isinstance(result, str)
+        assert len(result) >= 2
+
+    def test_normalize_supported_passthrough(self):
+        assert i18n._normalize("en") == "en"
+        assert i18n._normalize("fr") == "fr"
+        assert i18n._normalize("zh_CN") == "zh_CN"
+
+    def test_normalize_dash_to_underscore(self):
+        assert i18n._normalize("zh-CN") == "zh_CN"
+        assert i18n._normalize("pt-BR") == "pt_BR"
+
+    def test_normalize_language_only_match(self):
+        # 'es_AR' isn't directly supported, but 'es' is.
+        assert i18n._normalize("es_AR") == "es"
+        # 'fr_CA' falls back to 'fr'.
+        assert i18n._normalize("fr_CA") == "fr"
+
+    def test_normalize_unknown_falls_to_english(self):
+        assert i18n._normalize("xyz") == "en"
+        assert i18n._normalize("") == "en"
+
+    def test_normalize_zh_lang_only_picks_zh_cn(self):
+        # 'zh' alone → first 'zh*' supported → 'zh_CN'.
+        assert i18n._normalize("zh") == "zh_CN"
+
+
+# ---- init_locale / set_locale --------------------------------------------
+
+class TestSetLocale:
+    def test_init_with_explicit_pref(self):
+        out = i18n.init_locale("ja")
+        assert out == "ja"
+        assert i18n.current_locale() == "ja"
+
+    def test_init_falls_through_to_system_when_pref_is_none(self):
+        # Don't assert what the system locale is — just verify the call
+        # produced *something* and isn't None.
+        out = i18n.init_locale(None)
+        assert out
+        assert i18n.current_locale() == out
+
+    def test_set_locale_changes_current(self):
+        i18n.set_locale("de", retranslate=False)
+        assert i18n.current_locale() == "de"
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.current_locale() == "ar"
+
+    def test_set_locale_unknown_falls_to_english(self):
+        i18n.set_locale("xyz", retranslate=False)
+        assert i18n.current_locale() == "en"
+
+
+# ---- _ / ngettext / t / tn ------------------------------------------------
+
+class TestTranslation:
+    def test_underscore_translates(self):
+        i18n.set_locale("es", retranslate=False)
+        assert i18n._("Cancel") == "Cancelar"
+
+    def test_underscore_unknown_key_passes_through(self):
+        i18n.set_locale("es", retranslate=False)
+        # Source key not in the catalog → English source returned.
+        assert i18n._("This key was never marked") \
+            == "This key was never marked"
+
+    def test_t_substitutes_format_args(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.t("Hello {name}", name="world") == "Hello world"
+
+    def test_t_translates_then_formats(self):
+        i18n.set_locale("ja", retranslate=False)
+        # Japanese catalog has "by {name}" → "作: {name}".
+        assert i18n.t("by {name}", name="Irfan") == "作: Irfan"
+
+    def test_ngettext_picks_form(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.ngettext("{n} session", "{n} sessions", 1) \
+            == "{n} session"
+        assert i18n.ngettext("{n} session", "{n} sessions", 5) \
+            == "{n} sessions"
+
+    def test_ngettext_uses_locale_plural_rules(self):
+        # Russian has 3 plural forms; n=1 picks first, n=2-4 picks second,
+        # n>=5 picks third (genitive plural).
+        i18n.set_locale("ru", retranslate=False)
+        assert "сессия" in i18n.ngettext("{n} session", "{n} sessions", 1)
+        assert "сессии" in i18n.ngettext("{n} session", "{n} sessions", 3)
+        assert "сессий" in i18n.ngettext("{n} session", "{n} sessions", 5)
+
+    def test_tn_with_format(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.tn("{n} session", "{n} sessions", 1) == "1 session"
+        assert i18n.tn("{n} session", "{n} sessions", 7) == "7 sessions"
+
+
+# ---- text_direction -------------------------------------------------------
+
+class TestTextDirection:
+    def test_english_is_ltr(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.text_direction() == "ltr"
+
+    def test_arabic_is_rtl(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.text_direction() == "rtl"
+
+    def test_urdu_is_rtl(self):
+        i18n.set_locale("ur", retranslate=False)
+        assert i18n.text_direction() == "rtl"
+
+    def test_farsi_is_rtl(self):
+        i18n.set_locale("fa", retranslate=False)
+        assert i18n.text_direction() == "rtl"
+
+    def test_japanese_is_ltr(self):
+        i18n.set_locale("ja", retranslate=False)
+        assert i18n.text_direction() == "ltr"
+
+
+# ---- locale-aware formatters ---------------------------------------------
+
+class TestFormatters:
+    def test_decimal_grouping_varies_by_locale(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.format_decimal(1234567) == "1,234,567"
+        i18n.set_locale("de", retranslate=False)
+        assert i18n.format_decimal(1234567) == "1.234.567"
+        i18n.set_locale("hi", retranslate=False)
+        # Hindi uses lakhs grouping.
+        assert i18n.format_decimal(1234567) == "12,34,567"
+
+    def test_percent_renders(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.format_percent(0.42) == "42%"
+
+    def test_short_date_varies_by_locale(self):
+        d = datetime(2026, 4, 21)
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.format_date(d) == "4/21/26"
+        i18n.set_locale("de", retranslate=False)
+        assert i18n.format_date(d) == "21.04.26"
+        i18n.set_locale("ja", retranslate=False)
+        assert i18n.format_date(d) == "2026/04/21"
+
+    def test_relative_time_uses_locale(self):
+        i18n.set_locale("en", retranslate=False)
+        assert "5 minutes" in i18n.format_relative_time(-300)
+        i18n.set_locale("de", retranslate=False)
+        assert "vor 5 Minuten" == i18n.format_relative_time(-300)
+
+
+# ---- registry (live retranslation) ---------------------------------------
+
+class TestRegistry:
+    @pytest.fixture
+    def tk_root(self):
+        """Headless Tk root, withdrawn so no window pops up. Skipped on
+        CI hosts without a display."""
+        import tkinter as tk
+        try:
+            root = tk.Tk()
+            root.withdraw()
+        except tk.TclError:
+            pytest.skip("Tk unavailable on this host")
+        yield root
+        root.destroy()
+
+    def test_configure_tr_sets_text_and_registers(self, tk_root):
+        import tkinter as tk
+        i18n.set_locale("en", retranslate=False)
+        lbl = tk.Label(tk_root)
+        i18n.configure_tr(lbl, "text", "Save")
+        assert lbl.cget("text") == "Save"
+        # Registered → switching locale retranslates.
+        i18n.set_locale("es")
+        assert lbl.cget("text") == "Guardar"
+        i18n.set_locale("ja")
+        assert lbl.cget("text") == "保存"
+
+    def test_register_with_format_args_reapplies_on_switch(self, tk_root):
+        import tkinter as tk
+        i18n.set_locale("en", retranslate=False)
+        lbl = tk.Label(tk_root)
+        i18n.configure_tr(lbl, "text", "by {name}", name="Irfan")
+        assert lbl.cget("text") == "by Irfan"
+        i18n.set_locale("ja")
+        assert lbl.cget("text") == "作: Irfan"
+
+    def test_title_tr_registers_window_title(self, tk_root):
+        i18n.set_locale("en", retranslate=False)
+        i18n.title_tr(tk_root, "Edit project")
+        assert tk_root.title() == "Edit project"
+        i18n.set_locale("fr")
+        assert tk_root.title() == "Modifier le projet"
+
+    def test_destroyed_widgets_drop_from_registry(self, tk_root):
+        import tkinter as tk
+        i18n.set_locale("en", retranslate=False)
+        lbl = tk.Label(tk_root)
+        i18n.configure_tr(lbl, "text", "Save")
+        assert len(i18n._registry) == 1
+        lbl.destroy()
+        # Switching locale prunes dead widgets from the registry.
+        i18n.set_locale("es")
+        assert len(i18n._registry) == 0
+
+    def test_on_locale_change_callback_fires(self, tk_root):
+        called = []
+        i18n.on_locale_change(lambda: called.append(i18n.current_locale()))
+        i18n.set_locale("de")
+        assert called == ["de"]
+        i18n.set_locale("ja")
+        assert called == ["de", "ja"]

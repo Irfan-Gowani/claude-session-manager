@@ -1,0 +1,315 @@
+# Persian translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-04-30 11:32-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: fa\n"
+"Language-Team: fa <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "انتخاب آیکون"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr ""
+
+msgid "Clear"
+msgstr "پاک کردن"
+
+msgid "Cancel"
+msgstr "لغو"
+
+msgid "Edit project"
+msgstr "ویرایش پروژه"
+
+msgid "Label"
+msgstr ""
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "سنجاق به بالا"
+
+msgid "Hide from list"
+msgstr "پنهان کردن از لیست"
+
+msgid "Reset to defaults"
+msgstr ""
+
+msgid "Save"
+msgstr "ذخیره"
+
+msgid "Icon"
+msgstr ""
+
+msgid "Pick…"
+msgstr "انتخاب…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr "ورودی‌های حذف شده"
+
+msgid "Removed projects"
+msgstr ""
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(ناشناخته)"
+
+msgid "No removals recorded yet."
+msgstr ""
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr ""
+
+msgid "Close"
+msgstr "بستن"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr ""
+
+msgid "Shared scratchpad"
+msgstr "یادداشت مشترک"
+
+msgid "Copy all"
+msgstr "کپی همه"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr ""
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "مدیریت پروژه‌ها"
+
+msgid "Saved project entries"
+msgstr "ورودی‌های پروژه ذخیره شده"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "زبان:"
+
+msgid "System default"
+msgstr "پیش‌فرض سیستم"
+
+msgid "(takes effect immediately)"
+msgstr "(فوراً اعمال می‌شود)"
+
+msgid "Removed entries…"
+msgstr "ورودی‌های حذف شده…"
+
+msgid "No saved entries yet."
+msgstr ""
+
+msgid "running"
+msgstr "در حال اجرا"
+
+msgid "windowless"
+msgstr "بدون پنجره"
+
+msgid "pinned"
+msgstr "سنجاق شده"
+
+msgid "hidden"
+msgstr "پنهان"
+
+msgid "Edit…"
+msgstr "ویرایش…"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Remove entry"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Remove this project from the switcher?\n"
+"\n"
+"{key}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, it will re-register on the "
+"next scan."
+msgstr ""
+
+msgid "Claude Session Manager"
+msgstr "مدیر جلسات Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "توسط {name}"
+
+msgid "Refresh"
+msgstr "بروزرسانی"
+
+msgid "Manage…"
+msgstr "مدیریت…"
+
+msgid "+ Add folder…"
+msgstr "+ افزودن پوشه…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 یادداشت"
+
+msgid "Show hidden"
+msgstr "نمایش پنهان‌ها"
+
+msgid "Fit height"
+msgstr "تنظیم ارتفاع"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr ""
+
+msgid "Focus window"
+msgstr "تمرکز پنجره"
+
+msgid "Launch another session here"
+msgstr ""
+
+msgid "Kill orphan process"
+msgstr ""
+
+msgid "Launch session here"
+msgstr "شروع جلسه اینجا"
+
+msgid "Resume a previous session here"
+msgstr ""
+
+msgid "Open terminal here"
+msgstr "باز کردن ترمینال اینجا"
+
+msgid "Open folder"
+msgstr "باز کردن پوشه"
+
+msgid "Copy path"
+msgstr "کپی مسیر"
+
+msgid "Unpin"
+msgstr "برداشتن سنجاق"
+
+msgid "Unhide"
+msgstr "نمایش"
+
+msgid "Hide"
+msgstr "پنهان"
+
+msgid "Add a project folder"
+msgstr ""
+
+msgid "Start a Claude session?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr ""
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "در آینده"
+
+msgid "just now"
+msgstr "همین الان"
+
+msgid "  (hidden)"
+msgstr "  (پنهان)"
+
+msgid "(no window — cannot focus)"
+msgstr ""
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} جلسه"
+

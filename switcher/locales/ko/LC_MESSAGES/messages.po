@@ -1,0 +1,315 @@
+# Korean translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-04-30 11:32-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ko\n"
+"Language-Team: ko <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "아이콘 선택"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "이모지를 선택하거나, 지우기로 아이콘 제거"
+
+msgid "Clear"
+msgstr "지우기"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Edit project"
+msgstr "프로젝트 편집"
+
+msgid "Label"
+msgstr "레이블"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr "메모"
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "상단에 고정"
+
+msgid "Hide from list"
+msgstr "목록에서 숨기기"
+
+msgid "Reset to defaults"
+msgstr "기본값으로 재설정"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Icon"
+msgstr "아이콘"
+
+msgid "Pick…"
+msgstr "선택…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr "색상"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr "삭제된 항목"
+
+msgid "Removed projects"
+msgstr "삭제된 프로젝트"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(알 수 없음)"
+
+msgid "No removals recorded yet."
+msgstr "아직 삭제 기록이 없습니다."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   삭제됨 {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "처음 발견 {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "마지막 활동 {when}"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "스크래치패드 — Claude 세션 관리자"
+
+msgid "Shared scratchpad"
+msgstr "공유 스크래치패드"
+
+msgid "Copy all"
+msgstr "모두 복사"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr "스크래치패드 지우기"
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "프로젝트 관리"
+
+msgid "Saved project entries"
+msgstr "저장된 프로젝트 항목"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "언어:"
+
+msgid "System default"
+msgstr "시스템 기본"
+
+msgid "(takes effect immediately)"
+msgstr "(즉시 적용)"
+
+msgid "Removed entries…"
+msgstr "삭제된 항목…"
+
+msgid "No saved entries yet."
+msgstr "아직 저장된 항목이 없습니다."
+
+msgid "running"
+msgstr "실행 중"
+
+msgid "windowless"
+msgstr "창 없음"
+
+msgid "pinned"
+msgstr "고정됨"
+
+msgid "hidden"
+msgstr "숨김"
+
+msgid "Edit…"
+msgstr "편집…"
+
+msgid "Remove"
+msgstr "삭제"
+
+msgid "Remove entry"
+msgstr "항목 삭제"
+
+#, python-brace-format
+msgid ""
+"Remove this project from the switcher?\n"
+"\n"
+"{key}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, it will re-register on the "
+"next scan."
+msgstr ""
+
+msgid "Claude Session Manager"
+msgstr "Claude 세션 관리자"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "작성자: {name}"
+
+msgid "Refresh"
+msgstr "새로고침"
+
+msgid "Manage…"
+msgstr "관리…"
+
+msgid "+ Add folder…"
+msgstr "+ 폴더 추가…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 스크래치패드"
+
+msgid "Show hidden"
+msgstr "숨김 항목 보기"
+
+msgid "Fit height"
+msgstr "높이에 맞춤"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr "Claude Code 세션이 감지되지 않았습니다."
+
+msgid "Focus window"
+msgstr "창에 포커스"
+
+msgid "Launch another session here"
+msgstr "여기에서 다른 세션 시작"
+
+msgid "Kill orphan process"
+msgstr "고아 프로세스 종료"
+
+msgid "Launch session here"
+msgstr "여기에서 세션 시작"
+
+msgid "Resume a previous session here"
+msgstr "여기에서 이전 세션 재개"
+
+msgid "Open terminal here"
+msgstr "여기에서 터미널 열기"
+
+msgid "Open folder"
+msgstr "폴더 열기"
+
+msgid "Copy path"
+msgstr "경로 복사"
+
+msgid "Unpin"
+msgstr "고정 해제"
+
+msgid "Unhide"
+msgstr "숨기기 해제"
+
+msgid "Hide"
+msgstr "숨기기"
+
+msgid "Add a project folder"
+msgstr "프로젝트 폴더 추가"
+
+msgid "Start a Claude session?"
+msgstr "Claude 세션을 시작하시겠습니까?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr "편집 불가"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "미래"
+
+msgid "just now"
+msgstr "방금 전"
+
+msgid "  (hidden)"
+msgstr "  (숨김)"
+
+msgid "(no window — cannot focus)"
+msgstr "(창 없음 — 포커스 불가)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n}개 세션"
+

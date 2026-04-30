@@ -1,0 +1,316 @@
+# Portuguese (Brazil) translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-04-30 11:32-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: pt_BR\n"
+"Language-Team: pt_BR <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Escolher ícone"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "Escolha um emoji, ou Limpar para remover o ícone"
+
+msgid "Clear"
+msgstr "Limpar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Edit project"
+msgstr "Editar projeto"
+
+msgid "Label"
+msgstr "Rótulo"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "Fixar no topo"
+
+msgid "Hide from list"
+msgstr "Ocultar da lista"
+
+msgid "Reset to defaults"
+msgstr "Restaurar padrões"
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Icon"
+msgstr "Ícone"
+
+msgid "Pick…"
+msgstr "Escolher…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr "Cor"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr "Entradas removidas"
+
+msgid "Removed projects"
+msgstr "Projetos removidos"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(desconhecido)"
+
+msgid "No removals recorded yet."
+msgstr "Nenhuma remoção registrada ainda."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   removido {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "visto pela primeira vez {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "última atividade {when}"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "Bloco — Gerenciador de sessões Claude"
+
+msgid "Shared scratchpad"
+msgstr "Bloco compartilhado"
+
+msgid "Copy all"
+msgstr "Copiar tudo"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr "Limpar bloco"
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "Gerenciar projetos"
+
+msgid "Saved project entries"
+msgstr "Entradas de projeto salvas"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "Idioma:"
+
+msgid "System default"
+msgstr "Padrão do sistema"
+
+msgid "(takes effect immediately)"
+msgstr "(efeito imediato)"
+
+msgid "Removed entries…"
+msgstr "Entradas removidas…"
+
+msgid "No saved entries yet."
+msgstr "Nenhuma entrada salva ainda."
+
+msgid "running"
+msgstr "em execução"
+
+msgid "windowless"
+msgstr "sem janela"
+
+msgid "pinned"
+msgstr "fixado"
+
+msgid "hidden"
+msgstr "oculto"
+
+msgid "Edit…"
+msgstr "Editar…"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove entry"
+msgstr "Remover entrada"
+
+#, python-brace-format
+msgid ""
+"Remove this project from the switcher?\n"
+"\n"
+"{key}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, it will re-register on the "
+"next scan."
+msgstr ""
+
+msgid "Claude Session Manager"
+msgstr "Gerenciador de sessões Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "por {name}"
+
+msgid "Refresh"
+msgstr "Atualizar"
+
+msgid "Manage…"
+msgstr "Gerenciar…"
+
+msgid "+ Add folder…"
+msgstr "+ Adicionar pasta…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Bloco"
+
+msgid "Show hidden"
+msgstr "Mostrar ocultos"
+
+msgid "Fit height"
+msgstr "Ajustar altura"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr "Nenhuma sessão Claude Code detectada."
+
+msgid "Focus window"
+msgstr "Focar janela"
+
+msgid "Launch another session here"
+msgstr "Iniciar outra sessão aqui"
+
+msgid "Kill orphan process"
+msgstr "Encerrar processo órfão"
+
+msgid "Launch session here"
+msgstr "Iniciar sessão aqui"
+
+msgid "Resume a previous session here"
+msgstr "Retomar sessão anterior aqui"
+
+msgid "Open terminal here"
+msgstr "Abrir terminal aqui"
+
+msgid "Open folder"
+msgstr "Abrir pasta"
+
+msgid "Copy path"
+msgstr "Copiar caminho"
+
+msgid "Unpin"
+msgstr "Desafixar"
+
+msgid "Unhide"
+msgstr "Mostrar"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Add a project folder"
+msgstr "Adicionar pasta de projeto"
+
+msgid "Start a Claude session?"
+msgstr "Iniciar uma sessão Claude?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr "Não é possível editar"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "no futuro"
+
+msgid "just now"
+msgstr "agora mesmo"
+
+msgid "  (hidden)"
+msgstr "  (oculto)"
+
+msgid "(no window — cannot focus)"
+msgstr "(sem janela — não focável)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} sessão"
+msgstr[1] "{n} sessões"
+
