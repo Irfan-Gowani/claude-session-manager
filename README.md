@@ -72,7 +72,7 @@ pip install psutil babel     # all platforms
 pip install pywin32          # Windows only
 
 # Run
-python claude_switcher.py
+python claude_session_manager.py
 ```
 
 Platform notes:

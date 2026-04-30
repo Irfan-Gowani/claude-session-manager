@@ -40,9 +40,11 @@ class TestIsClaudeProcess:
         p = make_proc(111, "python.exe", ["python", "-m", "other"])
         assert _is_claude_process(p) is False
 
-    def test_python_running_claude_switcher_not_matched(self, make_proc):
+    def test_python_running_claude_session_manager_not_matched(
+            self, make_proc):
         """Regression: the switcher itself mentions 'claude' in argv."""
-        p = make_proc(111, "python.exe", ["python", "claude_switcher.py"])
+        p = make_proc(111, "python.exe",
+                      ["python", "claude_session_manager.py"])
         assert _is_claude_process(p) is False
 
     def test_self_pid_excluded(self, make_proc):

@@ -25,7 +25,8 @@ def _is_claude_process(proc: psutil.Process) -> bool:
 
     Matches `claude`/`claude.exe` directly, or `node`/`node.exe` running the
     Claude Code CLI entry point. Intentionally strict to avoid matching e.g.
-    `python claude_switcher.py` or other scripts that merely mention Claude.
+    `python claude_session_manager.py` or other scripts that merely mention
+    Claude.
     """
     if proc.pid == _SELF_PID:
         return False

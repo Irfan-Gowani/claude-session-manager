@@ -1,4 +1,4 @@
-"""Claude Code terminal switcher — entry point.
+"""Claude Session Manager — entry point.
 
 Delegates to the `switcher` package. See switcher/ui.py for the main App and
 switcher/backends/ for per-platform window operations.

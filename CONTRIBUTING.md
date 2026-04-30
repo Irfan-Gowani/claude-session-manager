@@ -22,7 +22,7 @@ pip install -e ".[dev]"
 Run the app:
 
 ```bash
-python claude_switcher.py
+python claude_session_manager.py
 ```
 
 Run the tests (~3 seconds):
@@ -73,7 +73,7 @@ See [TRANSLATIONS.md](TRANSLATIONS.md). The short version:
   Python version.
 - A reproducible repro case is gold. If you can describe steps that
   consistently trigger the bug, that's most of the work.
-- Logs from a terminal launch (`python -X utf8 claude_switcher.py`) are
+- Logs from a terminal launch (`python -X utf8 claude_session_manager.py`) are
   helpful when the issue produces a Python traceback.
 
 ## Code of conduct
