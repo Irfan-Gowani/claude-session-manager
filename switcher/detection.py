@@ -13,7 +13,7 @@ import psutil
 from switcher.backends import Backend
 from switcher.config import (
     CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, cwd_key,
-    session_status,
+    resolve_jsonls_for_pids, session_status_for_jsonl,
 )
 
 
@@ -238,16 +238,22 @@ def scan_sessions(config: ProjectsConfig, backend: Backend) -> list[Session]:
         ))
 
     # Populate context_percent + activity_state for every running session.
-    # Both come from the same JSONL tail-read (mtime-cached), so this is
-    # effectively one filesystem hit per session per refresh. Passing
-    # pid selects the correct JSONL when a project has multiple active
-    # sessions (via ~/.claude/sessions/<pid>.json metadata).
-    for s in result:
-        if s.state == "running" and s.cwd:
-            status = session_status(s.cwd, pid=s.pid)
-            if status is not None:
-                s.context_percent = status.get("context_percent")
-                s.activity_state = status.get("activity_state", "unknown")
+    # JSONL resolution is coordinated across siblings in the same project
+    # so that two pids whose per-pid metadata files (one or both) have
+    # gone stale don't both fall back to the same newest jsonl. The
+    # per-jsonl tail-read is mtime-cached, so this is one filesystem hit
+    # per session per refresh on the steady-state path.
+    running = [s for s in result if s.state == "running" and s.cwd]
+    jsonl_by_pid = resolve_jsonls_for_pids(
+        (s.pid, s.cwd) for s in running)
+    for s in running:
+        jsonl = jsonl_by_pid.get(s.pid)
+        if jsonl is None:
+            continue
+        status = session_status_for_jsonl(jsonl)
+        if status is not None:
+            s.context_percent = status.get("context_percent")
+            s.activity_state = status.get("activity_state", "unknown")
 
     # Number duplicates so the UI can append "(1)", "(2)", … to disambiguate
     # multiple running/windowless sessions that share a project folder.

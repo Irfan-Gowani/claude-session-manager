@@ -6,8 +6,9 @@ from datetime import datetime, timedelta, timezone
 
 from switcher.config import (
     DEFAULT_PREFS, ProjectsConfig, activity_state, context_percent,
-    cwd_key, has_claude_sessions, is_generic_cwd, last_assistant_text,
-    load_scratchpad, save_scratchpad, session_status,
+    cwd_key, has_claude_sessions, is_generic_cwd,
+    load_scratchpad, resolve_jsonls_for_pids, save_scratchpad,
+    session_status,
 )
 
 
@@ -583,89 +584,6 @@ class TestScratchpad:
         assert leftovers == []
 
 
-class TestLastAssistantText:
-    def _stub_home(self, tmp_path, monkeypatch):
-        monkeypatch.setattr(
-            "switcher.config.Path.home",
-            classmethod(lambda cls: tmp_path))
-        import switcher.config as cfg_mod
-        cfg_mod._context_cache.clear()
-
-    def _jsonl_with(self, tmp_path, name, records):
-        import json
-        d = tmp_path / ".claude" / "projects" / name
-        d.mkdir(parents=True)
-        f = d / "s.jsonl"
-        f.write_text("\n".join(json.dumps(r) for r in records) + "\n",
-                     encoding="utf-8")
-        return f
-
-    def test_returns_text_blocks_joined(self, tmp_path, monkeypatch):
-        self._stub_home(tmp_path, monkeypatch)
-        self._jsonl_with(tmp_path, "E--Projects-Chatty", [
-            {"type": "assistant",
-             "message": {"role": "assistant",
-                         "model": "claude-opus-4-7",
-                         "content": [
-                             {"type": "text", "text": "First paragraph."},
-                             {"type": "text", "text": "Second paragraph."},
-                         ]}},
-        ])
-        out = last_assistant_text("E:\\Projects\\Chatty")
-        assert out == "First paragraph.\n\nSecond paragraph."
-
-    def test_skips_thinking_and_tool_use_blocks(self, tmp_path, monkeypatch):
-        self._stub_home(tmp_path, monkeypatch)
-        self._jsonl_with(tmp_path, "E--Projects-Mixed", [
-            {"type": "assistant",
-             "message": {"role": "assistant",
-                         "model": "claude-opus-4-7",
-                         "content": [
-                             {"type": "thinking", "thinking": "internal…"},
-                             {"type": "text", "text": "Hello."},
-                             {"type": "tool_use", "id": "x",
-                              "name": "Bash", "input": {}},
-                         ]}},
-        ])
-        out = last_assistant_text("E:\\Projects\\Mixed")
-        assert out == "Hello."
-
-    def test_skips_synthetic_and_finds_earlier_real(self, tmp_path,
-                                                     monkeypatch):
-        """After a server error, the last assistant record is synthetic
-        and has no usable content — should fall back to the previous
-        real assistant message."""
-        self._stub_home(tmp_path, monkeypatch)
-        self._jsonl_with(tmp_path, "E--Projects-Err", [
-            {"type": "assistant",
-             "message": {"role": "assistant",
-                         "model": "claude-opus-4-7",
-                         "content": [{"type": "text",
-                                       "text": "Real reply."}]}},
-            {"type": "assistant",
-             "message": {"role": "assistant",
-                         "model": "<synthetic>",
-                         "content": [{"type": "text",
-                                       "text": "Error placeholder"}]}},
-        ])
-        out = last_assistant_text("E:\\Projects\\Err")
-        assert out == "Real reply."
-
-    def test_returns_none_when_no_assistant_text(self, tmp_path,
-                                                  monkeypatch):
-        self._stub_home(tmp_path, monkeypatch)
-        # Only user records, no assistant.
-        self._jsonl_with(tmp_path, "E--Projects-Silent", [
-            {"type": "user",
-             "message": {"role": "user", "content": "hi"}},
-        ])
-        assert last_assistant_text("E:\\Projects\\Silent") is None
-
-    def test_returns_none_when_no_session_dir(self, tmp_path, monkeypatch):
-        self._stub_home(tmp_path, monkeypatch)
-        assert last_assistant_text("E:\\Projects\\Nowhere") is None
-
-
 class TestIsGenericCwd:
     def test_empty_is_generic(self):
         assert is_generic_cwd("") is True
@@ -1018,3 +936,188 @@ class TestProjectsConfigPersistence:
         leftovers = [p for p in tmp_path.iterdir()
                      if p.name.startswith(".projects-")]
         assert leftovers == []
+
+
+class TestResolveJsonlsForPids:
+    """Project-level coordinated jsonl assignment.
+
+    Covers the multi-session disambiguation logic that scan_sessions
+    relies on so two pids in the same project don't both alias to the
+    same newest jsonl when one (or both) has a stale per-pid metadata
+    file under ~/.claude/sessions/.
+    """
+
+    def _stub_home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            "switcher.config.Path.home",
+            classmethod(lambda cls: tmp_path))
+
+    def _empty_jsonl(self, path):
+        path.write_text("{}", encoding="utf-8")
+
+    def _write_meta(self, tmp_path, pid, session_id, cwd):
+        sd = tmp_path / ".claude" / "sessions"
+        sd.mkdir(parents=True, exist_ok=True)
+        (sd / f"{pid}.json").write_text(
+            json.dumps({"pid": pid, "sessionId": session_id, "cwd": cwd}),
+            encoding="utf-8")
+
+    def _stub_create_times(self, monkeypatch, mapping):
+        """Make psutil.Process(pid).create_time() return mapping[pid].
+        PIDs not in the map raise NoSuchProcess (treated as create_time
+        0.0 by the resolver — they sort to the back)."""
+        from unittest.mock import MagicMock
+        import psutil
+
+        def factory(pid):
+            if pid not in mapping:
+                raise psutil.NoSuchProcess(pid)
+            p = MagicMock()
+            p.create_time.return_value = mapping[pid]
+            return p
+
+        monkeypatch.setattr("psutil.Process", factory)
+
+    def test_empty_input(self):
+        assert resolve_jsonls_for_pids([]) == {}
+
+    def test_skips_empty_cwd(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        assert resolve_jsonls_for_pids([(1, "")]) == {}
+
+    def test_skips_missing_project_dir(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        # The cwd encoding doesn't correspond to any directory on disk.
+        assert resolve_jsonls_for_pids(
+            [(1, "E:\\Projects\\Nothing")]) == {}
+
+    def test_single_pid_with_valid_metadata(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-Solo"
+        proj.mkdir(parents=True)
+        self._empty_jsonl(proj / "abc.jsonl")
+        self._write_meta(tmp_path, 42, "abc", "E:\\Projects\\Solo")
+        m = resolve_jsonls_for_pids([(42, "E:\\Projects\\Solo")])
+        assert m[42].name == "abc.jsonl"
+
+    def test_single_pid_stale_metadata_falls_back_to_newest(
+            self, tmp_path, monkeypatch):
+        import time
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-Stale"
+        proj.mkdir(parents=True)
+        self._empty_jsonl(proj / "old.jsonl")
+        self._empty_jsonl(proj / "new.jsonl")
+        os.utime(proj / "new.jsonl", (time.time() + 10, time.time() + 10))
+        # Metadata points to a non-existent jsonl.
+        self._write_meta(tmp_path, 42, "ghost", "E:\\Projects\\Stale")
+        self._stub_create_times(monkeypatch, {42: 1.0})
+        m = resolve_jsonls_for_pids([(42, "E:\\Projects\\Stale")])
+        assert m[42].name == "new.jsonl"
+
+    def test_two_pids_both_valid_metadata(self, tmp_path, monkeypatch):
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-TwoValid"
+        proj.mkdir(parents=True)
+        self._empty_jsonl(proj / "a.jsonl")
+        self._empty_jsonl(proj / "b.jsonl")
+        self._write_meta(tmp_path, 100, "a", "E:\\Projects\\TwoValid")
+        self._write_meta(tmp_path, 200, "b", "E:\\Projects\\TwoValid")
+        m = resolve_jsonls_for_pids([
+            (100, "E:\\Projects\\TwoValid"),
+            (200, "E:\\Projects\\TwoValid"),
+        ])
+        assert m[100].name == "a.jsonl"
+        assert m[200].name == "b.jsonl"
+
+    def test_cta_regression_one_valid_one_stale(
+            self, tmp_path, monkeypatch):
+        """The CTA bug: PID 100's metadata is current, PID 200's is
+        stale (sessionId points to a non-existent jsonl). Without
+        coordination, PID 200's lookup falls back to "newest jsonl in
+        the dir" — which is PID 100's. With coordination, PID 200 gets
+        the next-newest unclaimed jsonl instead."""
+        import time
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-CTA"
+        proj.mkdir(parents=True)
+        # PID 100's actual file (newest mtime — the misdirection).
+        self._empty_jsonl(proj / "current.jsonl")
+        os.utime(proj / "current.jsonl",
+                 (time.time() + 20, time.time() + 20))
+        # PID 200's actual file (older mtime).
+        self._empty_jsonl(proj / "older.jsonl")
+        os.utime(proj / "older.jsonl",
+                 (time.time() + 10, time.time() + 10))
+        self._write_meta(tmp_path, 100, "current", "E:\\Projects\\CTA")
+        self._write_meta(tmp_path, 200, "ghost", "E:\\Projects\\CTA")
+        self._stub_create_times(monkeypatch, {100: 100.0, 200: 50.0})
+        m = resolve_jsonls_for_pids([
+            (100, "E:\\Projects\\CTA"),
+            (200, "E:\\Projects\\CTA"),
+        ])
+        assert m[100].name == "current.jsonl"
+        # Critical: PID 200 must NOT alias to current.jsonl.
+        assert m[200].name == "older.jsonl"
+        assert m[100] != m[200]
+
+    def test_two_pids_both_stale_assigned_by_recency(
+            self, tmp_path, monkeypatch):
+        """When both pids have stale metadata, the newer pid (by
+        psutil.create_time) gets the newer jsonl."""
+        import time
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-Both"
+        proj.mkdir(parents=True)
+        self._empty_jsonl(proj / "old.jsonl")
+        self._empty_jsonl(proj / "new.jsonl")
+        os.utime(proj / "new.jsonl",
+                 (time.time() + 20, time.time() + 20))
+        self._write_meta(tmp_path, 100, "ghost-a", "E:\\Projects\\Both")
+        self._write_meta(tmp_path, 200, "ghost-b", "E:\\Projects\\Both")
+        # PID 200 has the larger create_time → newer process.
+        self._stub_create_times(monkeypatch, {100: 50.0, 200: 100.0})
+        m = resolve_jsonls_for_pids([
+            (100, "E:\\Projects\\Both"),
+            (200, "E:\\Projects\\Both"),
+        ])
+        assert m[200].name == "new.jsonl"
+        assert m[100].name == "old.jsonl"
+
+    def test_two_pids_different_projects_independent(
+            self, tmp_path, monkeypatch):
+        """Coordination is per-project. Pids in different projects
+        don't interfere with each other's claim sets."""
+        self._stub_home(tmp_path, monkeypatch)
+        a = tmp_path / ".claude" / "projects" / "E--Projects-A"
+        a.mkdir(parents=True)
+        b = tmp_path / ".claude" / "projects" / "E--Projects-B"
+        b.mkdir(parents=True)
+        self._empty_jsonl(a / "x.jsonl")
+        self._empty_jsonl(b / "y.jsonl")
+        self._write_meta(tmp_path, 100, "x", "E:\\Projects\\A")
+        self._write_meta(tmp_path, 200, "y", "E:\\Projects\\B")
+        m = resolve_jsonls_for_pids([
+            (100, "E:\\Projects\\A"),
+            (200, "E:\\Projects\\B"),
+        ])
+        assert m[100].name == "x.jsonl"
+        assert m[200].name == "y.jsonl"
+
+    def test_unconfirmed_pid_with_no_remaining_jsonls(
+            self, tmp_path, monkeypatch):
+        """A stale-metadata pid in a project whose only jsonl is
+        already claimed by a sibling drops out of the result."""
+        self._stub_home(tmp_path, monkeypatch)
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-Lone"
+        proj.mkdir(parents=True)
+        self._empty_jsonl(proj / "only.jsonl")
+        self._write_meta(tmp_path, 100, "only", "E:\\Projects\\Lone")
+        self._write_meta(tmp_path, 200, "ghost", "E:\\Projects\\Lone")
+        self._stub_create_times(monkeypatch, {100: 100.0, 200: 50.0})
+        m = resolve_jsonls_for_pids([
+            (100, "E:\\Projects\\Lone"),
+            (200, "E:\\Projects\\Lone"),
+        ])
+        assert m[100].name == "only.jsonl"
+        assert 200 not in m

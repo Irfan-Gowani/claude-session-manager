@@ -332,32 +332,18 @@ def _read_last_state(jsonl_path):
 _AWAITING_IDLE_THRESHOLD_S = 5.0
 
 
-def session_status(cwd: str, pid=None):
-    """Snapshot of a Claude session's state.
+def session_status_for_jsonl(jsonl):
+    """Snapshot of a Claude session's state from a known jsonl path.
 
-    When `pid` is provided, look up the exact .jsonl via
-    ~/.claude/sessions/<pid>.json so multi-session projects don't get
-    their tiles confused. Falls back to "newest jsonl in cwd's project
-    dir" when no pid is given or the metadata file is missing.
-
-    Returns a dict with `context_percent`, `activity_state`, and
-    `stop_reason`, or None if nothing can be read.
+    Returns a dict with `context_percent`, `activity_state`,
+    `stop_reason`, and `idle_seconds`, or None if the file can't be read.
 
     Mtime-cached: successive calls on an unchanged file skip the JSONL
     read. Only `idle_seconds` (and so `activity_state`) are recomputed
     each call.
     """
-    jsonl = None
-    if pid:
-        jsonl = _jsonl_for_pid(pid)
-    if jsonl is None:
-        project_dir = _claude_project_dir(cwd)
-        if project_dir is None:
-            return None
-        jsonl = _latest_jsonl(project_dir)
     if jsonl is None:
         return None
-
     try:
         mtime = jsonl.stat().st_mtime
     except OSError:
@@ -428,6 +414,28 @@ def session_status(cwd: str, pid=None):
     }
 
 
+def session_status(cwd: str, pid=None):
+    """Snapshot of a Claude session's state, resolving the jsonl from
+    cwd/pid. See `session_status_for_jsonl` for the format.
+
+    Single-session lookup: tries `~/.claude/sessions/<pid>.json`
+    metadata first, then falls back to the newest jsonl in cwd's
+    project dir. For multi-session projects where a stale metadata
+    file would otherwise alias one pid onto another's jsonl, prefer
+    `session_status_for_jsonl(jsonl)` with `resolve_jsonls_for_pids`
+    to coordinate the assignment across siblings.
+    """
+    jsonl = None
+    if pid:
+        jsonl = _jsonl_for_pid(pid)
+    if jsonl is None:
+        project_dir = _claude_project_dir(cwd)
+        if project_dir is None:
+            return None
+        jsonl = _latest_jsonl(project_dir)
+    return session_status_for_jsonl(jsonl)
+
+
 def context_percent(cwd: str, pid=None):
     """Approximate context-window % for a Claude session.
 
@@ -448,73 +456,80 @@ def activity_state(cwd: str, pid=None) -> str:
     return s.get("activity_state", "unknown")
 
 
-def last_assistant_text(cwd: str, pid=None):
-    """Concatenated text of the most recent real assistant message.
+def resolve_jsonls_for_pids(pid_cwds):
+    """Map each (pid, cwd) → jsonl path, coordinated per project.
 
-    Walks the session's JSONL from the end, finds the newest assistant
-    record with `content` blocks, and joins the text-type blocks.
-    Thinking and tool_use blocks are skipped (internal reasoning and
-    tool invocations aren't what a user wants to paste into a
-    scratchpad). Synthetic error placeholders are skipped too.
+    `pid_cwds` is an iterable of (pid, cwd) tuples for running Claude
+    sessions. Returns dict[pid → Path]. Each pid gets a distinct
+    jsonl when the project has multiple running sessions.
 
-    Returns None when no such message is found.
+    Algorithm:
+      1. Group inputs by project dir.
+      2. First pass: try `_jsonl_for_pid` (the per-pid metadata file).
+         If it points to an existing jsonl, claim it for that pid.
+      3. Second pass: for unconfirmed pids in a project, list remaining
+         jsonls (newest mtime first, excluding already-claimed ones)
+         and assign them to unconfirmed pids ordered by process
+         create_time descending — newer pid → newer jsonl.
+
+    The second pass is what saves the multi-session case: if one pid's
+    metadata is stale (older Claude versions don't refresh
+    `~/.claude/sessions/<pid>.json` after a `/clear` or `/resume`),
+    today's single-pid logic in `session_status` falls back to
+    "newest jsonl in the project dir" — which is also the sibling
+    pid's file. Per-project coordination assigns the unclaimed pid
+    the newest *unclaimed* jsonl instead, so its tile shows its own %.
     """
-    jsonl = None
-    if pid:
-        jsonl = _jsonl_for_pid(pid)
-    if jsonl is None:
+    import psutil
+    from collections import defaultdict
+
+    by_project: dict = defaultdict(list)
+    for pid, cwd in pid_cwds:
+        if not cwd:
+            continue
         project_dir = _claude_project_dir(cwd)
-        if project_dir is None:
-            return None
-        jsonl = _latest_jsonl(project_dir)
-    if jsonl is None:
-        return None
+        if project_dir is None or not project_dir.is_dir():
+            continue
+        by_project[project_dir].append(pid)
 
-    try:
-        size = jsonl.stat().st_size
-    except OSError:
-        return None
-    if size == 0:
-        return None
-    chunk = min(size, 262144)  # 256 KB — plenty for typical message sizes
-    try:
-        with jsonl.open("rb") as f:
-            if size > chunk:
-                f.seek(-chunk, 2)
-                f.readline()  # drop partial first line after seek
-            raw = f.read().decode("utf-8", errors="ignore")
-    except OSError:
-        return None
+    result: dict = {}
+    for project_dir, pids in by_project.items():
+        confirmed: dict = {}
+        unconfirmed: list = []
+        for pid in pids:
+            j = _jsonl_for_pid(pid)
+            if j is not None:
+                confirmed[pid] = j
+            else:
+                unconfirmed.append(pid)
 
-    for line in reversed(raw.splitlines()):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            obj = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        msg = obj.get("message") or {}
-        if not isinstance(msg, dict) or msg.get("role") != "assistant":
-            continue
-        model = msg.get("model", "") or ""
-        if model == "<synthetic>":
-            continue
-        content = msg.get("content")
-        if not isinstance(content, list):
-            continue
-        chunks = []
-        for block in content:
-            if not isinstance(block, dict):
-                continue
-            if block.get("type") != "text":
-                continue
-            text = block.get("text")
-            if isinstance(text, str) and text:
-                chunks.append(text)
-        if chunks:
-            return "\n\n".join(chunks).strip()
-    return None
+        if unconfirmed:
+            claimed = set(confirmed.values())
+            try:
+                remaining = sorted(
+                    (p for p in project_dir.iterdir()
+                     if p.suffix == ".jsonl"
+                     and p.is_file()
+                     and p not in claimed),
+                    key=lambda p: p.stat().st_mtime,
+                    reverse=True)
+            except OSError:
+                remaining = []
+
+            def _ctime(pid):
+                try:
+                    return psutil.Process(pid).create_time()
+                except (psutil.NoSuchProcess, psutil.AccessDenied,
+                        OSError):
+                    return 0.0
+            unconfirmed.sort(key=_ctime, reverse=True)
+
+            for pid, jsonl in zip(unconfirmed, remaining):
+                confirmed[pid] = jsonl
+
+        result.update(confirmed)
+
+    return result
 
 
 def has_claude_sessions(cwd: str) -> bool:
@@ -567,10 +582,17 @@ def is_generic_cwd(cwd: str) -> bool:
     return False
 
 
+# Top-level keys in projects.json that are app-level state, not per-project
+# preferences. The 'preferences' object holds settings like UI locale and
+# (future) docking mode and terminal-host override.
+_RESERVED_KEYS: set[str] = {"preferences"}
+
+
 class ProjectsConfig:
     def __init__(self) -> None:
         self.path = _config_path()
         self.data: dict[str, dict] = {}
+        self.preferences: dict = {}
         self._load()
 
     def _load(self) -> None:
@@ -583,19 +605,25 @@ class ProjectsConfig:
         except json.JSONDecodeError:
             return
         if isinstance(loaded, dict):
+            prefs_obj = loaded.get("preferences")
+            if isinstance(prefs_obj, dict):
+                self.preferences = dict(prefs_obj)
             self.data = {
                 k: {**DEFAULT_PREFS, **v}
                 for k, v in loaded.items()
-                if isinstance(v, dict)
+                if k not in _RESERVED_KEYS and isinstance(v, dict)
             }
 
     def save(self) -> None:
         # Atomic write: temp file in the same dir, then replace.
+        payload: dict = dict(self.data)
+        if self.preferences:
+            payload["preferences"] = self.preferences
         fd, tmp_path = tempfile.mkstemp(
             prefix=".projects-", suffix=".tmp", dir=str(self.path.parent))
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump(self.data, f, indent=2, ensure_ascii=False)
+                json.dump(payload, f, indent=2, ensure_ascii=False)
             os.replace(tmp_path, self.path)
         except Exception:
             try:
@@ -603,6 +631,21 @@ class ProjectsConfig:
             except OSError:
                 pass
             raise
+
+    # --- app-level preferences (locale, future: dock mode, terminal host) ---
+
+    def get_preference(self, key: str, default=None):
+        """Read an app-level preference. Returns `default` if not set."""
+        return self.preferences.get(key, default)
+
+    def set_preference(self, key: str, value) -> None:
+        """Write an app-level preference. Pass `value=None` to clear it
+        (so the user can revert to e.g. system-default locale)."""
+        if value is None:
+            self.preferences.pop(key, None)
+        else:
+            self.preferences[key] = value
+        self.save()
 
     def get(self, cwd_or_key: str) -> dict:
         return {**DEFAULT_PREFS, **self.data.get(cwd_key(cwd_or_key), {})}
