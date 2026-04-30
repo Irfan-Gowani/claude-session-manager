@@ -87,8 +87,14 @@ State lives under a per-user directory:
 
 | Platform | Path |
 |----------|------|
-| Windows  | `%APPDATA%\claude_switcher\` |
-| Linux    | `$XDG_CONFIG_HOME/claude_switcher/` (default `~/.config/claude_switcher/`) |
+| Windows  | `%APPDATA%\claude_session_manager\` |
+| Linux    | `$XDG_CONFIG_HOME/claude_session_manager/` (default `~/.config/claude_session_manager/`) |
+
+If you previously ran a pre-release build that stored data under
+`claude_switcher/`, the app renames that directory to
+`claude_session_manager/` on first launch so existing preferences,
+removal log, and scratchpad contents carry over automatically. No
+action required on your end.
 
 Files:
 

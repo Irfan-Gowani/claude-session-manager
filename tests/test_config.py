@@ -1121,3 +1121,89 @@ class TestResolveJsonlsForPids:
         ])
         assert m[100].name == "only.jsonl"
         assert 200 not in m
+
+
+class TestConfigDirMigration:
+    """Verifies the legacy `claude_switcher/` config directory is
+    transparently renamed to `claude_session_manager/` on first call
+    after the rename, so existing preferences/scratchpad/removed-log
+    survive an upgrade without manual user intervention.
+    """
+
+    def _stub_win32(self, tmp_path, monkeypatch):
+        """Make `_config_dir()` resolve under `tmp_path` as if Windows."""
+        monkeypatch.setattr("switcher.config.sys.platform", "win32")
+        monkeypatch.setenv("APPDATA", str(tmp_path))
+
+    def test_first_run_creates_new_dir(self, tmp_path, monkeypatch):
+        from switcher.config import _config_dir
+        self._stub_win32(tmp_path, monkeypatch)
+        out = _config_dir()
+        assert out == tmp_path / "claude_session_manager"
+        assert out.is_dir()
+
+    def test_legacy_only_renames_to_new(self, tmp_path, monkeypatch):
+        """Legacy `claude_switcher/` exists, new dir doesn't —
+        rename in place so contents carry over."""
+        from switcher.config import _config_dir
+        self._stub_win32(tmp_path, monkeypatch)
+        legacy = tmp_path / "claude_switcher"
+        legacy.mkdir()
+        (legacy / "projects.json").write_text(
+            '{"key": {}}', encoding="utf-8")
+        (legacy / "scratchpad.md").write_text(
+            "preserved content", encoding="utf-8")
+        (legacy / "removed.jsonl").write_text(
+            '{"removed_at": "x"}\n', encoding="utf-8")
+
+        out = _config_dir()
+
+        assert out == tmp_path / "claude_session_manager"
+        assert (out / "projects.json").read_text(
+            encoding="utf-8") == '{"key": {}}'
+        assert (out / "scratchpad.md").read_text(
+            encoding="utf-8") == "preserved content"
+        assert (out / "removed.jsonl").read_text(
+            encoding="utf-8") == '{"removed_at": "x"}\n'
+        # Legacy dir is gone (renamed away).
+        assert not legacy.exists()
+
+    def test_both_exist_no_migration(self, tmp_path, monkeypatch):
+        """If new dir already exists, leave legacy alone — don't merge,
+        don't overwrite. Defensive default."""
+        from switcher.config import _config_dir
+        self._stub_win32(tmp_path, monkeypatch)
+        legacy = tmp_path / "claude_switcher"
+        legacy.mkdir()
+        (legacy / "projects.json").write_text(
+            '{"old": "data"}', encoding="utf-8")
+        new = tmp_path / "claude_session_manager"
+        new.mkdir()
+        (new / "projects.json").write_text(
+            '{"new": "data"}', encoding="utf-8")
+
+        out = _config_dir()
+
+        assert out == new
+        # Both directories still exist; contents untouched.
+        assert legacy.exists()
+        assert (out / "projects.json").read_text(
+            encoding="utf-8") == '{"new": "data"}'
+        assert (legacy / "projects.json").read_text(
+            encoding="utf-8") == '{"old": "data"}'
+
+    def test_legacy_is_a_file_is_ignored(self, tmp_path, monkeypatch):
+        """Defensive: if `claude_switcher` exists but as a file (not a
+        dir — unusual but possible), don't try to rename it."""
+        from switcher.config import _config_dir
+        self._stub_win32(tmp_path, monkeypatch)
+        # Place a regular file named "claude_switcher" — _config_dir
+        # should leave it alone.
+        (tmp_path / "claude_switcher").write_text(
+            "not a directory", encoding="utf-8")
+
+        out = _config_dir()
+
+        assert out == tmp_path / "claude_session_manager"
+        assert out.is_dir()
+        assert (tmp_path / "claude_switcher").is_file()

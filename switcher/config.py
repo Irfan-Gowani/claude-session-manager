@@ -58,7 +58,21 @@ def _seconds_between(a: str, b: str) -> float:
 
 
 def _config_dir() -> Path:
-    """Platform-appropriate per-user config directory."""
+    """Platform-appropriate per-user config directory.
+
+    Resolves to (under the per-platform base):
+      - Windows:  %APPDATA%/claude_session_manager/
+      - macOS:    ~/Library/Application Support/claude_session_manager/
+      - Linux:    $XDG_CONFIG_HOME/claude_session_manager/
+                  (default ~/.config/claude_session_manager/)
+
+    On first call after upgrading from a build that used `claude_switcher/`
+    as the directory name, automatically renames the legacy directory to
+    the new name so the user's projects.json / removed.jsonl /
+    scratchpad.md carry over without manual intervention. If the new
+    directory already exists, the legacy directory (if any) is left in
+    place untouched — no merging is attempted.
+    """
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA") or Path.home())
     elif sys.platform == "darwin":
@@ -66,9 +80,23 @@ def _config_dir() -> Path:
     else:
         base = Path(os.environ.get("XDG_CONFIG_HOME")
                     or (Path.home() / ".config"))
-    p = base / "claude_switcher"
-    p.mkdir(parents=True, exist_ok=True)
-    return p
+    new = base / "claude_session_manager"
+    if not new.exists():
+        legacy = base / "claude_switcher"
+        if legacy.is_dir():
+            try:
+                legacy.rename(new)
+            except OSError:
+                # Cross-volume rename or permission issue — fall back to
+                # copy. The legacy dir stays in place; user can delete
+                # it manually once they're satisfied with the migration.
+                import shutil
+                try:
+                    shutil.copytree(legacy, new)
+                except (OSError, shutil.Error):
+                    pass
+    new.mkdir(parents=True, exist_ok=True)
+    return new
 
 
 def _config_path() -> Path:

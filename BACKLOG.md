@@ -96,7 +96,7 @@ accumulating stale notes.
   per-session tiles with `↳ title` differentiation are fine up to a few.
 
 - **Rotate / cap removed.jsonl.** Every Remove appends one JSON line
-  to `%APPDATA%\claude_switcher\removed.jsonl` with no rotation or
+  to `%APPDATA%\claude_session_manager\removed.jsonl` with no rotation or
   compaction. `load_removed()` reads the entire file into memory every
   time the RemovedDialog opens. Low severity in practice (removals are
   infrequent) but could accrete to tens of MB over months. Options:
