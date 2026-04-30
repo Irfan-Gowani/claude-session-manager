@@ -6,29 +6,24 @@ accumulating stale notes.
 
 ## Near-term
 
-- **Cross-platform support — Linux & macOS verification.** Package has been
-  split into `switcher/backends/{windows,linux,macos}.py`. Windows backend
-  is verified against a live environment; Linux (wmctrl/X11) and macOS
-  (osascript/System Events) backends are implemented but **not yet tested
-  on real systems**. Open work:
+- **Cross-platform support — Linux verification.** Package is split into
+  `switcher/backends/{windows,linux,macos}.py`. Windows is verified against
+  a live environment; the Linux backend (wmctrl/X11) is implemented but
+  **not yet tested on a real system**. Open work:
   - Test on a real X11 session (install `wmctrl`, run app, verify focus).
   - Test on Wayland (expected to degrade to no-op focus — confirm graceful
     behavior). Add a Wayland-specific path via `gdbus` where available.
-  - Test on macOS against Terminal.app and iTerm2.
-  - Per-tab focus on macOS is a follow-up (current backend activates the
-    process, which brings its frontmost tab forward — fine for most cases).
 
 - **Per-user terminal host override.** Launcher currently picks a sensible
   default per platform (Windows Terminal → cmd fallback on Windows; first
-  of gnome-terminal/konsole/xfce4/x-terminal-emulator/xterm on Linux;
-  Terminal.app via osascript on macOS). Add a user preference (global
-  setting, not per-project) so folks who prefer iTerm2, Alacritty, or
-  PowerShell over the defaults can pin their choice. Likely a small
-  dropdown in a new Preferences dialog; store in projects.json under a
-  top-level "preferences" key so it survives per-project edits.
+  of gnome-terminal/konsole/xfce4/x-terminal-emulator/xterm on Linux). Add
+  a user preference (global setting, not per-project) so folks who prefer
+  iTerm2, Alacritty, or PowerShell over the defaults can pin their choice.
+  Likely a small dropdown in a new Preferences dialog; stored in
+  projects.json under the top-level `preferences` key.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (196 tests, ~1.2s). Pure-logic UI helpers are covered; the Tk dialog/
+  (220 tests, ~3.0s). Pure-logic UI helpers are covered; the Tk dialog/
   Tile/App layer and the Windows backend remain deliberately uncovered —
   add them when cross-platform verification lands or via a guarded Tk-
   root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that

@@ -1,10 +1,12 @@
 # Claude Session Manager
 
 A small Tkinter desktop app that watches your running [Claude Code](https://www.anthropic.com/claude-code)
-sessions and gives you one place to focus, launch, resume, kill, and bridge
-them. One color-coded tile per project working directory; a shared scratchpad
-for moving content between sessions; an optional side-by-side bridge for
-curating responses from one session into another.
+sessions and gives you one place to focus, launch, resume, and kill them.
+One color-coded tile per project working directory, with per-project
+preferences (icon, label, color, pin, hide, note) and live activity
+indicators (working / done / awaiting Yes-No prompt). Optional fit-to-list
+window sizing, a shared scratchpad, and a Manage dialog with a 20-language
+locale picker that switches the UI in place.
 
 By Irfan Gowani.
 
@@ -33,16 +35,15 @@ once you try it.
   entries (logged to `removed.jsonl` so removals are recoverable).
 - **Per-tile actions** (right-click): focus the terminal, launch another
   session, resume a previous session, open a plain terminal in the cwd, open
-  the folder in your file manager, copy the path, append the session's last
-  response to the shared scratchpad, edit prefs, pin/hide.
-- **Shared scratchpad.** A persistent plain-text pad, auto-saved on every
-  edit. Right-click any running tile to drop its last assistant response into
-  the pad with a header.
-- **Sharing bridge.** Pair two running sessions side-by-side: pull either
-  side's last response into a small editable pad, edit, and send it back into
-  the other terminal as a paste. On Windows this delivers via `WM_CHAR`
-  posted to the target's window queue (works with mintty / Windows Terminal /
-  most GUI terminals); on other platforms it falls back to the clipboard.
+  the folder in your file manager, copy the path, edit prefs, pin/hide.
+- **Shared scratchpad.** A persistent plain-text notebook, auto-saved on
+  every edit. Type freely; "Copy all" sends the contents to your clipboard.
+- **Internationalization.** Twenty supported languages (English, Spanish,
+  French, Italian, German, Japanese, Korean, Simplified Chinese, Brazilian
+  Portuguese, Russian, Arabic, Urdu, Farsi, Dutch, Polish, Turkish,
+  Indonesian, Vietnamese, Thai, Hindi). Locale-aware dates, numbers, and
+  percentages via Babel. Live language switching from the Manage dialog
+  retranslates registered widgets in place.
 - **Kill orphan.** When a Claude process is still running but its terminal is
   gone, you can terminate it from the tile's context menu.
 
@@ -50,7 +51,8 @@ once you try it.
 
 - Python 3.10 or newer
 - `psutil` (all platforms)
-- `pywin32` (Windows only — also pulls in `win32clipboard`, `win32gui`)
+- `pywin32` (Windows only — `win32api`, `win32gui`, `win32process`, `win32con`)
+- `babel` (locale-aware date/number formatting and translation catalogs)
 
 ## Install
 
@@ -66,7 +68,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 # Dependencies
-pip install psutil           # all platforms
+pip install psutil babel     # all platforms
 pip install pywin32          # Windows only
 
 # Run
@@ -115,11 +117,12 @@ pip install pytest
 python -m pytest
 ```
 
-The suite is 196 fast unit tests (~1.2 s). UI dialog/Tile/App classes and
+The suite is 220 fast unit tests (~3 s). UI dialog/Tile/App classes and
 the Windows backend remain intentionally uncovered — Tk integration is
 flaky and the Windows backend needs a live desktop session to exercise
-meaningfully. Pure-logic UI helpers (formatters, color-tier mappings) are
-covered.
+meaningfully. Pure-logic UI helpers (formatters, color-tier mappings) and
+the i18n module (translation, plurals, locale-aware formatters, the
+widget retranslation registry) are covered.
 
 A pre-commit hook runs the suite before every commit. To enable it on a
 fresh clone:
