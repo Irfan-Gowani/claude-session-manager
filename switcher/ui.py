@@ -1,20 +1,29 @@
 """Tkinter UI: main App, Tile, and the dialog set —
-IconPicker, EditDialog, RemovedDialog, ScratchpadDialog, SharingPicker,
-BridgeDialog, and ManageDialog."""
+IconPicker, EditDialog, RemovedDialog, ScratchpadDialog, and ManageDialog.
+
+All user-facing static strings are routed through `switcher.i18n` (gettext
++ Babel). Date and number formatting follow the active locale. Live
+locale switching is supported via the Language picker in ManageDialog;
+registered widgets retranslate in place when the user changes language.
+"""
 
 from __future__ import annotations
 
 import os
+import sys
 import tkinter as tk
 from datetime import datetime
 from tkinter import colorchooser, font as tkfont, messagebox
 from typing import Optional
 
+from switcher import i18n
+from switcher.i18n import (
+    _, configure_tr, ngettext, register, t, title_tr, tn,
+)
 from switcher.backends import Backend, get_backend
 from switcher.config import (
     DEFAULT_PREFS, REFRESH_MS, ProjectsConfig, cwd_key,
-    has_claude_sessions, last_assistant_text,
-    load_scratchpad, save_scratchpad,
+    has_claude_sessions, load_scratchpad, save_scratchpad,
 )
 from switcher.detection import Session, scan_sessions, session_key
 
@@ -34,8 +43,13 @@ FG_BRAND = "#7fbfff"       # light blue  — app name + fish mascot
 
 
 def _fmt_ago(ts: str) -> str:
-    """Friendly relative time: 'just now', '3m ago', '2h ago', '4d ago',
-    or an ISO date for anything older than 30 days. Empty input → empty."""
+    """Friendly relative time in the current locale.
+
+    Empty input → empty. Unparseable input passes through unchanged.
+    Uses Babel for the actual phrasing ('5 minutes ago' / 'vor 5 Minuten' /
+    '5 分前' etc.) so all 20 supported locales render correctly. Anything
+    older than 30 days falls through to a locale-aware short date.
+    """
     if not ts:
         return ""
     try:
@@ -45,25 +59,24 @@ def _fmt_ago(ts: str) -> str:
     delta = datetime.now(when.tzinfo) - when
     seconds = delta.total_seconds()
     if seconds < 0:
-        return "in the future"
+        return _("in the future")
     if seconds < 60:
-        return "just now"
-    if seconds < 3600:
-        return f"{int(seconds / 60)}m ago"
-    if seconds < 86400:
-        return f"{int(seconds / 3600)}h ago"
-    days = int(seconds / 86400)
-    if days < 30:
-        return f"{days}d ago"
-    return when.strftime("%Y-%m-%d")
+        return _("just now")
+    if seconds < 86400 * 30:
+        # Babel format_timedelta wants a signed delta where past is
+        # negative and 'add_direction' produces 'X minutes ago'.
+        return i18n.format_relative_time(-seconds)
+    return i18n.format_date(when)
 
 
 def _fmt_date(ts: str) -> str:
-    """Short absolute date '2026-04-21'. Empty input → empty."""
+    """Short absolute date in the current locale ('4/25/26' en, '25.04.26'
+    de, '2026/04/25' ja, etc.). Empty input → empty. Unparseable input
+    passes through unchanged."""
     if not ts:
         return ""
     try:
-        return datetime.fromisoformat(ts).strftime("%Y-%m-%d")
+        return i18n.format_date(datetime.fromisoformat(ts))
     except ValueError:
         return ts
 
@@ -76,6 +89,33 @@ def _label_fg(session: "Session") -> str:
     if session.state == "windowless":
         return FG_WINDOWLESS
     return FG_RUNNING
+
+
+def _context_pct_color(pct: int) -> str:
+    """Color for the context-window % indicator. Four-tier palette."""
+    if pct >= 100:
+        return "#991b1b"   # dark red — full
+    if pct >= 81:
+        return "#ef4444"   # red       — near full
+    if pct >= 61:
+        return "#f59e0b"   # amber     — getting full
+    return "#10b981"       # green     — plenty of room
+
+
+def _activity_dot_color(state: str, active: bool, blink_on: bool) -> str:
+    """Color for the ● activity-state dot.
+
+    `state` is one of 'working', 'done', 'awaiting_permission', or 'unknown'.
+    `active` is the CPU-fallback flag used when state is 'unknown'.
+    `blink_on` selects the visible half of the awaiting-permission blink.
+    """
+    if state == "awaiting_permission":
+        return "#ef4444" if blink_on else "#555555"
+    if state == "working":
+        return FG_RUNNING   # Claude-brand orange
+    if state == "done":
+        return "#10b981"    # green
+    return "#10b981" if active else "#555555"
 
 
 # ---------------------------------------------------------------------------
@@ -126,9 +166,9 @@ class Tile:
                                 bg=TILE_BG, font=app.sub_font)
         self.pid_lbl.pack(side="left")
 
-        self.hidden_lbl = tk.Label(self.title_row, text="  (hidden)",
-                                   fg=FG_FAINT, bg=TILE_BG,
-                                   font=app.sub_font)
+        self.hidden_lbl = tk.Label(self.title_row, fg=FG_FAINT,
+                                   bg=TILE_BG, font=app.sub_font)
+        configure_tr(self.hidden_lbl, "text", "  (hidden)")
 
         # Context-menu affordance on the right edge of every tile.
         self.dots_lbl = tk.Label(self.title_row, text="⋯", fg=FG_FAINT,
@@ -158,8 +198,10 @@ class Tile:
                                      justify="left")
 
         self.no_window_lbl = tk.Label(
-            self.body, text="(no window — cannot focus)",
-            fg="#b08040", bg=TILE_BG, font=app.sub_font, anchor="w")
+            self.body, fg="#b08040", bg=TILE_BG,
+            font=app.sub_font, anchor="w")
+        configure_tr(self.no_window_lbl, "text",
+                     "(no window — cannot focus)")
 
         self._bind_events()
 
@@ -279,8 +321,10 @@ class Tile:
         if session.state == "dormant":
             self.pid_lbl.pack_forget()
         else:
-            self.pid_lbl.configure(text=f"  pid {session.pid}",
-                                   fg=faint_fg, bg=self._base_bg)
+            # PID is a numeric identifier; only the prefix word is translated.
+            self.pid_lbl.configure(
+                text=t("  pid {pid}", pid=session.pid),
+                fg=faint_fg, bg=self._base_bg)
             self.pid_lbl.pack_forget()
             self.pid_lbl.pack(side="left")
 
@@ -295,16 +339,13 @@ class Tile:
         if (session.state == "running"
                 and session.context_percent is not None):
             pct = session.context_percent
-            if pct >= 100:
-                ctx_fg = "#991b1b"   # dark red — full
-            elif pct >= 81:
-                ctx_fg = "#ef4444"   # red       — near full
-            elif pct >= 61:
-                ctx_fg = "#f59e0b"   # amber     — getting full
-            else:
-                ctx_fg = "#10b981"   # green     — plenty of room
-            self.ctx_lbl.configure(text=f"{pct}%", fg=ctx_fg,
-                                   bg=self._base_bg)
+            # Locale-aware percent: Arabic uses ٪, German "1.234.567"
+            # grouping doesn't apply here (single-digit % stays simple),
+            # but Babel handles the percent sign correctly per locale.
+            self.ctx_lbl.configure(
+                text=i18n.format_percent(pct / 100.0),
+                fg=_context_pct_color(pct),
+                bg=self._base_bg)
             if not self.ctx_lbl.winfo_ismapped():
                 self.ctx_lbl.pack(side="right", padx=(0, 6),
                                   before=self.dots_lbl)
@@ -324,6 +365,8 @@ class Tile:
             self.note_lbl.pack_forget()
 
         if session.window_title:
+            # Window title is OS/shell-supplied content — passes through.
+            # Only the ↳ glyph is layout decoration, not translatable.
             self.wintitle_lbl.configure(
                 text=f"↳ {session.window_title}",
                 fg=faint_fg, bg=self._base_bg)
@@ -356,17 +399,10 @@ class Tile:
         """Paint the ● dot based on activity_state (or CPU fallback)."""
         if self.session is None:
             return
-        state = self.session.activity_state
-        if state == "awaiting_permission":
-            # Blink alternates between bright red and dim gray.
-            color = "#ef4444" if self._blink_on else "#555555"
-        elif state == "working":
-            color = FG_RUNNING   # Claude-brand orange
-        elif state == "done":
-            color = "#10b981"    # green
-        else:
-            # Fallback: CPU-based active flag when JSONL is unreadable.
-            color = "#10b981" if self.session.active else "#555555"
+        color = _activity_dot_color(
+            self.session.activity_state,
+            active=self.session.active,
+            blink_on=self._blink_on)
         self.dot.configure(fg=color, bg=self._base_bg)
 
     def _sync_blink(self) -> None:
@@ -419,17 +455,17 @@ class IconPicker(tk.Toplevel):
 
     def __init__(self, parent: tk.Misc, current: str = "") -> None:
         super().__init__(parent)
-        self.title("Pick icon")
+        title_tr(self, "Pick icon")
         self.configure(bg=BG)
         self.resizable(False, False)
         self.transient(parent)
         self.grab_set()
         self.result: Optional[str] = None
 
-        tk.Label(self, text="Pick an emoji, or Clear to remove the icon",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9)).grid(
-            row=0, column=0, columnspan=self.COLS,
-            sticky="w", padx=10, pady=(10, 6))
+        hint = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9))
+        hint.grid(row=0, column=0, columnspan=self.COLS,
+                  sticky="w", padx=10, pady=(10, 6))
+        configure_tr(hint, "text", "Pick an emoji, or Clear to remove the icon")
 
         for i, emoji in enumerate(self.EMOJIS):
             r, c = divmod(i, self.COLS)
@@ -446,14 +482,18 @@ class IconPicker(tk.Toplevel):
         btn_row = tk.Frame(self, bg=BG)
         btn_row.grid(row=100, column=0, columnspan=self.COLS,
                      sticky="ew", padx=10, pady=(10, 10))
-        tk.Button(btn_row, text="Clear", command=lambda: self._choose(""),
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="left")
-        tk.Button(btn_row, text="Cancel", command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
+        clear_btn = tk.Button(btn_row, command=lambda: self._choose(""),
+                              bg="#2d2d2d", fg=FG, relief="flat",
+                              activebackground="#3d3d3d", activeforeground=FG,
+                              bd=0, padx=10, pady=4)
+        clear_btn.pack(side="left")
+        configure_tr(clear_btn, "text", "Clear")
+        cancel_btn = tk.Button(btn_row, command=self.destroy,
+                               bg="#2d2d2d", fg=FG, relief="flat",
+                               activebackground="#3d3d3d", activeforeground=FG,
+                               bd=0, padx=10, pady=4)
+        cancel_btn.pack(side="right")
+        configure_tr(cancel_btn, "text", "Cancel")
 
         self.bind("<Escape>", lambda _e: self.destroy())
 
@@ -468,7 +508,7 @@ class EditDialog(tk.Toplevel):
     def __init__(self, parent: tk.Misc, cwd: str, prefs: dict,
                  on_save, on_reset=None) -> None:
         super().__init__(parent)
-        self.title("Edit project")
+        title_tr(self, "Edit project")
         self.configure(bg=BG)
         self.resizable(False, False)
         self.transient(parent)
@@ -481,6 +521,7 @@ class EditDialog(tk.Toplevel):
 
         pad = {"padx": 10, "pady": 4}
 
+        # cwd is user-supplied path content — not translated.
         tk.Label(self, text=cwd, fg=FG_DIM, bg=BG,
                  font=("Consolas", 9), wraplength=420,
                  justify="left").grid(row=0, column=0, columnspan=3,
@@ -489,53 +530,63 @@ class EditDialog(tk.Toplevel):
         # Each row helper uses 2 grid rows: entry on `r`, hint on `r+1`.
         self._add_icon_row(1, prefs.get("icon", ""))
         self._add_row(3, "Label", "label", prefs.get("label", ""),
-                      hint="override the folder name (blank = use folder name)")
+                      hint_key="override the folder name "
+                               "(blank = use folder name)")
         self._add_color_row(5, prefs.get("color", ""))
         self._add_row(7, "Note", "note", prefs.get("note", ""),
-                      hint="one-liner shown under the cwd")
+                      hint_key="one-liner shown under the cwd")
 
         self._pinned = tk.BooleanVar(value=bool(prefs.get("pinned")))
         self._hidden = tk.BooleanVar(value=bool(prefs.get("hidden")))
-        tk.Checkbutton(self, text="Pin to top", variable=self._pinned,
-                       bg=BG, fg=FG, selectcolor=BG,
-                       activebackground=BG, activeforeground=FG,
-                       bd=0, highlightthickness=0
-                       ).grid(row=9, column=0, columnspan=3,
-                              sticky="w", **pad)
-        tk.Checkbutton(self, text="Hide from list", variable=self._hidden,
-                       bg=BG, fg=FG, selectcolor=BG,
-                       activebackground=BG, activeforeground=FG,
-                       bd=0, highlightthickness=0
-                       ).grid(row=10, column=0, columnspan=3,
-                              sticky="w", **pad)
+        pin_cb = tk.Checkbutton(self, variable=self._pinned,
+                                bg=BG, fg=FG, selectcolor=BG,
+                                activebackground=BG, activeforeground=FG,
+                                bd=0, highlightthickness=0)
+        pin_cb.grid(row=9, column=0, columnspan=3, sticky="w", **pad)
+        configure_tr(pin_cb, "text", "Pin to top")
+        hide_cb = tk.Checkbutton(self, variable=self._hidden,
+                                 bg=BG, fg=FG, selectcolor=BG,
+                                 activebackground=BG, activeforeground=FG,
+                                 bd=0, highlightthickness=0)
+        hide_cb.grid(row=10, column=0, columnspan=3, sticky="w", **pad)
+        configure_tr(hide_cb, "text", "Hide from list")
 
         btn_row = tk.Frame(self, bg=BG)
         btn_row.grid(row=11, column=0, columnspan=3,
                      sticky="ew", padx=10, pady=(10, 10))
         if on_reset is not None:
-            tk.Button(btn_row, text="Reset to defaults", command=self._reset,
-                      bg="#5a2a2a", fg=FG, relief="flat",
-                      activebackground="#7a3030", activeforeground=FG,
-                      bd=0, padx=10, pady=4).pack(side="left")
-        tk.Button(btn_row, text="Cancel", command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right", padx=(6, 0))
-        tk.Button(btn_row, text="Save", command=self._save,
-                  bg="#2d5a2d", fg=FG, relief="flat",
-                  activebackground="#3d7a3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
+            reset_btn = tk.Button(btn_row, command=self._reset,
+                                  bg="#5a2a2a", fg=FG, relief="flat",
+                                  activebackground="#7a3030",
+                                  activeforeground=FG,
+                                  bd=0, padx=10, pady=4)
+            reset_btn.pack(side="left")
+            configure_tr(reset_btn, "text", "Reset to defaults")
+        cancel_btn = tk.Button(btn_row, command=self.destroy,
+                               bg="#2d2d2d", fg=FG, relief="flat",
+                               activebackground="#3d3d3d",
+                               activeforeground=FG,
+                               bd=0, padx=10, pady=4)
+        cancel_btn.pack(side="right", padx=(6, 0))
+        configure_tr(cancel_btn, "text", "Cancel")
+        save_btn = tk.Button(btn_row, command=self._save,
+                             bg="#2d5a2d", fg=FG, relief="flat",
+                             activebackground="#3d7a3d",
+                             activeforeground=FG,
+                             bd=0, padx=10, pady=4)
+        save_btn.pack(side="right")
+        configure_tr(save_btn, "text", "Save")
 
         self.update_idletasks()
         self.geometry(f"460x{self.winfo_reqheight()}")
         self.bind("<Escape>", lambda _e: self.destroy())
         self.bind("<Return>", lambda _e: self._save())
 
-    def _add_row(self, row: int, label: str, attr: str, value: str,
-                 hint: str = "") -> None:
-        tk.Label(self, text=label, fg=FG, bg=BG,
-                 font=("Segoe UI", 10)).grid(
-            row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+    def _add_row(self, row: int, label_key: str, attr: str, value: str,
+                 hint_key: str = "") -> None:
+        lbl = tk.Label(self, fg=FG, bg=BG, font=("Segoe UI", 10))
+        lbl.grid(row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+        configure_tr(lbl, "text", label_key)
         var = tk.StringVar(value=value)
         entry = tk.Entry(self, textvariable=var, bg="#2a2a2a", fg=FG,
                          insertbackground=FG, relief="flat", bd=0,
@@ -547,16 +598,16 @@ class EditDialog(tk.Toplevel):
                    padx=(6, 10), pady=(4, 0), ipady=6)
         self.columnconfigure(1, weight=1)
         setattr(self, f"_var_{attr}", var)
-        if hint:
-            tk.Label(self, text=hint, fg=FG_FAINT, bg=BG,
-                     font=("Segoe UI", 8)).grid(
-                row=row + 1, column=1, columnspan=2, sticky="w",
-                padx=(6, 10), pady=(0, 2))
+        if hint_key:
+            h = tk.Label(self, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
+            h.grid(row=row + 1, column=1, columnspan=2, sticky="w",
+                   padx=(6, 10), pady=(0, 2))
+            configure_tr(h, "text", hint_key)
 
     def _add_icon_row(self, row: int, value: str) -> None:
-        tk.Label(self, text="Icon", fg=FG, bg=BG,
-                 font=("Segoe UI", 10)).grid(
-            row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+        lbl = tk.Label(self, fg=FG, bg=BG, font=("Segoe UI", 10))
+        lbl.grid(row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+        configure_tr(lbl, "text", "Icon")
 
         box = tk.Frame(self, bg=BG)
         box.grid(row=row, column=1, columnspan=2,
@@ -570,21 +621,25 @@ class EditDialog(tk.Toplevel):
                          highlightcolor="#5a5a5a",
                          font=("Segoe UI Emoji", 11), width=6)
         entry.pack(side="left", ipady=5)
-        tk.Button(box, text="Pick…", command=self._pick_icon,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=8).pack(side="left", padx=(6, 0))
-        tk.Button(box, text="Clear", command=lambda: var.set(""),
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=8).pack(side="left", padx=(6, 0))
+        pick_btn = tk.Button(box, command=self._pick_icon,
+                             bg="#2d2d2d", fg=FG, relief="flat",
+                             activebackground="#3d3d3d", activeforeground=FG,
+                             bd=0, padx=8)
+        pick_btn.pack(side="left", padx=(6, 0))
+        configure_tr(pick_btn, "text", "Pick…")
+        clr_btn = tk.Button(box, command=lambda: var.set(""),
+                            bg="#2d2d2d", fg=FG, relief="flat",
+                            activebackground="#3d3d3d", activeforeground=FG,
+                            bd=0, padx=8)
+        clr_btn.pack(side="left", padx=(6, 0))
+        configure_tr(clr_btn, "text", "Clear")
 
         self._var_icon = var
 
-        tk.Label(self, text="pick an emoji or type/paste your own",
-                 fg=FG_FAINT, bg=BG, font=("Segoe UI", 8)).grid(
-            row=row + 1, column=1, columnspan=2, sticky="w",
-            padx=(6, 10), pady=(0, 2))
+        h = tk.Label(self, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
+        h.grid(row=row + 1, column=1, columnspan=2, sticky="w",
+               padx=(6, 10), pady=(0, 2))
+        configure_tr(h, "text", "pick an emoji or type/paste your own")
 
     def _pick_icon(self) -> None:
         picker = IconPicker(self, current=self._var_icon.get())
@@ -593,9 +648,9 @@ class EditDialog(tk.Toplevel):
             self._var_icon.set(picker.result)
 
     def _add_color_row(self, row: int, value: str) -> None:
-        tk.Label(self, text="Color", fg=FG, bg=BG,
-                 font=("Segoe UI", 10)).grid(
-            row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+        lbl = tk.Label(self, fg=FG, bg=BG, font=("Segoe UI", 10))
+        lbl.grid(row=row, column=0, sticky="w", padx=10, pady=(4, 0))
+        configure_tr(lbl, "text", "Color")
 
         swatch_frame = tk.Frame(self, bg=BG)
         swatch_frame.grid(row=row, column=1, columnspan=2,
@@ -608,19 +663,24 @@ class EditDialog(tk.Toplevel):
         self._color_swatch.pack(side="left")
         self._color_swatch.pack_propagate(False)
 
-        tk.Button(swatch_frame, text="Pick…", command=self._pick_color,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=8).pack(side="left", padx=(6, 0))
-        tk.Button(swatch_frame, text="Clear", command=self._clear_color,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=8).pack(side="left", padx=(6, 0))
+        pick_btn = tk.Button(swatch_frame, command=self._pick_color,
+                             bg="#2d2d2d", fg=FG, relief="flat",
+                             activebackground="#3d3d3d", activeforeground=FG,
+                             bd=0, padx=8)
+        pick_btn.pack(side="left", padx=(6, 0))
+        configure_tr(pick_btn, "text", "Pick…")
+        clr_btn = tk.Button(swatch_frame, command=self._clear_color,
+                            bg="#2d2d2d", fg=FG, relief="flat",
+                            activebackground="#3d3d3d", activeforeground=FG,
+                            bd=0, padx=8)
+        clr_btn.pack(side="left", padx=(6, 0))
+        configure_tr(clr_btn, "text", "Clear")
 
-        tk.Label(self, text="override the auto-hashed color (blank = auto)",
-                 fg=FG_FAINT, bg=BG, font=("Segoe UI", 8)).grid(
-            row=row + 1, column=1, columnspan=2, sticky="w",
-            padx=(6, 10), pady=(0, 2))
+        h = tk.Label(self, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
+        h.grid(row=row + 1, column=1, columnspan=2, sticky="w",
+               padx=(6, 10), pady=(0, 2))
+        configure_tr(h, "text",
+                     "override the auto-hashed color (blank = auto)")
 
     def _pick_color(self) -> None:
         initial = self._color_value or "#888888"
@@ -649,11 +709,11 @@ class EditDialog(tk.Toplevel):
         if self._on_reset is None:
             return
         if messagebox.askyesno(
-                "Reset to defaults",
-                "Clear this project's saved preferences "
-                "(icon, label, color, pin, hide, note)?\n\n"
-                "The project stays in the list — use Remove in the "
-                "Manage dialog to drop it entirely.",
+                _("Reset to defaults"),
+                _("Clear this project's saved preferences "
+                  "(icon, label, color, pin, hide, note)?\n\n"
+                  "The project stays in the list — use Remove in the "
+                  "Manage dialog to drop it entirely."),
                 parent=self):
             self._on_reset(self._cwd)
             self.destroy()
@@ -668,7 +728,7 @@ class RemovedDialog(tk.Toplevel):
 
     def __init__(self, parent: tk.Misc, config) -> None:
         super().__init__(parent)
-        self.title("Removed entries")
+        title_tr(self, "Removed entries")
         self.configure(bg=BG)
         self.geometry("560x460")
         self.transient(parent)
@@ -676,15 +736,17 @@ class RemovedDialog(tk.Toplevel):
 
         self.config_obj = config
 
-        tk.Label(self, text="Removed projects",
-                 fg=FG, bg=BG, font=("Segoe UI", 12, "bold")
-                 ).pack(anchor="w", padx=12, pady=(12, 4))
-        tk.Label(self,
-                 text="Historical log of entries you've dropped via the "
-                      "Remove button. Newest first. Read-only.",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                 wraplength=520, justify="left"
-                 ).pack(anchor="w", padx=12, pady=(0, 8))
+        header = tk.Label(self, fg=FG, bg=BG,
+                          font=("Segoe UI", 12, "bold"))
+        header.pack(anchor="w", padx=12, pady=(12, 4))
+        configure_tr(header, "text", "Removed projects")
+
+        desc = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                        wraplength=520, justify="left")
+        desc.pack(anchor="w", padx=12, pady=(0, 8))
+        configure_tr(desc, "text",
+                     "Historical log of entries you've dropped via the "
+                     "Remove button. Newest first. Read-only.")
 
         container = tk.Frame(self, bg=BG)
         container.pack(fill="both", expand=True, padx=12, pady=4)
@@ -708,9 +770,9 @@ class RemovedDialog(tk.Toplevel):
 
         records = config.load_removed()
         if not records:
-            tk.Label(body, text="No removals recorded yet.",
-                     fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
-                     ).pack(pady=20)
+            empty = tk.Label(body, fg=FG_DIM, bg=BG, font=("Segoe UI", 10))
+            empty.pack(pady=20)
+            configure_tr(empty, "text", "No removals recorded yet.")
         else:
             for rec in records:
                 self._row(body, rec)
@@ -721,11 +783,13 @@ class RemovedDialog(tk.Toplevel):
         self.bind_all("<MouseWheel>", _on_wheel)
         self.bind("<Destroy>", lambda _e: self.unbind_all("<MouseWheel>"))
 
-        tk.Button(self, text="Close", command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=12, pady=4).pack(side="right",
-                                              padx=12, pady=(4, 12))
+        close_btn = tk.Button(self, command=self.destroy,
+                              bg="#2d2d2d", fg=FG, relief="flat",
+                              activebackground="#3d3d3d",
+                              activeforeground=FG,
+                              bd=0, padx=12, pady=4)
+        close_btn.pack(side="right", padx=12, pady=(4, 12))
+        configure_tr(close_btn, "text", "Close")
         self.bind("<Escape>", lambda _e: self.destroy())
 
     def _row(self, parent: tk.Widget, rec: dict) -> None:
@@ -739,8 +803,11 @@ class RemovedDialog(tk.Toplevel):
         head.pack(fill="x")
 
         icon = rec.get("icon") or ""
+        # User-supplied label (or basename derived from path) — passes
+        # through unchanged. "(unknown)" fallback IS translated.
         label = rec.get("label") or os.path.basename(
-            (rec.get("cwd") or rec.get("key", "")).rstrip("\\/")) or "(unknown)"
+            (rec.get("cwd") or rec.get("key", "")).rstrip("\\/")) \
+            or _("(unknown)")
 
         if icon:
             tk.Label(head, text=icon, fg=FG_DIM, bg=TILE_BG,
@@ -751,10 +818,11 @@ class RemovedDialog(tk.Toplevel):
 
         removed_when = _fmt_date(rec.get("removed_at", ""))
         if removed_when:
-            tk.Label(head, text=f"   removed {removed_when}",
+            tk.Label(head, text=t("   removed {when}", when=removed_when),
                      fg=FG_FAINT, bg=TILE_BG,
                      font=("Consolas", 9)).pack(side="left")
 
+        # Path content — passes through unchanged.
         tk.Label(inner, text=rec.get("cwd") or rec.get("key", ""),
                  fg=FG_FAINT, bg=TILE_BG, font=("Consolas", 9),
                  anchor="w", wraplength=460, justify="left"
@@ -764,305 +832,32 @@ class RemovedDialog(tk.Toplevel):
         last_active = _fmt_ago(rec.get("last_active", ""))
         bits = []
         if first_seen:
-            bits.append(f"first seen {first_seen}")
+            bits.append(t("first seen {when}", when=first_seen))
         if last_active:
-            bits.append(f"last active {last_active}")
+            bits.append(t("last active {when}", when=last_active))
         if bits:
             tk.Label(inner, text="  ·  ".join(bits),
                      fg=FG_FAINT, bg=TILE_BG,
                      font=("Consolas", 8), anchor="w").pack(fill="x")
 
 
-class SharingPicker(tk.Toplevel):
-    """Pick a running session to pair with for the Sharing bridge.
-
-    Shows a simple click-to-pick list of other running sessions
-    (the primary session the user right-clicked on is excluded).
-    """
-
-    def __init__(self, parent: tk.Misc, primary_label: str,
-                 candidates: list, on_pick) -> None:
-        super().__init__(parent)
-        self.title(f"Share with — {primary_label}")
-        self.configure(bg=BG)
-        self.geometry("420x360")
-        self.transient(parent)
-        self.grab_set()
-        self._on_pick = on_pick
-
-        tk.Label(self, text=f"Pair '{primary_label}' with…",
-                 fg=FG, bg=BG, font=("Segoe UI", 11, "bold")
-                 ).pack(anchor="w", padx=12, pady=(12, 4))
-        tk.Label(self,
-                 text="Click a running session to pair. A bridge window "
-                      "opens and stays on top until you close it.",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                 wraplength=380, justify="left"
-                 ).pack(anchor="w", padx=12, pady=(0, 8))
-
-        container = tk.Frame(self, bg=BG)
-        container.pack(fill="both", expand=True, padx=12, pady=4)
-
-        canvas = tk.Canvas(container, bg=BG, highlightthickness=0, bd=0)
-        sb = tk.Scrollbar(container, orient="vertical",
-                          command=canvas.yview)
-        canvas.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
-
-        body = tk.Frame(canvas, bg=BG)
-        body_win = canvas.create_window((0, 0), window=body, anchor="nw")
-        body.bind("<Configure>",
-                  lambda _e: canvas.configure(
-                      scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>",
-                    lambda e: canvas.itemconfigure(body_win, width=e.width))
-
-        if not candidates:
-            tk.Label(body,
-                     text="No other running sessions to pair with.",
-                     fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
-                     ).pack(pady=20)
-        else:
-            for s in candidates:
-                self._row(body, s)
-
-        tk.Button(self, text="Cancel", command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=12, pady=4).pack(side="right",
-                                              padx=12, pady=(4, 12))
-        self.bind("<Escape>", lambda _e: self.destroy())
-
-    def _row(self, parent: tk.Widget, session: Session) -> None:
-        row = tk.Frame(parent, bg=TILE_BG, cursor="hand2")
-        row.pack(fill="x", pady=3)
-
-        inner = tk.Frame(row, bg=TILE_BG)
-        inner.pack(fill="x", padx=10, pady=8)
-
-        top = tk.Frame(inner, bg=TILE_BG)
-        top.pack(fill="x")
-        if session.icon:
-            tk.Label(top, text=session.icon, fg=FG, bg=TILE_BG,
-                     font=("Segoe UI Emoji", 11)).pack(side="left",
-                                                       padx=(0, 6))
-        tk.Label(top, text=session.display_label, fg=FG_RUNNING,
-                 bg=TILE_BG, font=("Segoe UI", 11, "bold")
-                 ).pack(side="left")
-        tk.Label(top, text=f"  pid {session.pid}", fg=FG_FAINT,
-                 bg=TILE_BG, font=("Consolas", 9)).pack(side="left")
-
-        if session.window_title:
-            tk.Label(inner, text=f"↳ {session.window_title}",
-                     fg=FG_FAINT, bg=TILE_BG, font=("Consolas", 9),
-                     anchor="w", wraplength=360, justify="left"
-                     ).pack(fill="x")
-
-        def pick(_e=None):
-            self._on_pick(session)
-            self.destroy()
-
-        # Every widget in the row triggers pick.
-        for w in (row, inner, top, *top.winfo_children(),
-                  *inner.winfo_children()):
-            try:
-                w.bind("<Button-1>", pick)
-            except tk.TclError:
-                pass
-
-
-class BridgeDialog(tk.Toplevel):
-    """Pair two running sessions. Pull either side's last response into
-    an editable scratchpad; send the edited text into either terminal.
-
-    Always-on-top, singleton — only one bridge is allowed at a time.
-    Scratchpad clears after every send so one pad = one transfer.
-    """
-
-    def __init__(self, parent: tk.Misc, app: "App",
-                 left_session: Session, right_session: Session) -> None:
-        super().__init__(parent)
-        self.app = app
-        self.left = left_session
-        self.right = right_session
-        self.title(
-            f"Sharing — {left_session.display_label} ↔ "
-            f"{right_session.display_label}")
-        self.configure(bg=BG)
-        self.geometry("540x440")
-        self.minsize(420, 320)
-        try:
-            self.attributes("-topmost", True)
-        except tk.TclError:
-            pass
-
-        # --- header strip showing the paired sessions ---
-        head = tk.Frame(self, bg=BG)
-        head.pack(fill="x", padx=12, pady=(12, 4))
-        tk.Label(head, text=left_session.display_label, fg=FG_RUNNING,
-                 bg=BG, font=("Segoe UI", 11, "bold")).pack(side="left")
-        tk.Label(head, text="  ↔  ", fg=FG_DIM, bg=BG,
-                 font=("Segoe UI", 11)).pack(side="left")
-        tk.Label(head, text=right_session.display_label, fg=FG_RUNNING,
-                 bg=BG, font=("Segoe UI", 11, "bold")).pack(side="left")
-
-        tk.Label(self,
-                 text="Pull either side's last response into the pad, "
-                      "edit, and send. Scratchpad clears after each send.",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                 wraplength=510, justify="left"
-                 ).pack(anchor="w", padx=12, pady=(0, 6))
-
-        # --- pull row ---
-        pull_row = tk.Frame(self, bg=BG)
-        pull_row.pack(fill="x", padx=12, pady=(4, 4))
-        tk.Button(pull_row, text="← Pull from left",
-                  command=self._pull_left,
-                  bg="#2d3a4d", fg=FG, relief="flat",
-                  activebackground="#3d4a5d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="left")
-        tk.Button(pull_row, text="Pull from right →",
-                  command=self._pull_right,
-                  bg="#2d3a4d", fg=FG, relief="flat",
-                  activebackground="#3d4a5d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
-
-        # --- scratchpad ---
-        text_frame = tk.Frame(self, bg=BG)
-        text_frame.pack(fill="both", expand=True, padx=12, pady=(4, 4))
-        sb = tk.Scrollbar(text_frame, orient="vertical")
-        sb.pack(side="right", fill="y")
-        self.text = tk.Text(
-            text_frame, wrap="word", bg="#1a1a1a", fg=FG,
-            insertbackground=FG, relief="flat", bd=0,
-            highlightthickness=1, highlightbackground="#3a3a3a",
-            highlightcolor="#5a5a5a", font=("Consolas", 10),
-            yscrollcommand=sb.set, undo=True, height=8)
-        self.text.pack(side="left", fill="both", expand=True)
-        sb.configure(command=self.text.yview)
-
-        # --- send row ---
-        send_row = tk.Frame(self, bg=BG)
-        send_row.pack(fill="x", padx=12, pady=(4, 12))
-        tk.Button(send_row, text="← Send to left",
-                  command=self._send_left,
-                  bg="#2d5a2d", fg=FG, relief="flat",
-                  activebackground="#3d7a3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="left")
-        tk.Button(send_row, text="Close",
-                  command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="left", padx=(10, 0))
-        tk.Button(send_row, text="Send to right →",
-                  command=self._send_right,
-                  bg="#2d5a2d", fg=FG, relief="flat",
-                  activebackground="#3d7a3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
-
-        self.bind("<Escape>", lambda _e: self.destroy())
-
-    # --- pull actions ---
-
-    def _pull_into_pad(self, session: Session, side_label: str) -> None:
-        text = last_assistant_text(session.cwd, pid=session.pid)
-        if not text:
-            messagebox.showinfo(
-                "Nothing to pull",
-                f"No assistant response yet in the {side_label} session.",
-                parent=self)
-            return
-        # Replace pad contents with the pulled response, ready to edit.
-        self.text.delete("1.0", "end")
-        self.text.insert("1.0", text)
-
-    def _pull_left(self) -> None:
-        self._pull_into_pad(self.left, "left")
-
-    def _pull_right(self) -> None:
-        self._pull_into_pad(self.right, "right")
-
-    # --- send actions ---
-
-    def _send_to(self, session: Session, side_label: str) -> None:
-        text = self.text.get("1.0", "end-1c")
-        if not text.strip():
-            messagebox.showinfo(
-                "Nothing to send",
-                "The scratchpad is empty.", parent=self)
-            return
-        handle = session.window_handle
-        if not handle:
-            messagebox.showinfo(
-                "Can't send",
-                f"The {side_label} session no longer has a focusable "
-                f"window.", parent=self)
-            return
-        # Release topmost so SetForegroundWindow on the terminal doesn't
-        # have to fight a WS_EX_TOPMOST sibling for input priority, then
-        # defer the actual send via `after(0)` so Tk finishes handling
-        # the button click before we start stealing focus.
-        try:
-            self.attributes("-topmost", False)
-        except tk.TclError:
-            pass
-        self.after(0, lambda: self._perform_send(
-            handle, text, side_label))
-
-    def _perform_send(self, handle: int, text: str,
-                      side_label: str) -> None:
-        try:
-            ok = self.app.backend.send_to_terminal(handle, text)
-        finally:
-            # Reassert topmost shortly after, once the terminal has had
-            # time to process the pasted keystroke.
-            self.after(250, lambda: self._restore_topmost())
-
-        if not ok:
-            # Fallback: put on clipboard, tell the user to paste manually.
-            self.clipboard_clear()
-            self.clipboard_append(text)
-            messagebox.showinfo(
-                "Copied to clipboard",
-                f"Automation isn't available on this platform. The text "
-                f"is on your clipboard — paste into the {side_label} "
-                f"session's terminal.", parent=self)
-            return
-        # Clear scratchpad after a successful send — one pad, one transfer.
-        self.text.delete("1.0", "end")
-
-    def _restore_topmost(self) -> None:
-        try:
-            self.attributes("-topmost", True)
-        except tk.TclError:
-            pass
-
-    def _send_left(self) -> None:
-        self._send_to(self.left, "left")
-
-    def _send_right(self) -> None:
-        self._send_to(self.right, "right")
-
 
 class ScratchpadDialog(tk.Toplevel):
     """Shared plain-text scratchpad across all Claude sessions.
 
-    Sessions don't talk to each other directly; the user is the curator.
-    Right-click any running tile and "Append last response" pulls its
-    newest assistant text in, with a header line; user rewrites/trims
-    as needed; "Copy all" round-trips to the clipboard for pasting into
-    a destination terminal.
+    Free-form notebook the user types into directly. "Copy all"
+    round-trips the contents to the clipboard for pasting into a
+    destination terminal.
 
-    Persistence: the scratchpad is saved to disk (atomic write) on every
-    edit, debounced ~500ms. Survives restarts.
+    Persistence: saved to disk (atomic write) on every edit, debounced
+    ~500ms. Survives restarts.
     """
 
     _SAVE_DEBOUNCE_MS = 500
 
     def __init__(self, parent: tk.Misc) -> None:
         super().__init__(parent)
-        self.title("Scratchpad — Claude Session Manager")
+        title_tr(self, "Scratchpad — Claude Session Manager")
         self.configure(bg=BG)
         self.geometry("640x520")
         self.minsize(400, 300)
@@ -1073,24 +868,30 @@ class ScratchpadDialog(tk.Toplevel):
         # --- toolbar ---
         toolbar = tk.Frame(self, bg=BG)
         toolbar.pack(fill="x", padx=10, pady=(10, 4))
-        tk.Label(toolbar, text="Shared scratchpad", fg=FG_BRAND, bg=BG,
-                 font=("Segoe UI", 12, "bold")).pack(side="left")
-        tk.Button(toolbar, text="Clear", command=self._clear,
-                  bg="#5a2a2a", fg=FG, relief="flat",
-                  activebackground="#7a3030", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
-        tk.Button(toolbar, text="Copy all", command=self._copy_all,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
+        title_lbl = tk.Label(toolbar, fg=FG_BRAND, bg=BG,
+                             font=("Segoe UI", 12, "bold"))
+        title_lbl.pack(side="left")
+        configure_tr(title_lbl, "text", "Shared scratchpad")
+        clr = tk.Button(toolbar, command=self._clear,
+                        bg="#5a2a2a", fg=FG, relief="flat",
+                        activebackground="#7a3030", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        clr.pack(side="right")
+        configure_tr(clr, "text", "Clear")
+        cpy = tk.Button(toolbar, command=self._copy_all,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        cpy.pack(side="right", padx=(0, 6))
+        configure_tr(cpy, "text", "Copy all")
 
-        tk.Label(self,
-                 text="Any session can drop its last response here (right-"
-                      "click a tile → Append last response). Edit freely;"
-                      " \"Copy all\" sends the whole thing to your clipboard.",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                 wraplength=600, justify="left"
-                 ).pack(anchor="w", padx=10, pady=(0, 6))
+        hint = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                        wraplength=600, justify="left")
+        hint.pack(anchor="w", padx=10, pady=(0, 6))
+        configure_tr(hint, "text",
+                     "Notebook for arbitrary text. "
+                     "Edit freely; \"Copy all\" sends the whole thing "
+                     "to your clipboard.")
 
         # --- text area + scrollbar ---
         text_frame = tk.Frame(self, bg=BG)
@@ -1144,46 +945,26 @@ class ScratchpadDialog(tk.Toplevel):
 
     def _clear(self) -> None:
         if not messagebox.askyesno(
-                "Clear scratchpad",
-                "Erase the entire scratchpad?",
+                _("Clear scratchpad"),
+                _("Erase the entire scratchpad?"),
                 parent=self):
             return
         self.text.delete("1.0", "end")
         # Explicitly flush so the empty state is persisted immediately.
         self._flush()
 
-    # --- public API for appending ---
-
-    def append_block(self, header: str, body: str) -> None:
-        """Append a headered block to the pad. Auto-scrolls only when the
-        caret was already at the bottom, so the user's reading position
-        is preserved when they're reviewing older content."""
-        body = body.rstrip()
-        # Detect whether the caret is already at (or near) the bottom.
-        current = self.text.get("1.0", "end-1c")
-        was_at_end = False
-        try:
-            insert_line = int(self.text.index("insert").split(".")[0])
-            end_line = int(self.text.index("end-1c").split(".")[0])
-            was_at_end = (insert_line >= end_line - 1)
-        except (ValueError, tk.TclError):
-            was_at_end = True
-        prefix = "" if not current or current.endswith("\n") else "\n"
-        block = f"{prefix}\n{header}\n{body}\n"
-        self.text.insert("end", block)
-        if was_at_end:
-            self.text.see("end")
-        # Trigger a save right away, bypassing the debounce for responsiveness.
-        self._flush()
-
 
 class ManageDialog(tk.Toplevel):
     """List every project known to the config, regardless of running state."""
 
+    # Sentinel used in the language dropdown's options list to mean
+    # "follow the OS locale" (clears the saved preference).
+    _SYSTEM_DEFAULT_KEY = "__system_default__"
+
     def __init__(self, parent: tk.Misc, config: ProjectsConfig,
                  on_change, get_states=None) -> None:
         super().__init__(parent)
-        self.title("Manage projects")
+        title_tr(self, "Manage projects")
         self.configure(bg=BG)
         self.geometry("560x460")
         self.transient(parent)
@@ -1195,14 +976,24 @@ class ManageDialog(tk.Toplevel):
         # state. Defaults to empty so every entry reads as dormant.
         self.get_states = get_states or (dict)
 
-        tk.Label(self, text="Saved project entries",
-                 fg=FG, bg=BG, font=("Segoe UI", 12, "bold")
-                 ).pack(anchor="w", padx=12, pady=(12, 4))
-        tk.Label(self, text="Every project you've customized lives here, "
-                 "even ones that aren't currently running.",
-                 fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                 wraplength=520, justify="left"
-                 ).pack(anchor="w", padx=12, pady=(0, 8))
+        header = tk.Label(self, fg=FG, bg=BG,
+                          font=("Segoe UI", 12, "bold"))
+        header.pack(anchor="w", padx=12, pady=(12, 4))
+        configure_tr(header, "text", "Saved project entries")
+
+        desc = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
+                        wraplength=520, justify="left")
+        desc.pack(anchor="w", padx=12, pady=(0, 8))
+        configure_tr(desc, "text",
+                     "Every project you've customized lives here, "
+                     "even ones that aren't currently running.")
+
+        # --- language picker ---
+        # Lives at the top of the dialog (rather than buried in a separate
+        # Preferences pane) so users can find it without searching. Live-
+        # switching: every set_locale() call walks the i18n registry and
+        # retranslates registered widgets in place.
+        self._add_language_row()
 
         container = tk.Frame(self, bg=BG)
         container.pack(fill="both", expand=True, padx=12, pady=4)
@@ -1239,17 +1030,93 @@ class ManageDialog(tk.Toplevel):
 
         footer = tk.Frame(self, bg=BG)
         footer.pack(fill="x", padx=12, pady=(4, 12))
-        tk.Button(footer, text="Removed entries…",
-                  command=self._open_removed,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=12, pady=4).pack(side="left")
-        tk.Button(footer, text="Close", command=self.destroy,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=12, pady=4).pack(side="right")
+        rmv = tk.Button(footer, command=self._open_removed,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d",
+                        activeforeground=FG,
+                        bd=0, padx=12, pady=4)
+        rmv.pack(side="left")
+        configure_tr(rmv, "text", "Removed entries…")
+        cls = tk.Button(footer, command=self.destroy,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d",
+                        activeforeground=FG,
+                        bd=0, padx=12, pady=4)
+        cls.pack(side="right")
+        configure_tr(cls, "text", "Close")
 
         self._render()
+
+    # --- language picker ---
+
+    def _add_language_row(self) -> None:
+        """Build the Language dropdown. Lives just under the description.
+        Selection writes `preferences.locale` to projects.json (or clears
+        it for "System default"), then calls i18n.set_locale() — which
+        retranslates registered widgets across the app in place."""
+        row = tk.Frame(self, bg=BG)
+        row.pack(fill="x", padx=12, pady=(0, 8))
+
+        lbl = tk.Label(row, fg=FG, bg=BG, font=("Segoe UI", 10))
+        lbl.pack(side="left")
+        configure_tr(lbl, "text", "Language:")
+
+        # Build the option list. First entry is the System default
+        # sentinel; the rest are SUPPORTED_LOCALES, displayed in their
+        # native script (so a French user sees "Français" not "French").
+        self._lang_display_to_code: dict[str, str] = {}
+        self._lang_code_to_display: dict[str, str] = {}
+        sysdef_label = t("System default")
+        self._lang_display_to_code[sysdef_label] = self._SYSTEM_DEFAULT_KEY
+        self._lang_code_to_display[self._SYSTEM_DEFAULT_KEY] = sysdef_label
+        for code, native in i18n.available_locales():
+            self._lang_display_to_code[native] = code
+            self._lang_code_to_display[code] = native
+
+        options = list(self._lang_display_to_code.keys())
+
+        # Initial selection: 'System default' if no preference saved,
+        # else the user's saved choice.
+        saved = self.config_obj.get_preference("locale")
+        if saved is None:
+            initial = sysdef_label
+        else:
+            initial = self._lang_code_to_display.get(saved, sysdef_label)
+
+        self._lang_var = tk.StringVar(value=initial)
+        menu = tk.OptionMenu(
+            row, self._lang_var, *options, command=self._on_language_change)
+        menu.configure(bg="#2a2a2a", fg=FG, activebackground="#3a3a3a",
+                       activeforeground=FG, relief="flat",
+                       highlightthickness=0, bd=0)
+        menu["menu"].configure(bg="#2a2a2a", fg=FG,
+                               activebackground="#3a3a3a",
+                               activeforeground=FG)
+        menu.pack(side="left", padx=(8, 0))
+
+        hint = tk.Label(row, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
+        hint.pack(side="left", padx=(10, 0))
+        configure_tr(hint, "text", "(takes effect immediately)")
+
+    def _on_language_change(self, display_name: str) -> None:
+        code = self._lang_display_to_code.get(display_name)
+        if code is None:
+            return
+        if code == self._SYSTEM_DEFAULT_KEY:
+            # Clear the preference; resolve to OS locale and switch live.
+            self.config_obj.set_preference("locale", None)
+            target = i18n.detect_system_locale()
+        else:
+            self.config_obj.set_preference("locale", code)
+            target = code
+        i18n.set_locale(target)
+        # Some non-translatable content lives in this dialog (the project
+        # rows themselves contain user-supplied paths and labels — those
+        # don't move — but the state-flag chips like "running" do, and
+        # they're built in _row(), not registered). Rebuild the body so
+        # they pick up the new locale.
+        self._render()
+        self.on_change()
 
     def _open_removed(self) -> None:
         RemovedDialog(self, self.config_obj)
@@ -1259,9 +1126,10 @@ class ManageDialog(tk.Toplevel):
             w.destroy()
         keys = self.config_obj.keys()
         if not keys:
-            tk.Label(self.body, text="No saved entries yet.",
-                     fg=FG_DIM, bg=BG, font=("Segoe UI", 10)
-                     ).pack(pady=20)
+            empty = tk.Label(self.body, fg=FG_DIM, bg=BG,
+                             font=("Segoe UI", 10))
+            empty.pack(pady=20)
+            configure_tr(empty, "text", "No saved entries yet.")
             return
         states = self.get_states()
         for key in keys:
@@ -1301,21 +1169,23 @@ class ManageDialog(tk.Toplevel):
         tk.Label(head, text=label, fg=label_fg, bg=TILE_BG,
                  font=("Segoe UI", 11, "bold")).pack(side="left")
 
+        # State-flag chips. Each is translated independently so target
+        # languages can use distinct (gendered, declined) forms.
         flags = []
         if state == "running":
-            flags.append("running")
+            flags.append(_("running"))
         elif state == "windowless":
-            flags.append("windowless")
+            flags.append(_("windowless"))
         if prefs.get("pinned"):
-            flags.append("pinned")
+            flags.append(_("pinned"))
         if prefs.get("hidden"):
-            flags.append("hidden")
+            flags.append(_("hidden"))
         if flags:
             tk.Label(head, text=f"  [{', '.join(flags)}]",
                      fg=FG_FAINT, bg=TILE_BG,
                      font=("Consolas", 9)).pack(side="left")
 
-        # Prefer the original-case cwd when we have it.
+        # User-supplied path content — passes through unchanged.
         display_path = prefs.get("cwd") or key
         tk.Label(inner, text=display_path, fg=FG_DIM, bg=TILE_BG,
                  font=("Consolas", 9), anchor="w", wraplength=440,
@@ -1326,31 +1196,41 @@ class ManageDialog(tk.Toplevel):
         last_active = _fmt_ago(prefs.get("last_active", ""))
         bits = []
         if first_seen:
-            bits.append(f"first seen {first_seen}")
+            bits.append(t("first seen {when}", when=first_seen))
         if last_active:
-            bits.append(f"last active {last_active}")
+            bits.append(t("last active {when}", when=last_active))
         if bits:
             tk.Label(inner, text="  ·  ".join(bits),
                      fg=FG_FAINT, bg=TILE_BG,
                      font=("Consolas", 8), anchor="w").pack(fill="x")
 
         if prefs.get("note"):
+            # User-supplied note content — passes through.
             tk.Label(inner, text=prefs["note"], fg=FG_FAINT, bg=TILE_BG,
                      font=("Segoe UI", 9, "italic"), anchor="w",
                      wraplength=440, justify="left").pack(fill="x")
 
         actions = tk.Frame(inner, bg=TILE_BG)
         actions.pack(fill="x", pady=(6, 0))
-        tk.Button(actions, text="Edit…",
-                  command=lambda k=key: self._edit(k),
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10).pack(side="left")
-        tk.Button(actions, text="Remove",
-                  command=lambda k=key: self._remove(k),
-                  bg="#5a2a2a", fg=FG, relief="flat",
-                  activebackground="#7a3030", activeforeground=FG,
-                  bd=0, padx=10).pack(side="left", padx=(6, 0))
+        edit_btn = tk.Button(actions,
+                             command=lambda k=key: self._edit(k),
+                             bg="#2d2d2d", fg=FG, relief="flat",
+                             activebackground="#3d3d3d",
+                             activeforeground=FG,
+                             bd=0, padx=10)
+        edit_btn.pack(side="left")
+        # Edit/Remove buttons are rebuilt every _render() call (e.g. on
+        # locale change), so a plain configure call is sufficient here —
+        # they don't outlive the catalog they were translated against.
+        edit_btn.configure(text=_("Edit…"))
+        rmv_btn = tk.Button(actions,
+                            command=lambda k=key: self._remove(k),
+                            bg="#5a2a2a", fg=FG, relief="flat",
+                            activebackground="#7a3030",
+                            activeforeground=FG,
+                            bd=0, padx=10)
+        rmv_btn.pack(side="left", padx=(6, 0))
+        rmv_btn.configure(text=_("Remove"))
 
     def _edit(self, key: str) -> None:
         prefs = self.config_obj.get(key)
@@ -1373,11 +1253,12 @@ class ManageDialog(tk.Toplevel):
 
     def _remove(self, key: str) -> None:
         if messagebox.askyesno(
-                "Remove entry",
-                f"Remove this project from the switcher?\n\n{key}\n\n"
-                f"Customizations and tracking are forgotten. The folder "
-                f"on disk is not affected. If Claude is running in that "
-                f"folder, it will re-register on the next scan.",
+                _("Remove entry"),
+                t("Remove this project from the switcher?\n\n{key}\n\n"
+                  "Customizations and tracking are forgotten. The folder "
+                  "on disk is not affected. If Claude is running in that "
+                  "folder, it will re-register on the next scan.",
+                  key=key),
                 parent=self):
             self.config_obj.delete(key)
             self.on_change()
@@ -1390,19 +1271,26 @@ class ManageDialog(tk.Toplevel):
 class App:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        root.title("Claude Session Manager")
+        # Resolve startup locale from saved preference (Manage dialog)
+        # falling back to OS detection. Done before any widget creation
+        # so widgets register their initial text in the right language.
+        self.config = ProjectsConfig()
+        i18n.init_locale(self.config.get_preference("locale"))
+
+        title_tr(root, "Claude Session Manager")
         root.geometry("480x580")
         root.configure(bg=BG)
 
         self.backend: Backend = get_backend()
-        self.config = ProjectsConfig()
         self.show_hidden = tk.BooleanVar(value=False)
+        # When on, refresh() resizes the window vertically to show every
+        # tile, capped at the monitor's work-area height. Not persisted.
+        self.fit_height = tk.BooleanVar(value=False)
         self._pending_refresh: Optional[str] = None
         self._tiles: dict[str, Tile] = {}
         self._empty_label: Optional[tk.Label] = None
         self._last_signature: Optional[tuple] = None
         self._scratchpad: Optional[ScratchpadDialog] = None
-        self._bridge: Optional[BridgeDialog] = None
 
         self.header_font = tkfont.Font(family="Segoe UI", size=13, weight="bold")
         self.title_font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
@@ -1412,41 +1300,65 @@ class App:
 
         header = tk.Frame(root, bg=BG)
         header.pack(fill="x", padx=12, pady=(12, 4))
+        self._header_frame = header  # referenced by _apply_fit_height
         self._draw_fish(header).pack(side="left", padx=(0, 8))
         title_box = tk.Frame(header, bg=BG)
         title_box.pack(side="left")
-        tk.Label(title_box, text="Claude Session Manager",
-                 fg=FG_BRAND, bg=BG,
-                 font=self.header_font).pack(anchor="w")
-        tk.Label(title_box, text="by Irfan Gowani",
-                 fg=FG_FAINT, bg=BG,
-                 font=("Segoe UI", 8, "italic")).pack(anchor="w")
-        tk.Button(header, text="Refresh", command=self.refresh,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right")
-        tk.Button(header, text="Manage…", command=self.open_manage,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
-        tk.Button(header, text="+ Add folder…", command=self.add_folder,
-                  bg="#2d5a2d", fg=FG, relief="flat",
-                  activebackground="#3d7a3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
-        tk.Button(header, text="📝 Scratchpad",
-                  command=self.open_scratchpad,
-                  bg="#2d2d2d", fg=FG, relief="flat",
-                  activebackground="#3d3d3d", activeforeground=FG,
-                  bd=0, padx=10, pady=4).pack(side="right", padx=(0, 6))
+        app_name = tk.Label(title_box, fg=FG_BRAND, bg=BG,
+                            font=self.header_font)
+        app_name.pack(anchor="w")
+        configure_tr(app_name, "text", "Claude Session Manager")
+        # Author credit. The "by " prefix is translated; the name "Irfan
+        # Gowani" is a proper noun, passed through unchanged.
+        author = tk.Label(title_box, fg=FG_FAINT, bg=BG,
+                          font=("Segoe UI", 8, "italic"))
+        author.pack(anchor="w")
+        configure_tr(author, "text", "by {name}", name="Irfan Gowani")
+
+        rfr = tk.Button(header, command=self.refresh,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        rfr.pack(side="right")
+        configure_tr(rfr, "text", "Refresh")
+        mng = tk.Button(header, command=self.open_manage,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        mng.pack(side="right", padx=(0, 6))
+        configure_tr(mng, "text", "Manage…")
+        add = tk.Button(header, command=self.add_folder,
+                        bg="#2d5a2d", fg=FG, relief="flat",
+                        activebackground="#3d7a3d", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        add.pack(side="right", padx=(0, 6))
+        configure_tr(add, "text", "+ Add folder…")
+        scr = tk.Button(header, command=self.open_scratchpad,
+                        bg="#2d2d2d", fg=FG, relief="flat",
+                        activebackground="#3d3d3d", activeforeground=FG,
+                        bd=0, padx=10, pady=4)
+        scr.pack(side="right", padx=(0, 6))
+        configure_tr(scr, "text", "📝 Scratchpad")
 
         opts = tk.Frame(root, bg=BG)
         opts.pack(fill="x", padx=12, pady=(0, 4))
-        tk.Checkbutton(opts, text="Show hidden",
-                       variable=self.show_hidden, command=self.refresh,
-                       bg=BG, fg=FG_DIM, selectcolor=BG,
-                       activebackground=BG, activeforeground=FG,
-                       bd=0, highlightthickness=0,
-                       font=self.sub_font).pack(side="left")
+        self._opts_frame = opts  # referenced by _apply_fit_height
+        sh_cb = tk.Checkbutton(opts, variable=self.show_hidden,
+                               command=self.refresh,
+                               bg=BG, fg=FG_DIM, selectcolor=BG,
+                               activebackground=BG, activeforeground=FG,
+                               bd=0, highlightthickness=0,
+                               font=self.sub_font)
+        sh_cb.pack(side="left")
+        configure_tr(sh_cb, "text", "Show hidden")
+        fh_cb = tk.Checkbutton(opts, variable=self.fit_height,
+                               command=self.refresh,
+                               bg=BG, fg=FG_DIM, selectcolor=BG,
+                               activebackground=BG, activeforeground=FG,
+                               bd=0, highlightthickness=0,
+                               font=self.sub_font)
+        fh_cb.pack(side="left", padx=(12, 0))
+        configure_tr(fh_cb, "text", "Fit height")
 
         self.status = tk.Label(root, text="", fg=FG_FAINT, bg=BG,
                                font=self.sub_font, anchor="w")
@@ -1526,22 +1438,6 @@ class App:
         self._scratchpad = ScratchpadDialog(self.root)
         return self._scratchpad
 
-    def append_to_scratchpad(self, session: Session) -> None:
-        """Pull the last assistant text for `session` and append it to the
-        scratchpad, opening the scratchpad if it wasn't already open."""
-        text = last_assistant_text(session.cwd, pid=session.pid)
-        if not text:
-            messagebox.showinfo(
-                "Nothing to append",
-                "No assistant response yet in this session.",
-                parent=self.root)
-            return
-        pad = self.open_scratchpad()
-        label = session.display_label or "(unknown)"
-        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-        header = f"--- {label} · {stamp} ---"
-        pad.append_block(header, text)
-
     def open_manage(self) -> None:
         def get_states():
             sessions = scan_sessions(self.config, self.backend)
@@ -1555,7 +1451,7 @@ class App:
         from tkinter import filedialog
         folder = filedialog.askdirectory(
             parent=self.root,
-            title="Add a project folder",
+            title=_("Add a project folder"),
             mustexist=True,
         )
         if not folder:
@@ -1568,8 +1464,9 @@ class App:
         self.refresh()
 
         if messagebox.askyesno(
-                "Start a Claude session?",
-                f"Start a Claude session in this folder now?\n\n{folder}",
+                _("Start a Claude session?"),
+                t("Start a Claude session in this folder now?\n\n{folder}",
+                  folder=folder),
                 parent=self.root):
             self.backend.spawn_terminal(folder)
             # The new terminal takes a moment to register its window.
@@ -1578,9 +1475,10 @@ class App:
     def open_edit(self, session: Session) -> None:
         if not session.cwd:
             messagebox.showinfo(
-                "Cannot edit",
-                "This session has no working directory, so there's nothing to "
-                "save preferences against.", parent=self.root)
+                _("Cannot edit"),
+                _("This session has no working directory, so there's "
+                  "nothing to save preferences against."),
+                parent=self.root)
             return
         prefs = self.config.get(session.cwd)
 
@@ -1624,15 +1522,71 @@ class App:
         total = len(sessions)
         hidden_count = sum(1 for s in sessions if s.hidden)
         shown = len(visible)
+        # Plurals via ngettext: "1 session" / "2 sessions" / locale-
+        # specific forms (Russian has 3 plural forms; Arabic has 6;
+        # Polish has 4). The status bar is rebuilt every refresh, so
+        # the next 2.5s tick after a locale change picks up the new
+        # phrasing automatically without registry plumbing.
+        seconds = REFRESH_MS // 1000
         if hidden_count and not self.show_hidden.get():
             self.status.config(
-                text=f"{shown} shown  ·  {hidden_count} hidden  "
-                     f"·  auto-refresh {REFRESH_MS // 1000}s")
+                text=t("{shown} shown  ·  {hidden} hidden  ·  "
+                       "auto-refresh {seconds}s",
+                       shown=shown, hidden=hidden_count, seconds=seconds))
         else:
+            sessions_phrase = tn("{n} session", "{n} sessions", total)
             self.status.config(
-                text=f"{total} session(s)  ·  auto-refresh "
-                     f"{REFRESH_MS // 1000}s")
+                text=t("{phrase}  ·  auto-refresh {seconds}s",
+                       phrase=sessions_phrase, seconds=seconds))
+        if self.fit_height.get():
+            self._apply_fit_height()
         self._pending_refresh = self.root.after(REFRESH_MS, self.refresh)
+
+    def _available_height(self) -> int:
+        """Inner-window cap (the value passed to root.geometry()) so the
+        window doesn't overlap the taskbar. Uses the monitor work area
+        on Windows; falls back to a conservative screen-minus-margin
+        estimate elsewhere."""
+        chrome = 40  # title bar + borders, approximate
+        if sys.platform == "win32":
+            try:
+                import win32api
+                import win32con
+                # MonitorFromPoint returns the nearest monitor — robust
+                # when the window straddles two displays or the position
+                # isn't known yet.
+                x = self.root.winfo_rootx()
+                y = self.root.winfo_rooty()
+                monitor = win32api.MonitorFromPoint(
+                    (x, y), win32con.MONITOR_DEFAULTTONEAREST)
+                info = win32api.GetMonitorInfo(monitor)
+                wx, wy, wr, wb = info["Work"]
+                return max(200, (wb - wy) - chrome)
+            except Exception:
+                pass
+        return max(200, self.root.winfo_screenheight() - 80)
+
+    def _apply_fit_height(self) -> None:
+        """Resize the window to fit every visible tile, capped at the
+        monitor's available height. Width and top-left corner stay
+        where the user put them; only the height changes."""
+        self.root.update_idletasks()
+        # Sum of the static rows + the canvas's natural request height
+        # (which is list_frame.winfo_reqheight() once idle tasks settle).
+        # +30 covers outer padding (12+12 around the container plus a
+        # bit of breathing room).
+        desired = (
+            self._header_frame.winfo_reqheight()
+            + self._opts_frame.winfo_reqheight()
+            + self.status.winfo_reqheight()
+            + self.list_frame.winfo_reqheight()
+            + 30
+        )
+        target = min(desired, self._available_height())
+        cur_w = self.root.winfo_width()
+        cur_h = self.root.winfo_height()
+        if cur_w > 0 and target != cur_h:
+            self.root.geometry(f"{cur_w}x{target}")
 
     def _signature(self, sessions: list[Session]) -> tuple:
         return tuple(
@@ -1670,10 +1624,11 @@ class App:
             if self._empty_label is None or not self._empty_label.winfo_exists():
                 any_hidden = any(s.hidden for s in
                                  scan_sessions(self.config, self.backend))
-                msg = ("No Claude Code sessions detected."
-                       if not any_hidden else
-                       "All current sessions are hidden. Toggle 'Show "
-                       "hidden' or open Manage…")
+                if any_hidden:
+                    msg = _("All current sessions are hidden. Toggle "
+                            "'Show hidden' or open Manage…")
+                else:
+                    msg = _("No Claude Code sessions detected.")
                 self._empty_label = tk.Label(
                     self.list_frame, text=msg, fg=FG_FAINT, bg=BG,
                     font=self.sub_font, wraplength=420, justify="left")
@@ -1684,69 +1639,63 @@ class App:
             self._empty_label = None
 
     def show_tile_menu(self, event, session: Session) -> None:
+        # The menu is built fresh on every right-click and discarded
+        # after the popup, so each command's label is translated via _()
+        # at construction time — no registration needed; the next popup
+        # reflects the current locale automatically.
         menu = tk.Menu(self.root, tearoff=0)
         state = session.state
 
         # Primary action per state
         if state == "running":
             menu.add_command(
-                label="Focus window",
+                label=_("Focus window"),
                 command=lambda: self.backend.focus_window(
                     session.window_handle or 0))
             menu.add_command(
-                label="Launch another session here",
+                label=_("Launch another session here"),
                 command=lambda: self.launch_session(session))
-            menu.add_command(
-                label="Sharing with…",
-                command=lambda: self.open_sharing_picker(session))
         elif state == "windowless":
             menu.add_command(
-                label="Kill orphan process",
+                label=_("Kill orphan process"),
                 command=lambda: self._kill_orphan(session))
             menu.add_command(
-                label="Launch session here",
+                label=_("Launch session here"),
                 command=lambda: self.launch_session(session))
             if has_claude_sessions(session.cwd):
                 menu.add_command(
-                    label="Resume a previous session here",
+                    label=_("Resume a previous session here"),
                     command=lambda: self.launch_session(session,
                                                         resume=True))
         else:  # dormant
             menu.add_command(
-                label="Launch session here",
+                label=_("Launch session here"),
                 command=lambda: self.launch_session(session))
             if has_claude_sessions(session.cwd):
                 menu.add_command(
-                    label="Resume a previous session here",
+                    label=_("Resume a previous session here"),
                     command=lambda: self.launch_session(session,
                                                         resume=True))
 
         # "Open terminal here" is available in every state — useful for
         # running git, an editor, tests, etc. without starting Claude.
         menu.add_command(
-            label="Open terminal here",
+            label=_("Open terminal here"),
             command=lambda: self.open_terminal(session))
 
         menu.add_separator()
-        menu.add_command(label="Open folder",
+        menu.add_command(label=_("Open folder"),
                          command=lambda: self._open_folder(session))
-        menu.add_command(label="Copy path",
+        menu.add_command(label=_("Copy path"),
                          command=lambda: self._copy_path(session))
-        # Append-to-scratchpad only makes sense for sessions that have at
-        # least one stored session transcript (a dormant tile with no
-        # history has nothing to copy).
-        if session.cwd and has_claude_sessions(session.cwd):
-            menu.add_command(
-                label="Append last response → Scratchpad",
-                command=lambda: self.append_to_scratchpad(session))
         menu.add_separator()
-        menu.add_command(label="Edit…",
+        menu.add_command(label=_("Edit…"),
                          command=lambda: self.open_edit(session))
         menu.add_command(
-            label="Unpin" if session.pinned else "Pin to top",
+            label=_("Unpin") if session.pinned else _("Pin to top"),
             command=lambda: self.toggle_bool(session, "pinned"))
         menu.add_command(
-            label="Unhide" if session.hidden else "Hide",
+            label=_("Unhide") if session.hidden else _("Hide"),
             command=lambda: self.toggle_bool(session, "hidden"))
         try:
             menu.tk_popup(event.x_root, event.y_root)
@@ -1770,86 +1719,6 @@ class App:
         if not session.cwd:
             return
         self.backend.spawn_terminal(session.cwd, args=())
-
-    # --- sharing / bridge ---
-
-    def _active_bridge(self) -> Optional["BridgeDialog"]:
-        """Return the current bridge dialog if it still exists, else None."""
-        if self._bridge is not None and not self._bridge.winfo_exists():
-            self._bridge = None
-        return self._bridge
-
-    def _running_sessions(self) -> list:
-        """Snapshot of currently-rendered running Sessions (from tiles)."""
-        return [t.session for t in self._tiles.values()
-                if t.session is not None
-                and t.session.state == "running"]
-
-    def open_sharing_picker(self, primary: Session) -> None:
-        """Menu entry point: show the picker to pair `primary` with
-        another running session. If a bridge is already open, prompt
-        to close it first — only one pairing at a time."""
-        existing = self._active_bridge()
-        if existing is not None:
-            if not messagebox.askyesno(
-                    "Bridge already open",
-                    f"A sharing bridge is already active:\n\n"
-                    f"    {existing.left.display_label}  ↔  "
-                    f"{existing.right.display_label}\n\n"
-                    f"Close it and start a new bridge with "
-                    f"'{primary.display_label}'?",
-                    parent=self.root):
-                return
-            existing.destroy()
-            self._bridge = None
-
-        candidates = [s for s in self._running_sessions()
-                      if s.pid != primary.pid]
-        if not candidates:
-            messagebox.showinfo(
-                "No partners",
-                "No other running sessions to pair with. Sharing "
-                "needs at least two running Claude sessions.",
-                parent=self.root)
-            return
-
-        SharingPicker(
-            self.root, primary.display_label, candidates,
-            on_pick=lambda other: self._start_bridge(primary, other))
-
-    def _start_bridge(self, left: Session, right: Session) -> None:
-        """Snap both sessions side-by-side and open the bridge dialog
-        centered between them. If side-by-side isn't supported on this
-        platform (or fails), fall back to just focusing both windows so
-        the user can Win+Snap manually."""
-        arranged = False
-        if left.window_handle and right.window_handle:
-            arranged = self.backend.arrange_side_by_side(
-                left.window_handle, right.window_handle)
-        if not arranged:
-            # Fallback: sequential focus so user can snap manually.
-            if left.window_handle:
-                self.backend.focus_window(left.window_handle)
-            if right.window_handle:
-                self.root.after(
-                    250, lambda h=right.window_handle:
-                        self.backend.focus_window(h))
-
-        self._bridge = BridgeDialog(self.root, self, left, right)
-        # Center the bridge horizontally over the monitor so it floats
-        # in the middle between the two halves. Tk's screen dimensions
-        # are usable here even on multi-monitor (primary screen).
-        self.root.update_idletasks()
-        try:
-            sw = self.root.winfo_screenwidth()
-            sh = self.root.winfo_screenheight()
-            bw = self._bridge.winfo_reqwidth() or 540
-            bh = self._bridge.winfo_reqheight() or 440
-            x = max(0, (sw - bw) // 2)
-            y = max(0, (sh - bh) // 2)
-            self._bridge.geometry(f"{bw}x{bh}+{x}+{y}")
-        except tk.TclError:
-            pass
 
     def _open_folder(self, session: Session) -> None:
         if not session.cwd:
@@ -1877,11 +1746,12 @@ class App:
             return
         import psutil
         if not messagebox.askyesno(
-                "Kill orphan process",
-                f"Terminate pid {session.pid}?\n\n"
-                f"This is meant for Claude processes whose terminal was "
-                f"closed and can't be focused. It's equivalent to `kill` "
-                f"(SIGTERM on POSIX).",
+                _("Kill orphan process"),
+                t("Terminate pid {pid}?\n\n"
+                  "This is meant for Claude processes whose terminal was "
+                  "closed and can't be focused. It's equivalent to `kill` "
+                  "(SIGTERM on POSIX).",
+                  pid=session.pid),
                 parent=self.root):
             return
         try:
