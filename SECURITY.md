@@ -20,7 +20,7 @@ are:
 If you think you've found a security issue, please report it privately
 rather than opening a public GitHub issue:
 
-- Email: `gnosis@gowani.com`
+- Email: `irfangowani@hotmail.com`
 - Or use GitHub Security Advisories on this repository
 
 Include enough detail to reproduce: platform, Python version, the
