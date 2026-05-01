@@ -261,7 +261,12 @@ class Tile:
             w.bind("<Button-1>", on_click)
             w.bind("<Enter>", on_enter)
             w.bind("<Leave>", on_leave)
+            # Right-click on macOS Tk usually fires <Button-2>; on Linux
+            # and Windows it fires <Button-3>. Bind both so the context
+            # menu opens regardless of platform / mouse / Tcl version.
+            w.bind("<Button-2>", on_right)
             w.bind("<Button-3>", on_right)
+            w.bind("<Control-Button-1>", on_right)
 
         def on_dots_enter(_e=None):
             # Re-assert tile hover bg: the dots live inside title_row, and
@@ -277,7 +282,10 @@ class Tile:
             self.dots_lbl.configure(fg=FG_FAINT)
 
         self.dots_lbl.bind("<Button-1>", on_dots)
+        # Same cross-platform right-click coverage as the body widgets.
+        self.dots_lbl.bind("<Button-2>", on_right)
         self.dots_lbl.bind("<Button-3>", on_right)
+        self.dots_lbl.bind("<Control-Button-1>", on_right)
         self.dots_lbl.bind("<Enter>", on_dots_enter)
         self.dots_lbl.bind("<Leave>", on_dots_leave)
 

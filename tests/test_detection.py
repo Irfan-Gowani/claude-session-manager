@@ -155,6 +155,11 @@ class TestSessionKey:
 class FakeBackend:
     """Simple backend that maps pid -> handle/title for tests."""
 
+    # Defaults to a non-Darwin platform so _window_for_process exercises
+    # the parent-walk path (the broader code path); Darwin tests can
+    # override this on the instance.
+    platform_name = "linux"
+
     def __init__(self, mapping):
         self.mapping = mapping
 
@@ -170,6 +175,41 @@ def _mock_process_iter(monkeypatch, procs):
         "switcher.detection.psutil.process_iter",
         lambda attrs=None: list(procs),
     )
+
+
+class TestWindowForProcess:
+    """Direct coverage of _window_for_process — particularly the Darwin
+    short-circuit that bypasses the parent-walk to keep the UI thread
+    responsive on macOS."""
+
+    def test_darwin_skips_parent_walk(self, make_proc):
+        """On macOS, single direct lookup; parent() must not be called."""
+        from switcher.detection import _window_for_process
+        proc = make_proc(39492, "claude", ["claude"])
+        # parent() raising would propagate; the Darwin path should never
+        # call it, so configure a side_effect that fails the test if it
+        # did get called.
+        proc.parent.side_effect = AssertionError(
+            "parent() must not be called on Darwin")
+        backend = FakeBackend({39492: (39492, "claude")})
+        backend.platform_name = "darwin"
+        handle, title = _window_for_process(proc, backend)
+        assert handle == 39492
+        assert title == "claude"
+
+    def test_non_darwin_walks_parent_chain(self, make_proc):
+        """On every other platform, walks ancestors until a window is
+        found or the chain is exhausted."""
+        from switcher.detection import _window_for_process
+        grandparent = make_proc(10, "wt.exe", [], parent=None)
+        parent = make_proc(20, "node.exe", [], parent=grandparent)
+        proc = make_proc(30, "node.exe", [], parent=parent)
+        # Only the grandparent has a window; intermediate ancestors don't.
+        backend = FakeBackend({10: (777, "Terminal")})
+        # FakeBackend defaults to platform_name="linux" — exercises walk.
+        handle, title = _window_for_process(proc, backend)
+        assert handle == 777
+        assert title == "Terminal"
 
 
 class TestScanSessions:

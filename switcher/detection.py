@@ -55,8 +55,19 @@ def _is_claude_process(proc: psutil.Process) -> bool:
 def _window_for_process(
     proc: psutil.Process, backend: Backend,
 ) -> tuple[Optional[int], str]:
-    """Walk up the parent chain looking for a window owned by the process or
-    one of its ancestors. Returns the first (handle, title) match."""
+    """Walk up the parent chain looking for a window owned by the process
+    or one of its ancestors. Returns the first (handle, title) match.
+
+    On macOS, the parent walk is skipped — `MacOSBackend.find_window_for_pid`
+    treats the unix pid itself as the opaque handle and `osascript` is the
+    only mechanism to verify it. Walking 3-5 ancestors and shelling out to
+    osascript for each blocks the UI thread for ~1-2 seconds per refresh.
+    Single-shot lookup against the claude pid directly is responsive and
+    correct: claude on Mac is a real process with its own activatable
+    presence, no node-helper-plus-terminal-window indirection like Windows.
+    """
+    if backend.platform_name == "darwin":
+        return backend.find_window_for_pid(proc.pid)
     seen: set[int] = set()
     current: Optional[psutil.Process] = proc
     while current is not None and current.pid not in seen:
