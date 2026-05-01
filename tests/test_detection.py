@@ -52,6 +52,42 @@ class TestIsClaudeProcess:
         p = make_proc(os.getpid(), "claude.exe", ["claude"])
         assert _is_claude_process(p) is False
 
+    def test_macos_name_is_version_string(self, make_proc):
+        """Regression for macOS: psutil reports `proc.name()` as the
+        Claude version string (e.g. '2.1.126') rather than the binary
+        name, and `cmdline` is just `['claude']`. Matched via the
+        argv[0] basename check, not the name-prefix check."""
+        p = make_proc(111, "2.1.126", ["claude"])
+        assert _is_claude_process(p) is True
+
+    def test_macos_full_path_in_argv0(self, make_proc):
+        """Same scenario but with a fully-qualified argv[0] path —
+        rsplit handles the path and matches on the basename."""
+        p = make_proc(111, "2.1.126",
+                      ["/opt/homebrew/bin/claude"])
+        assert _is_claude_process(p) is True
+
+    def test_claude_code_basename_matches(self, make_proc):
+        """`claude-code` (the published binary name in some packagings)
+        is also accepted."""
+        p = make_proc(111, "1.2.3", ["claude-code"])
+        assert _is_claude_process(p) is True
+
+    def test_claude_dot_py_script_not_matched(self, make_proc):
+        """Defense against false positives: a user's script named
+        `claude.py` run directly should NOT match. The argv[0] basename
+        check uses an explicit set, not a prefix."""
+        p = make_proc(111, "python", ["./claude.py"])
+        assert _is_claude_process(p) is False
+
+    def test_claude_helper_basename_not_matched(self, make_proc):
+        """Defense against false positives: `claude_helper` /
+        `claude-something` / `claude_anything` scripts should NOT match."""
+        p = make_proc(111, "bash", ["claude_helper"])
+        assert _is_claude_process(p) is False
+        p2 = make_proc(112, "bash", ["claude-foo"])
+        assert _is_claude_process(p2) is False
+
 
 # ---- Session ---------------------------------------------------------------
 

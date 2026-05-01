@@ -20,13 +20,35 @@ from switcher.config import (
 _SELF_PID = os.getpid()
 
 
+_CLAUDE_BINARIES: set[str] = {
+    "claude", "claude.exe", "claude-code", "claude-code.exe",
+}
+
+
 def _is_claude_process(proc: psutil.Process) -> bool:
     """Heuristic: does this process look like a running Claude Code session?
 
-    Matches `claude`/`claude.exe` directly, or `node`/`node.exe` running the
-    Claude Code CLI entry point. Intentionally strict to avoid matching e.g.
-    `python claude_session_manager.py` or other scripts that merely mention
-    Claude.
+    Three matchers, ordered cheapest-first:
+
+      1. Process name starts with `claude` — works for the Linux/Windows
+         native `claude` / `claude.exe` binary where the kernel `comm`
+         field reflects the executable name.
+
+      2. argv[0] basename in {claude, claude.exe, claude-code,
+         claude-code.exe} — works for the macOS native binary, which
+         reports its `comm` as the version string (e.g. `2.1.126`)
+         rather than the executable name. The argv[0] is still
+         `claude`, so we anchor on that.
+
+      3. node/node.exe with a Claude Code script path in argv — covers
+         older / source-checkout installs where the user runs
+         `node /path/to/@anthropic-ai/claude-code/cli.js`.
+
+    Intentionally strict to avoid matching e.g.
+    `python claude_session_manager.py`, `./claude.py`, or other scripts
+    that merely mention claude. argv[0] basename is matched against an
+    explicit set so common false-positive names (`claude.py`,
+    `claude_helper`, etc.) don't trip it.
     """
     if proc.pid == _SELF_PID:
         return False
@@ -38,6 +60,14 @@ def _is_claude_process(proc: psutil.Process) -> bool:
 
     if name.startswith("claude"):
         return True
+
+    # argv[0] basename match — primary path on macOS where `comm` is
+    # the Claude version string rather than the binary name.
+    if cmdline:
+        first = (cmdline[0] or "").replace("\\", "/").lower()
+        basename = first.rsplit("/", 1)[-1]
+        if basename in _CLAUDE_BINARIES:
+            return True
 
     if name in {"node.exe", "node"}:
         for arg in cmdline:
