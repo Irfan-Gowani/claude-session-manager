@@ -1,10 +1,16 @@
-"""macOS backend using AppleScript via osascript.
+"""macOS backend using psutil for the parent-process walk and AppleScript
+(via osascript) only for the activation step.
 
-macOS doesn't expose a portable PID→window-handle map from shell tools, so
-we use the Unix PID as the opaque handle and drive window activation through
-System Events. This activates the *process*, which for Terminal.app and
-iTerm2 typically brings its frontmost window to focus. Per-tab focus is a
-follow-up if needed.
+`claude` on macOS is a CLI process running inside a terminal app
+(Terminal.app, iTerm2, Alacritty, kitty, …). The CLI process itself
+has no window — the terminal does — so finding the right "window" for
+a given Claude pid means walking up the parent process chain until we
+hit one of the known terminal apps.
+
+Activation uses `tell application <name> to activate` rather than
+`tell application "System Events" to set frontmost of …`. The former
+is unprivileged; the latter requires Accessibility permission and
+silently no-ops when the user hasn't granted it.
 """
 
 from __future__ import annotations
@@ -14,7 +20,26 @@ import shutil
 import subprocess
 from typing import Optional, Tuple
 
+import psutil
+
 from switcher.backends.base import Backend
+
+
+# Common macOS terminal apps. The parent-walk in find_window_for_pid
+# stops as soon as one of these is encountered. Add more here when
+# users report missing terminals — the names are the values that
+# psutil.Process.name() reports for each app's main process.
+_TERMINAL_APPS: set[str] = {
+    "Terminal",       # Apple's stock Terminal.app
+    "iTerm2",
+    "Alacritty",
+    "kitty",
+    "WezTerm",
+    "Hyper",
+    "Tabby",
+    "Warp",
+    "Ghostty",
+}
 
 
 class MacOSBackend(Backend):
@@ -24,30 +49,53 @@ class MacOSBackend(Backend):
         self.available = shutil.which("osascript") is not None
 
     def find_window_for_pid(self, pid: int) -> Tuple[Optional[int], str]:
-        if not self.available:
-            return None, ""
-        script = (f'tell application "System Events" to '
-                  f'get name of (first process whose unix id is {pid})')
+        """Walk the parent chain via psutil to find the terminal app
+        hosting this `claude` process. Returns
+        (terminal_app_pid, terminal_app_name) — the pid is the focus
+        target, the name is the AppleScript handle we'll use in
+        `focus_window`. Returns (None, '') if no known terminal is in
+        the ancestor chain.
+
+        Doesn't use osascript — keeps the per-refresh hot path fast and
+        sidesteps the Accessibility permission requirement that
+        System Events queries impose.
+        """
         try:
-            r = subprocess.run(
-                ["osascript", "-e", script],
-                capture_output=True, text=True,
-                timeout=2, check=False,
-            )
-        except (OSError, subprocess.SubprocessError):
+            proc: Optional[psutil.Process] = psutil.Process(pid)
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
             return None, ""
-        name = (r.stdout or "").strip() if r.returncode == 0 else ""
-        if not name:
-            return None, ""
-        # Use the PID itself as the handle — focus_window looks up by unix id.
-        return pid, name
+        seen: set[int] = set()
+        current = proc
+        while current is not None and current.pid not in seen:
+            seen.add(current.pid)
+            try:
+                name = current.name() or ""
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                return None, ""
+            if name in _TERMINAL_APPS:
+                return current.pid, name
+            try:
+                current = current.parent()
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                return None, ""
+        return None, ""
 
     def focus_window(self, handle: int) -> None:
+        """Activate the terminal app whose pid is `handle`. Uses
+        `tell application <name> to activate` — works without
+        Accessibility permission, unlike System Events methods.
+        """
         if not self.available or not handle:
             return
-        script = (f'tell application "System Events" to '
-                  f'set frontmost of (first process whose unix id is {handle}) '
-                  f'to true')
+        try:
+            app_name = psutil.Process(handle).name() or ""
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            return
+        if not app_name:
+            return
+        # Escape backslash and double-quote so the name embeds safely.
+        safe = app_name.replace("\\", "\\\\").replace('"', '\\"')
+        script = f'tell application "{safe}" to activate'
         try:
             subprocess.run(
                 ["osascript", "-e", script],

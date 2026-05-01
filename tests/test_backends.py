@@ -195,33 +195,122 @@ class TestMacOSBackend:
         b.available = True
         return b
 
-    def test_find_returns_pid_as_handle(self, backend, monkeypatch):
-        run, _ = _fake_run(stdout="Terminal\n", returncode=0)
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
-        handle, title = backend.find_window_for_pid(555)
-        assert handle == 555
+    @staticmethod
+    def _stub_psutil(monkeypatch, pid_to_proc):
+        """Install a mock for psutil.Process used by macos.py.
+
+        `pid_to_proc` is a dict of pid -> (name, parent_pid_or_None) that
+        builds up the parent chain. Calling Process(pid) on a pid not in
+        the dict raises NoSuchProcess.
+        """
+        import psutil as _psutil
+
+        def factory(pid):
+            if pid not in pid_to_proc:
+                raise _psutil.NoSuchProcess(pid)
+            name, parent_pid = pid_to_proc[pid]
+            m = MagicMock()
+            m.pid = pid
+            m.name.return_value = name
+            if parent_pid is None:
+                m.parent.return_value = None
+            else:
+                m.parent.return_value = factory(parent_pid)
+            return m
+
+        monkeypatch.setattr(
+            "switcher.backends.macos.psutil.Process", factory)
+
+    def test_find_walks_parent_chain_to_terminal(self, backend, monkeypatch):
+        """claude (cli) → zsh → Terminal.app — finder returns the
+        Terminal pid + name as the activatable target."""
+        self._stub_psutil(monkeypatch, {
+            111: ("2.1.126", 222),  # claude (kernel comm = version str)
+            222: ("zsh", 333),
+            333: ("Terminal", None),
+        })
+        handle, title = backend.find_window_for_pid(111)
+        assert handle == 333
         assert title == "Terminal"
 
-    def test_find_returns_none_on_osascript_error(self, backend, monkeypatch):
-        run, _ = _fake_run(stdout="", returncode=1)
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
-        handle, title = backend.find_window_for_pid(555)
+    def test_find_recognises_iterm2_alacritty_kitty(
+            self, backend, monkeypatch):
+        """The whitelist of terminal-app names is honored. Spot-check
+        a few of the entries beyond Terminal.app."""
+        self._stub_psutil(monkeypatch, {
+            111: ("2.1.126", 222),
+            222: ("iTerm2", None),
+        })
+        handle, title = backend.find_window_for_pid(111)
+        assert title == "iTerm2"
+
+        self._stub_psutil(monkeypatch, {
+            333: ("2.1.126", 444),
+            444: ("Alacritty", None),
+        })
+        handle, title = backend.find_window_for_pid(333)
+        assert title == "Alacritty"
+
+    def test_find_returns_none_when_no_terminal_in_chain(
+            self, backend, monkeypatch):
+        """If walking ancestors finds no whitelisted terminal app,
+        return (None, '') so the tile renders as windowless rather
+        than misleadingly running."""
+        self._stub_psutil(monkeypatch, {
+            111: ("2.1.126", 222),
+            222: ("launchd", None),  # launchd is not a terminal
+        })
+        handle, title = backend.find_window_for_pid(111)
         assert handle is None
         assert title == ""
 
-    def test_focus_invokes_osascript_with_pid(self, backend, monkeypatch):
+    def test_find_returns_none_for_unknown_pid(self, backend, monkeypatch):
+        self._stub_psutil(monkeypatch, {})  # empty → NoSuchProcess
+        handle, title = backend.find_window_for_pid(99999)
+        assert handle is None
+        assert title == ""
+
+    def test_focus_activates_app_by_name(self, backend, monkeypatch):
+        """`tell application <name> to activate` — works without
+        Accessibility permission, unlike System Events frontmost."""
+        self._stub_psutil(monkeypatch, {
+            333: ("Terminal", None),
+        })
         run, calls = _fake_run()
         monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
-        backend.focus_window(4242)
+        backend.focus_window(333)
         assert len(calls) == 1
         cmd = calls[0][0]
         assert cmd[0] == "osascript"
-        assert "-e" in cmd
         script = cmd[-1]
-        assert "4242" in script
-        assert "frontmost" in script
+        assert 'tell application "Terminal" to activate' == script
+
+    def test_focus_dead_pid_is_noop(self, backend, monkeypatch):
+        self._stub_psutil(monkeypatch, {})  # NoSuchProcess
+        calls = []
+        monkeypatch.setattr(
+            "switcher.backends.macos.subprocess.run",
+            lambda *a, **k: calls.append(a))
+        backend.focus_window(99999)
+        assert calls == []
+
+    def test_focus_escapes_quoted_app_name(self, backend, monkeypatch):
+        """If a terminal app's name happens to contain a double-quote
+        (defensive — rare but possible), escape it before embedding
+        in AppleScript."""
+        self._stub_psutil(monkeypatch, {
+            42: ('Weird"App', None),
+        })
+        run, calls = _fake_run()
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        backend.focus_window(42)
+        script = calls[0][0][-1]
+        # The embedded quote should be backslash-escaped.
+        assert 'Weird\\"App' in script
 
     def test_unavailable_is_noop(self, monkeypatch):
+        """When `osascript` isn't on PATH, focus_window does nothing.
+        find_window_for_pid still uses psutil and is unaffected."""
         from switcher.backends.macos import MacOSBackend
         b = MacOSBackend()
         b.available = False
@@ -230,7 +319,6 @@ class TestMacOSBackend:
             "switcher.backends.macos.subprocess.run",
             lambda *a, **k: calls.append(a) or SimpleNamespace(
                 stdout="", returncode=0))
-        assert b.find_window_for_pid(1) == (None, "")
         b.focus_window(1)
         assert calls == []
 
