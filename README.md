@@ -24,6 +24,9 @@ once you try it.
   percentage with a four-tier color palette. When two sessions share a
   project folder, each tile reports its own context % — even when one
   session's per-pid metadata file has gone stale after a `/clear`.
+- **Localized UI in 20 languages**, with **live in-app switching** — see
+  the dedicated [Internationalization](#internationalization) section
+  below.
 - **Fit height.** Optional checkbox that resizes the window vertically so
   every tile is visible without scrolling, capped at the monitor's work
   area.
@@ -38,14 +41,54 @@ once you try it.
   the folder in your file manager, copy the path, edit prefs, pin/hide.
 - **Scratchpad.** A persistent plain-text notebook, auto-saved on every
   edit. Type freely; "Copy all" sends the contents to your clipboard.
-- **Internationalization.** Twenty supported languages (English, Spanish,
-  French, Italian, German, Japanese, Korean, Simplified Chinese, Brazilian
-  Portuguese, Russian, Arabic, Urdu, Farsi, Dutch, Polish, Turkish,
-  Indonesian, Vietnamese, Thai, Hindi). Locale-aware dates, numbers, and
-  percentages via Babel. Live language switching from the Manage dialog
-  retranslates registered widgets in place.
 - **Kill orphan.** When a Claude process is still running but its terminal is
   gone, you can terminate it from the tile's context menu.
+
+## Internationalization
+
+i18n is a first-class concern in this project, intended as a
+reference-quality reference example of localized UI in a
+desktop Python app.
+
+**Twenty supported languages**, displayed in their native script in
+the language picker:
+
+| Direction | Languages |
+|-----------|-----------|
+| Left-to-right | English · Español · Français · Italiano · Deutsch · 日本語 · 한국어 · 简体中文 · Português (Brasil) · Русский · Nederlands · Polski · Türkçe · Bahasa Indonesia · Tiếng Việt · ไทย · हिन्दी |
+| Right-to-left | العربية · اردو · فارسی |
+
+**Live switching.** Open the Manage dialog, pick a language, and the
+UI re-translates in place — no app restart required. Default locale
+on first launch is detected from the OS; the picker also has a
+"System default" entry that clears the override.
+
+**Under the hood:**
+
+- **Translation:** Python's stdlib `gettext` paired with
+  [Babel](https://babel.pocoo.org/). Catalogs live at
+  `switcher/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
+- **Plurals:** [CLDR](https://cldr.unicode.org/)-correct via
+  `ngettext`. Each locale uses its own rule set — Russian's three
+  forms (one / few / many), Arabic's six, Polish's three, CJK /
+  Vietnamese / Thai's single form.
+- **Locale-aware formatting.** Dates, numbers, and percentages flow
+  through Babel and respect each locale's conventions: German
+  period-thousands separator (`1.234.567`), Hindi lakhs grouping
+  (`12,34,567`), Japanese full-width slash dates (`2026/04/30`),
+  Arabic RTL-direction marks in dates, etc.
+- **Live retranslation.** Translatable widgets register themselves
+  with a module-level i18n registry on creation. `set_locale()`
+  walks the registry and re-applies each entry's translated value in
+  place — no widget destroy/rebuild, no app restart, no flicker.
+
+**Translation quality** varies by language. Tier 1 (en, es, fr, it,
+de, ja, ko, zh_CN, pt_BR, ru, ar) carry the full ~95-string surface;
+Tier 3 (ur, fa, nl, pl, tr, id, vi, th, hi) carry the ~40
+most-visible strings and fall through to the English source for the
+remainder. The Tier-3 pass is a machine-translated starting point —
+native-speaker refinements via PR are very welcome. See
+[TRANSLATIONS.md](TRANSLATIONS.md) for the contributor flow.
 
 ## Requirements
 
@@ -123,7 +166,7 @@ pip install pytest
 python -m pytest
 ```
 
-The suite is 220 fast unit tests (~3 s). UI dialog/Tile/App classes and
+The suite is 235 fast unit tests (~3 s). UI dialog/Tile/App classes and
 the Windows backend remain intentionally uncovered — Tk integration is
 flaky and the Windows backend needs a live desktop session to exercise
 meaningfully. Pure-logic UI helpers (formatters, color-tier mappings) and
