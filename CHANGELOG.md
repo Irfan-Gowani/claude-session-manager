@@ -18,9 +18,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   RTL-direction detection (Arabic, Urdu, Farsi).
 - `preferences` top-level key in `projects.json` for app-level settings
   (currently only `locale`).
-- `Apache 2.0` LICENSE.
+- Apache 2.0 LICENSE.
 - README.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md,
-  CODE_OF_CONDUCT.md, TRANSLATIONS.md, issue + PR templates.
+  TRANSLATIONS.md.
+- `pyproject.toml` with full `[project]` metadata: dependencies
+  (`psutil`, `babel`, `pywin32; sys_platform == 'win32'`),
+  `[project.scripts]` entry point (`claude-session-manager`), classifiers
+  for all 20 supported locales and target operating systems.
+- `.github/workflows/test.yml` GitHub Actions CI matrix:
+  ubuntu-latest + macos-latest + windows-latest × Python 3.10 / 3.11 /
+  3.12 / 3.13 (12 cells). Linux job installs `python3-tk` explicitly.
+- `scripts/diagnose_processes.py` for cross-platform detection
+  diagnosis — walks `psutil.process_iter()` and reports every
+  claude-named process plus what `_is_claude_process` decides.
 
 ### Changed
 - `session_status` and `last_assistant_text` factored into
@@ -29,6 +39,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Stage A + B test coverage growth: pure-logic UI helpers
   (`_fmt_ago`, `_fmt_date`, `_label_fg`, `_context_pct_color`,
   `_activity_dot_color`) now have unit tests.
+- Header laid out across two rows — title + fish on row 1, action
+  buttons (📝 Scratchpad / + Add folder… / Manage… / Refresh) on
+  row 2 — so longer translations don't clip the buttons off-screen.
+- Entry-point file renamed from `claude_switcher.py` to
+  `claude_session_manager.py` to match the project name.
+- Per-user config directory renamed from `claude_switcher/` to
+  `claude_session_manager/`. On first launch after upgrading,
+  `_config_dir()` automatically renames the legacy directory in
+  place so existing `projects.json` / `removed.jsonl` /
+  `scratchpad.md` carry over without manual intervention.
+- macOS detection: `_is_claude_process` now matches Claude binaries
+  whose kernel `comm` is the version string (e.g. `2.1.126`) by
+  also checking `argv[0]` basename against
+  `{claude, claude.exe, claude-code, claude-code.exe}`.
+- macOS focus path: `MacOSBackend.find_window_for_pid` walks the
+  parent chain via psutil to locate the hosting terminal app
+  (Terminal, iTerm2, Alacritty, kitty, WezTerm, Hyper, Tabby, Warp,
+  Ghostty); `MacOSBackend.focus_window` activates by app name via
+  `tell application <name> to activate` — no Accessibility
+  permission required.
+- Tile right-click is now bound to `<Button-2>`, `<Button-3>`, AND
+  `<Control-Button-1>` so the context menu opens regardless of
+  platform / mouse / Tcl-Tk version.
+- "Shared scratchpad" relabeled "Scratchpad" everywhere (UI,
+  README, translation catalogs) — the cross-session sharing
+  semantics that justified the "Shared" qualifier are gone.
 
 ### Removed
 - "Append last response → Scratchpad" tile-menu item and its supporting
