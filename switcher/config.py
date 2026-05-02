@@ -238,7 +238,34 @@ def _jsonl_for_pid(pid: int):
 # Cache keyed by jsonl path: (mtime_at_last_read, pct_we_computed_then).
 # Reading a 1k+-line jsonl on every 2.5s refresh is wasteful when the file
 # hasn't changed; mtime is a cheap shortcut to "nothing new to compute".
-_context_cache: dict = {}
+#
+# Bounded with a simple LRU policy via OrderedDict so long-running
+# sessions across many distinct jsonls don't accumulate unboundedly
+# (e.g., a switcher kept open for weeks across many projects with
+# /clear-driven sessionId churn would otherwise grow one entry per
+# distinct jsonl forever).
+import collections as _collections
+_CONTEXT_CACHE_MAX = 256
+_context_cache: "_collections.OrderedDict[str, tuple]" = \
+    _collections.OrderedDict()
+
+
+def _context_cache_set(key: str, value) -> None:
+    """Insert (or refresh) `key` in the LRU cache. Evicts the
+    oldest entry when the cache exceeds _CONTEXT_CACHE_MAX."""
+    if key in _context_cache:
+        _context_cache.move_to_end(key)
+    _context_cache[key] = value
+    while len(_context_cache) > _CONTEXT_CACHE_MAX:
+        _context_cache.popitem(last=False)
+
+
+def _context_cache_get(key: str):
+    """Return the cached value for `key` (and mark it MRU), or None."""
+    value = _context_cache.get(key)
+    if value is not None:
+        _context_cache.move_to_end(key)
+    return value
 
 
 def _latest_jsonl(project_dir):
@@ -378,13 +405,13 @@ def session_status_for_jsonl(jsonl):
         return None
 
     key = str(jsonl)
-    cached = _context_cache.get(key)
+    cached = _context_cache_get(key)
     if cached is not None and cached[0] == mtime:
         base = cached[1]
     else:
         last_convo, last_usage = _read_last_state(jsonl)
         if last_convo is None and last_usage is None:
-            _context_cache[key] = (mtime, None)
+            _context_cache_set(key, (mtime, None))
             return None
         pct = None
         if last_usage:
@@ -402,7 +429,7 @@ def session_status_for_jsonl(jsonl):
             "last_stop_reason": (last_convo.get("stop_reason", "")
                                  if last_convo else ""),
         }
-        _context_cache[key] = (mtime, base)
+        _context_cache_set(key, (mtime, base))
 
     if base is None:
         return None
@@ -766,6 +793,12 @@ class ProjectsConfig:
             self._log_removal(key, entry)
         self.save()
 
+    # Cap the removed-entries log so it can't accrete to multi-MB
+    # over months. Keep the last N records on every write. Removals
+    # are infrequent in practice; even at one removal per day for
+    # a year, this trims to a bounded ~500-record history.
+    _REMOVED_LOG_CAP = 500
+
     def _log_removal(self, key: str, entry: dict) -> None:
         record = {
             "removed_at": _now_iso(),
@@ -776,12 +809,35 @@ class ProjectsConfig:
             "first_seen": entry.get("first_seen", ""),
             "last_active": entry.get("last_active", ""),
         }
+        path = _removed_log_path()
+        # Read existing lines (best-effort), append the new record,
+        # truncate to the cap, atomic-rewrite. Avoids O(N) scan on
+        # every read while keeping the log file bounded on disk.
+        existing: list[str] = []
         try:
-            with _removed_log_path().open("a", encoding="utf-8") as f:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            existing = path.read_text(encoding="utf-8").splitlines()
+        except (FileNotFoundError, OSError):
+            existing = []
+        existing.append(json.dumps(record, ensure_ascii=False))
+        # Keep the most recent _REMOVED_LOG_CAP lines (older ones
+        # at the start get dropped).
+        if len(existing) > self._REMOVED_LOG_CAP:
+            existing = existing[-self._REMOVED_LOG_CAP:]
+        try:
+            fd, tmp_path = tempfile.mkstemp(
+                prefix=".removed-", suffix=".tmp", dir=str(path.parent))
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write("\n".join(existing) + "\n")
+                os.replace(tmp_path, path)
+            except Exception:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
         except OSError:
-            # Logging is best-effort — don't fail the removal if the log
-            # can't be written.
+            # Logging is best-effort — don't fail the removal if the
+            # log can't be written.
             pass
 
     def load_removed(self) -> list[dict]:

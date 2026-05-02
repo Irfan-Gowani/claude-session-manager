@@ -308,6 +308,38 @@ class TestMacOSBackend:
         # The embedded quote should be backslash-escaped.
         assert 'Weird\\"App' in script
 
+    def test_focus_strips_control_chars_from_app_name(
+            self, backend, monkeypatch):
+        """A maliciously-named process containing a newline (or other
+        control char) must not be able to terminate the AppleScript
+        string and inject additional statements. Strip pre-escape."""
+        self._stub_psutil(monkeypatch, {
+            7: ('Bad\nApp\x00\tInject', None),
+        })
+        run, calls = _fake_run()
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        backend.focus_window(7)
+        script = calls[0][0][-1]
+        # The newline / NUL / tab should be gone; only printable
+        # characters survive.
+        assert "\n" not in script
+        assert "\x00" not in script
+        assert "\t" not in script
+        assert "BadAppInject" in script
+
+    def test_focus_with_only_control_chars_is_noop(
+            self, backend, monkeypatch):
+        """If the app name is ONLY control characters (after stripping,
+        nothing remains), don't emit the activate command at all —
+        better than calling `tell application "" to activate`."""
+        self._stub_psutil(monkeypatch, {
+            8: ("\n\t\x00", None),
+        })
+        run, calls = _fake_run()
+        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        backend.focus_window(8)
+        assert calls == []
+
     def test_unavailable_is_noop(self, monkeypatch):
         """When `osascript` isn't on PATH, focus_window does nothing.
         find_window_for_pid still uses psutil and is unaffected."""

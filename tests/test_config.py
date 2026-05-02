@@ -873,6 +873,41 @@ class TestProjectsConfigRemovedLog:
         cfg.set("", {"icon": "🚀"})
         assert cfg.keys() == []
 
+    def test_removed_log_caps_at_n_records(self, tmp_path, monkeypatch):
+        """removed.jsonl is capped to ProjectsConfig._REMOVED_LOG_CAP
+        records on every write — older entries fall off the head when
+        new ones are appended past the cap. Prevents unbounded growth
+        over months of removals."""
+        config_file = tmp_path / "projects.json"
+        removed_file = tmp_path / "removed.jsonl"
+        monkeypatch.setattr(
+            "switcher.config._config_path", lambda: config_file)
+        monkeypatch.setattr(
+            "switcher.config._removed_log_path", lambda: removed_file)
+
+        # Shrink the cap for the test so we don't have to write 500+
+        # records to exercise it.
+        monkeypatch.setattr(
+            "switcher.config.ProjectsConfig._REMOVED_LOG_CAP", 3)
+
+        c = ProjectsConfig()
+        # Add and remove 5 entries — should leave only the last 3 in
+        # the removed.jsonl file.
+        for i in range(5):
+            cwd = f"E:/Projects/p{i}"
+            c.set(cwd, {"label": f"p{i}"})
+            c.delete(next(iter(c.keys())))
+
+        lines = removed_file.read_text(encoding="utf-8").splitlines()
+        # Trailing empty line possible from "\n".join(...) + "\n"
+        lines = [line for line in lines if line.strip()]
+        assert len(lines) == 3
+        # The retained records should be the most recent (p2, p3, p4).
+        records = [json.loads(line) for line in lines]
+        retained_keys = [r["key"] for r in records]
+        assert retained_keys == [
+            "e:\\projects\\p2", "e:\\projects\\p3", "e:\\projects\\p4"]
+
 
 class TestProjectsConfigPersistence:
     def test_roundtrip_across_instances(self, tmp_path, monkeypatch):

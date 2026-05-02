@@ -93,8 +93,14 @@ class MacOSBackend(Backend):
             return
         if not app_name:
             return
-        # Escape backslash and double-quote so the name embeds safely.
-        safe = app_name.replace("\\", "\\\\").replace('"', '\\"')
+        # Strip ASCII control characters (including newlines, tabs, NULs)
+        # so a malicious process name can't terminate the AppleScript
+        # string and inject additional statements. Then escape the two
+        # AppleScript metacharacters that survive the strip.
+        cleaned = "".join(ch for ch in app_name if ord(ch) >= 0x20)
+        safe = cleaned.replace("\\", "\\\\").replace('"', '\\"')
+        if not safe:
+            return
         script = f'tell application "{safe}" to activate'
         try:
             subprocess.run(
