@@ -33,6 +33,13 @@ TILE_BG = "#2a2a2a"
 TILE_HOVER = "#353535"
 TILE_HIDDEN_BG = "#232323"
 FG = "#ffffff"
+# Focus-ring color for keyboard-focused interactive widgets. Used as
+# `highlightcolor=` on Checkbuttons / Buttons that have an explicit
+# `highlightthickness=1` so Tab-focused users get a visible
+# WCAG SC 2.4.7 indicator. The unfocused color is the widget's BG
+# (set via `highlightbackground=`), so the ring is only visible when
+# the widget actually owns keyboard focus.
+FG_FOCUS = "#5a8fce"
 FG_DIM = "#aaaaaa"
 FG_FAINT = "#777777"
 FG_HIDDEN = "#666666"
@@ -1361,11 +1368,18 @@ class App:
         opts = tk.Frame(root, bg=BG)
         opts.pack(fill="x", padx=12, pady=(0, 4))
         self._opts_frame = opts  # referenced by _apply_fit_height
+        # Visible keyboard-focus ring (WCAG SC 2.4.7). highlightthickness=1
+        # with highlightbackground=BG keeps the ring invisible when
+        # unfocused; highlightcolor=FG_FOCUS makes it appear when the
+        # user Tabs to the widget. Pattern is reusable on any
+        # Checkbutton/Button in this app.
         sh_cb = tk.Checkbutton(opts, variable=self.show_hidden,
                                command=self.refresh,
                                bg=BG, fg=FG_DIM, selectcolor=BG,
                                activebackground=BG, activeforeground=FG,
-                               bd=0, highlightthickness=0,
+                               bd=0, highlightthickness=1,
+                               highlightbackground=BG,
+                               highlightcolor=FG_FOCUS,
                                font=self.sub_font)
         sh_cb.pack(side="left")
         configure_tr(sh_cb, "text", "Show hidden")
@@ -1373,7 +1387,9 @@ class App:
                                command=self.refresh,
                                bg=BG, fg=FG_DIM, selectcolor=BG,
                                activebackground=BG, activeforeground=FG,
-                               bd=0, highlightthickness=0,
+                               bd=0, highlightthickness=1,
+                               highlightbackground=BG,
+                               highlightcolor=FG_FOCUS,
                                font=self.sub_font)
         fh_cb.pack(side="left", padx=(12, 0))
         configure_tr(fh_cb, "text", "Fit height")
