@@ -66,6 +66,28 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   README, translation catalogs) — the cross-session sharing
   semantics that justified the "Shared" qualifier are gone.
 
+### Security
+- macOS AppleScript injection hardening: `MacOSBackend.focus_window`
+  now strips ASCII control characters (newline / tab / NUL / etc.)
+  from the psutil-reported app name before embedding it in the
+  `tell application "<name>"` script. Closes a theoretical
+  injection vector where a maliciously-named process could
+  terminate the AppleScript string and inject additional statements.
+
+### Fixed (perf)
+- `removed.jsonl` is now capped to the most recent 500 records via
+  atomic-rewrite on each removal — prevents unbounded growth over
+  long-running installs.
+- `_context_cache` (jsonl-mtime → state cache) switched from
+  unbounded module-global dict to OrderedDict-backed LRU with cap
+  256, evicting oldest on overflow.
+
+### Fixed (a11y)
+- "Show hidden" and "Fit height" Checkbuttons now expose a visible
+  keyboard-focus ring (WCAG SC 2.4.7) — `highlightthickness=1` +
+  `highlightcolor=FG_FOCUS`. Pattern reusable across the remaining
+  Buttons/Checkbuttons; full sweep is in BACKLOG.
+
 ### Removed
 - "Append last response → Scratchpad" tile-menu item and its supporting
   `App.append_to_scratchpad` and `ScratchpadDialog.append_block`.
