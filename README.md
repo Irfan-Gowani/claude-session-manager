@@ -184,7 +184,8 @@ git config core.hooksPath .githooks
 
 ## Roadmap
 
-See [BACKLOG.md](BACKLOG.md) for the live list. Highlights:
+See [BACKLOG.md](BACKLOG.md) for the live planned-work list and
+[BUGS.md](BUGS.md) for known un-fixed issues. Roadmap highlights:
 
 - Linux verification on a real X11 system.
 - Per-user terminal-host override (iTerm2, Alacritty, PowerShell, …).

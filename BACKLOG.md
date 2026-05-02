@@ -23,7 +23,7 @@ accumulating stale notes.
   projects.json under the top-level `preferences` key.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (235 tests, ~3.0s). Pure-logic UI helpers are covered; the Tk dialog/
+  (238 tests, ~1.6s). Pure-logic UI helpers are covered; the Tk dialog/
   Tile/App layer and the Windows backend remain deliberately uncovered —
   add them when cross-platform verification lands or via a guarded Tk-
   root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
@@ -82,35 +82,81 @@ accumulating stale notes.
 - **EnumWindows caching.** A single `EnumWindows` per refresh cycle with a
   PID→hwnd map, instead of re-enumerating for every parent in the chain.
 
-- **Cache PID→window map per refresh on Linux/macOS.** Current Linux/macOS
-  backends spawn a subprocess (`wmctrl -l -p` or `osascript`) for each parent
-  in the walk chain. With 5-10 sessions and 3-4 parents each, macOS can
-  pay 100-200 ms × 30-40 invocations per refresh = multi-second refresh
-  latency. Call once, parse into a `{pid: (handle, title)}` dict per refresh,
-  reuse across the parent walk. Mirrors the Windows-side EnumWindows caching
-  work above and makes the backend `Backend.find_window_for_pid` effectively
-  a dict lookup after the first call per cycle.
+- **Cache PID→window map per refresh on Linux.** macOS now uses a
+  psutil-only parent walk (no subprocess) — see
+  `switcher/backends/macos.py`. Linux still spawns `wmctrl -l -p` per
+  parent in the walk chain via `find_window_for_pid`. Call once per
+  refresh, parse into a `{pid: (handle, title)}` dict, reuse across
+  the parent walk.
 
 - **Multi-session grouping.** When a single cwd has ≥N sessions, consider
   collapsing into one tile with a count badge and a submenu. Current
   per-session tiles with `↳ title` differentiation are fine up to a few.
 
-- **Rotate / cap removed.jsonl.** Every Remove appends one JSON line
-  to `%APPDATA%\claude_session_manager\removed.jsonl` with no rotation or
-  compaction. `load_removed()` reads the entire file into memory every
-  time the RemovedDialog opens. Low severity in practice (removals are
-  infrequent) but could accrete to tens of MB over months. Options:
-  keep the most recent N records on save, or add a "Clear older than
-  X days" button in RemovedDialog.
+- **Phase 2: RTL layout pass.** Three Tier-1 RTL locales (Arabic, Urdu,
+  Farsi) translate text correctly but the widget layout doesn't flip:
+  `pack(side="left"/"right")` is hardcoded throughout `switcher/ui.py`,
+  and `anchor=`/`justify=` likewise don't honor `text_direction()`.
+  Plan: add `i18n.logical_side()` / `logical_anchor()` /
+  `logical_justify()` helpers that resolve to physical values based on
+  the active locale's text direction, and rewrite ~60 pack callsites
+  + ~30 anchor/justify callsites in `ui.py`. Containers should re-pack
+  their children when locale changes between LTR↔RTL (extends the
+  i18n widget registry). ~3-4 hours of focused work. RTL exemplar in
+  the README is a stated project differentiator, so this is a
+  release-quality must.
+
+- **Complete keyboard-focus indicator sweep.** Initial pattern is in
+  place (FG_FOCUS constant + `highlightthickness=1` /
+  `highlightbackground=BG` / `highlightcolor=FG_FOCUS` on the
+  opts-row Checkbuttons; commit f1d5b30). Full sweep across the
+  remaining ~30 Buttons/Checkbuttons in EditDialog, IconPicker,
+  RemovedDialog, ScratchpadDialog, ManageDialog, and the App header
+  buttons is deferred. WCAG SC 2.4.7 (Focus Visible).
+
+- **Keyboard accessibility — accelerators.** Tab-focusable tiles
+  exist via Tk default; no app-level keyboard accelerators yet.
+  Bind `<Return>` on focused tile to focus its terminal; bind a
+  context-menu key (e.g. `Menu` / `Shift+F10`) to open the tile menu
+  without a mouse; consider standard mac/win accelerators for
+  Refresh (`Cmd-R`/`Ctrl-R`), Manage (`Cmd-M`), etc.
+
+- **i18n catalog cleanup.** `scripts/i18n_build.py` has ~220 dead
+  per-language `T[lang]` entries for keys removed from
+  `SOURCE_STRINGS` (Sharing/Bridge messageboxes, Append-last-response
+  variants, the original "Shared scratchpad" pre-rename). The build
+  script ignores them at runtime (only emits keys present in
+  `SOURCE_STRINGS`), so this is pure code hygiene. Scripted prune is
+  the cleanest approach.
+
+- **OSS boilerplate files.** For the GitHub release: `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.1), `.github/ISSUE_TEMPLATE/{bug_report,
+  feature_request,translation}.md`, `.github/pull_request_template.md`.
+  All shells of standard templates with project-specific content
+  (translation contributions get their own dedicated template).
+
+- **Long-translation dialog audit.** Internal dialogs (Edit, Manage,
+  Removed, Scratchpad) use fixed-width containers (`wraplength=` /
+  `geometry("WxH")`). Verify they render cleanly with the
+  longest-text supported locales (German, Polish, Indonesian) and
+  adjust where strings clip.
+
+- **Diff-less refresh.** Tile state diff is already skipped when
+  signatures match, but individual tile updates still call
+  `pack_forget` + `pack` on conditionally-shown widgets, which can
+  cause brief reflow. Track pack state explicitly to avoid
+  unnecessary reflows.
+
+- **Windows EnumWindows caching.** A single `EnumWindows` per refresh
+  cycle with a PID→hwnd map, instead of re-enumerating for every
+  parent in the chain.
 
 - **(Optional) Enable Gitea Actions + register a runner.** Workflow file
   `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu on push.
   Requires (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
   (b) at least one `act_runner` registered to the instance. Optional
-  because the pre-commit hook already runs pytest locally and this is a
-  solo project; CI only adds value as a safety net for `--no-verify`
-  bypasses, clean-env platform checks, and eventual multi-contributor
-  use. About 20 min of one-time setup on the Gitea server.
+  because GitHub Actions is now wired up at `.github/workflows/test.yml`
+  and the pre-commit hook runs pytest locally on every commit.
 
 ## Deferred / parked
 
