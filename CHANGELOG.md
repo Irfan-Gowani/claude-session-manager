@@ -26,8 +26,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `[project.scripts]` entry point (`claude-session-manager`), classifiers
   for all 20 supported locales and target operating systems.
 - `.github/workflows/test.yml` GitHub Actions CI matrix:
-  ubuntu-latest + macos-latest + windows-latest × Python 3.10 / 3.11 /
-  3.12 / 3.13 (12 cells). Linux job installs `python3-tk` explicitly.
+  macos-latest + windows-latest × Python 3.10 / 3.11 / 3.12 / 3.13
+  (8 cells).
 - `scripts/diagnose_processes.py` for cross-platform detection
   diagnosis — walks `psutil.process_iter()` and reports every
   claude-named process plus what `_is_claude_process` decides.
@@ -89,6 +89,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Buttons/Checkbuttons; full sweep is in BACKLOG.
 
 ### Removed
+- **Linux/X11 backend dropped.** Project is now Windows + macOS only,
+  both as co-equal first-class targets. `switcher/backends/linux.py`,
+  the `wmctrl`/X11 code path, the Linux fallback in `_config_dir`, the
+  `ubuntu-latest` CI cells, the inert `.gitea/workflows/test.yml`, and
+  the Linux-related classifiers in `pyproject.toml` are all removed.
+  Running on Linux now raises `NotImplementedError` from `get_backend`
+  and `_config_dir` rather than silently degrading.
 - "Append last response → Scratchpad" tile-menu item and its supporting
   `App.append_to_scratchpad` and `ScratchpadDialog.append_block`.
 - "Sharing with…" tile-menu item, the `SharingPicker` and `BridgeDialog`

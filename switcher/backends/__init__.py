@@ -1,4 +1,5 @@
-"""Platform backend selection."""
+"""Platform backend selection. Windows and macOS are first-class peers;
+no other platforms are supported."""
 
 from __future__ import annotations
 
@@ -15,8 +16,9 @@ def get_backend() -> Backend:
     if sys.platform == "darwin":
         from switcher.backends.macos import MacOSBackend
         return MacOSBackend()
-    from switcher.backends.linux import LinuxBackend
-    return LinuxBackend()
+    raise NotImplementedError(
+        f"Unsupported platform: {sys.platform!r}. "
+        f"Claude Session Manager supports Windows and macOS.")
 
 
 __all__ = ["Backend", "get_backend"]

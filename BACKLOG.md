@@ -6,24 +6,16 @@ accumulating stale notes.
 
 ## Near-term
 
-- **Cross-platform support — Linux verification.** Package is split into
-  `switcher/backends/{windows,linux,macos}.py`. Windows is verified against
-  a live environment; the Linux backend (wmctrl/X11) is implemented but
-  **not yet tested on a real system**. Open work:
-  - Test on a real X11 session (install `wmctrl`, run app, verify focus).
-  - Test on Wayland (expected to degrade to no-op focus — confirm graceful
-    behavior). Add a Wayland-specific path via `gdbus` where available.
-
 - **Per-user terminal host override.** Launcher currently picks a sensible
-  default per platform (Windows Terminal → cmd fallback on Windows; first
-  of gnome-terminal/konsole/xfce4/x-terminal-emulator/xterm on Linux). Add
-  a user preference (global setting, not per-project) so folks who prefer
+  default per platform (Windows Terminal → cmd fallback on Windows; the
+  Mac AppleScript path uses Terminal.app via osascript). Add a user
+  preference (global setting, not per-project) so folks who prefer
   iTerm2, Alacritty, or PowerShell over the defaults can pin their choice.
   Likely a small dropdown in a new Preferences dialog; stored in
   projects.json under the top-level `preferences` key.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (238 tests, ~1.6s). Pure-logic UI helpers are covered; the Tk dialog/
+  (227 tests, ~1.6s). Pure-logic UI helpers are covered; the Tk dialog/
   Tile/App layer and the Windows backend remain deliberately uncovered —
   add them when cross-platform verification lands or via a guarded Tk-
   root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
@@ -46,17 +38,16 @@ accumulating stale notes.
   2. **Middle (recommended start)** — simple mode plus: on every "Focus
      window" and "Launch session here" action, also snap the target
      terminal to fill the opposite half of the screen. Uses the window
-     handle we already track. Cross-platform-friendly (three small
-     functions in each backend). Doesn't reserve desktop space, so other
-     maximized windows can still overlap if the user maximizes them.
+     handle we already track. Two small functions per backend. Doesn't
+     reserve desktop space, so other maximized windows can still overlap
+     if the user maximizes them.
 
   3. **Full** — register the switcher as a Windows AppBar
      (`SHAppBarMessage`) so the OS reserves a strip the way it does for
      the taskbar. Maximized windows automatically respect the reserve.
-     Windows-only; Linux's equivalent is `_NET_WM_STRUT_PARTIAL` on X11,
-     and macOS has no direct analog (would need NSWindow-level hacks).
-     About 200-300 LOC of Win32 on top, plus multi-monitor + DPI edge
-     cases.
+     Windows-only; macOS has no direct analog (would need NSWindow-level
+     hacks). About 200-300 LOC of Win32 on top, plus multi-monitor + DPI
+     edge cases.
 
   Open design questions:
     - Should per-tile Focus always re-snap the terminal, or only when
@@ -81,13 +72,6 @@ accumulating stale notes.
 
 - **EnumWindows caching.** A single `EnumWindows` per refresh cycle with a
   PID→hwnd map, instead of re-enumerating for every parent in the chain.
-
-- **Cache PID→window map per refresh on Linux.** macOS now uses a
-  psutil-only parent walk (no subprocess) — see
-  `switcher/backends/macos.py`. Linux still spawns `wmctrl -l -p` per
-  parent in the walk chain via `find_window_for_pid`. Call once per
-  refresh, parse into a `{pid: (handle, title)}` dict, reuse across
-  the parent walk.
 
 - **Multi-session grouping.** When a single cwd has ≥N sessions, consider
   collapsing into one tile with a count badge and a submenu. Current
@@ -150,13 +134,6 @@ accumulating stale notes.
 - **Windows EnumWindows caching.** A single `EnumWindows` per refresh
   cycle with a PID→hwnd map, instead of re-enumerating for every
   parent in the chain.
-
-- **(Optional) Enable Gitea Actions + register a runner.** Workflow file
-  `.gitea/workflows/test.yml` runs the pytest suite on Ubuntu on push.
-  Requires (a) Actions enabled in Gitea site admin settings (Gitea ≥ 1.19),
-  (b) at least one `act_runner` registered to the instance. Optional
-  because GitHub Actions is now wired up at `.github/workflows/test.yml`
-  and the pre-commit hook runs pytest locally on every commit.
 
 ## Deferred / parked
 

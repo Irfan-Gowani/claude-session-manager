@@ -12,9 +12,8 @@ By Irfan Gowani.
 
 ## Status
 
-Windows is the verified target. A Linux backend (X11 via `wmctrl`) is included
-but **hasn't been exercised against a live system yet** — bug reports welcome
-once you try it.
+Windows and macOS are co-equal first-class targets. Both are verified against
+live systems; both ship in every release.
 
 ## Features
 
@@ -107,22 +106,16 @@ cd claude_session_manager
 python -m venv .venv
 # Windows:
 .venv\Scripts\activate
-# Linux:
+# macOS:
 source .venv/bin/activate
 
 # Dependencies
-pip install psutil babel     # all platforms
+pip install psutil babel     # both platforms
 pip install pywin32          # Windows only
 
 # Run
 python claude_session_manager.py
 ```
-
-Platform notes:
-
-- **Linux:** Wayland focus is currently unsupported; X11 only. Install
-  `wmctrl` (`apt install wmctrl` / `dnf install wmctrl`) — without it, focus
-  becomes a no-op and the rest of the app degrades gracefully.
 
 ## Configuration
 
@@ -131,7 +124,7 @@ State lives under a per-user directory:
 | Platform | Path |
 |----------|------|
 | Windows  | `%APPDATA%\claude_session_manager\` |
-| Linux    | `$XDG_CONFIG_HOME/claude_session_manager/` (default `~/.config/claude_session_manager/`) |
+| macOS    | `~/Library/Application Support/claude_session_manager/` |
 
 If you previously ran a pre-release build that stored data under
 `claude_switcher/`, the app renames that directory to
@@ -166,7 +159,7 @@ pip install pytest
 python -m pytest
 ```
 
-The suite is 235 fast unit tests (~3 s). UI dialog/Tile/App classes and
+The suite is 227 fast unit tests (~3 s). UI dialog/Tile/App classes and
 the Windows backend remain intentionally uncovered — Tk integration is
 flaky and the Windows backend needs a live desktop session to exercise
 meaningfully. Pure-logic UI helpers (formatters, color-tier mappings) and
@@ -187,7 +180,6 @@ git config core.hooksPath .githooks
 See [BACKLOG.md](BACKLOG.md) for the live planned-work list and
 [BUGS.md](BUGS.md) for known un-fixed issues. Roadmap highlights:
 
-- Linux verification on a real X11 system.
 - Per-user terminal-host override (iTerm2, Alacritty, PowerShell, …).
 - Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-snap of
   the focused terminal into the remaining half.

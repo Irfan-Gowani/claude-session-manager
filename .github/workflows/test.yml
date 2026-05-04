@@ -15,7 +15,7 @@ jobs:
       # platform-specific issues clearly.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [macos-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
@@ -26,13 +26,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-
-      - name: Install Tk on Linux
-        # Ubuntu's default Python build doesn't include Tcl/Tk; without
-        # this, `import tkinter` fails. Mac and Windows ship Tk with
-        # their Python distributions.
-        if: runner.os == 'Linux'
-        run: sudo apt-get install -y python3-tk
 
       - name: Install project (with dev extras)
         run: |

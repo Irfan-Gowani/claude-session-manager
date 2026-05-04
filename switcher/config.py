@@ -63,8 +63,6 @@ def _config_dir() -> Path:
     Resolves to (under the per-platform base):
       - Windows:  %APPDATA%/claude_session_manager/
       - macOS:    ~/Library/Application Support/claude_session_manager/
-      - Linux:    $XDG_CONFIG_HOME/claude_session_manager/
-                  (default ~/.config/claude_session_manager/)
 
     On first call after upgrading from a build that used `claude_switcher/`
     as the directory name, automatically renames the legacy directory to
@@ -78,8 +76,9 @@ def _config_dir() -> Path:
     elif sys.platform == "darwin":
         base = Path.home() / "Library" / "Application Support"
     else:
-        base = Path(os.environ.get("XDG_CONFIG_HOME")
-                    or (Path.home() / ".config"))
+        raise NotImplementedError(
+            f"Unsupported platform: {sys.platform!r}. "
+            f"Claude Session Manager supports Windows and macOS.")
     new = base / "claude_session_manager"
     if not new.exists():
         legacy = base / "claude_switcher"

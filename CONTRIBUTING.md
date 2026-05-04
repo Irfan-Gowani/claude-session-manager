@@ -1,8 +1,7 @@
 # Contributing
 
 Thanks for your interest. This is a small solo project but contributions
-are welcome — especially translation refinements, Linux verification,
-and bug reports.
+are welcome — especially translation refinements and bug reports.
 
 ## Getting set up
 
@@ -13,7 +12,7 @@ cd claude_session_manager
 python -m venv .venv
 # Windows:
 .venv\Scripts\activate
-# Linux:
+# macOS:
 source .venv/bin/activate
 
 pip install -e ".[dev]"
@@ -69,7 +68,7 @@ See [TRANSLATIONS.md](TRANSLATIONS.md). The short version:
 ## Issue reports
 
 - Bug reports should include: what you did, what you expected, what
-  happened, your platform (Windows version / Linux distro), and the
+  happened, your platform (Windows version / macOS version), and the
   Python version.
 - A reproducible repro case is gold. If you can describe steps that
   consistently trigger the bug, that's most of the work.
