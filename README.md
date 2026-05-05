@@ -189,3 +189,9 @@ See [BACKLOG.md](BACKLOG.md) for the live planned-work list and
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+---
+
+Claude Session Manager is a community project and is not affiliated
+with, endorsed by, or sponsored by Anthropic. "Claude" is a trademark
+of Anthropic, PBC.

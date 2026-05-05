@@ -960,9 +960,13 @@ class TestProjectsConfigPersistence:
         cfg.set("E:/Projects/Foo", {"icon": "🚀"})
         content = json.loads(cfg.path.read_text(encoding="utf-8"))
         assert isinstance(content, dict)
-        assert len(content) == 1
+        # One project entry; reserved keys (schema_version, preferences)
+        # don't count toward the project count.
+        project_entries = {k: v for k, v in content.items()
+                           if k not in {"schema_version", "preferences"}}
+        assert len(project_entries) == 1
         # The stored entry must include all default keys plus overrides.
-        entry = next(iter(content.values()))
+        entry = next(iter(project_entries.values()))
         for field in DEFAULT_PREFS:
             assert field in entry
 
@@ -971,6 +975,88 @@ class TestProjectsConfigPersistence:
         leftovers = [p for p in tmp_path.iterdir()
                      if p.name.startswith(".projects-")]
         assert leftovers == []
+
+
+class TestProjectsConfigSchemaVersion:
+    """The on-disk schema version is the migration handshake — older
+    installs without it default to v1 (the current shape), and every
+    save writes the current version explicitly."""
+
+    def test_save_writes_schema_version(self, cfg):
+        cfg.set("E:/Projects/Foo", {"icon": "🚀"})
+        content = json.loads(cfg.path.read_text(encoding="utf-8"))
+        assert content.get("schema_version") == 1
+
+    def test_load_defaults_to_v1_for_legacy_payload(
+            self, tmp_path, monkeypatch):
+        """A pre-versioning projects.json (no schema_version key) is
+        treated as v1 — the current shape — so existing installs
+        upgrade silently without losing data."""
+        from session_manager.config import cwd_key
+        config_file = tmp_path / "projects.json"
+        key = cwd_key("E:/Projects/Foo")
+        config_file.write_text(
+            json.dumps({key: {"icon": "🚀"}}),
+            encoding="utf-8")
+        monkeypatch.setattr(
+            "session_manager.config._config_path", lambda: config_file
+        )
+        c = ProjectsConfig()
+        assert c.schema_version == 1
+        assert c.get("E:/Projects/Foo")["icon"] == "🚀"
+
+    def test_load_reads_explicit_schema_version(
+            self, tmp_path, monkeypatch):
+        from session_manager.config import cwd_key
+        config_file = tmp_path / "projects.json"
+        config_file.write_text(
+            json.dumps({
+                "schema_version": 1,
+                cwd_key("E:/Projects/Foo"): {"icon": "🚀"},
+            }),
+            encoding="utf-8")
+        monkeypatch.setattr(
+            "session_manager.config._config_path", lambda: config_file
+        )
+        c = ProjectsConfig()
+        assert c.schema_version == 1
+
+    def test_load_clamps_invalid_schema_version_to_v1(
+            self, tmp_path, monkeypatch):
+        """Garbage in the schema_version field (string, negative,
+        non-int) doesn't propagate — clamp to v1."""
+        from session_manager.config import cwd_key
+        config_file = tmp_path / "projects.json"
+        config_file.write_text(
+            json.dumps({
+                "schema_version": "not a number",
+                cwd_key("E:/Projects/Foo"): {"icon": "🚀"},
+            }),
+            encoding="utf-8")
+        monkeypatch.setattr(
+            "session_manager.config._config_path", lambda: config_file
+        )
+        c = ProjectsConfig()
+        assert c.schema_version == 1
+
+    def test_schema_version_does_not_become_a_project_entry(
+            self, tmp_path, monkeypatch):
+        """The schema_version key at the top level must not be parsed
+        as a project (its value is an int, not a dict, but be sure the
+        reserved-keys filter is doing its job)."""
+        from session_manager.config import cwd_key
+        config_file = tmp_path / "projects.json"
+        config_file.write_text(
+            json.dumps({
+                "schema_version": 1,
+                cwd_key("E:/Projects/Foo"): {"icon": "🚀"},
+            }),
+            encoding="utf-8")
+        monkeypatch.setattr(
+            "session_manager.config._config_path", lambda: config_file
+        )
+        c = ProjectsConfig()
+        assert "schema_version" not in c.keys()
 
 
 class TestResolveJsonlsForPids:

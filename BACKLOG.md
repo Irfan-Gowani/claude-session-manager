@@ -147,9 +147,11 @@ accumulating stale notes.
   Config shape (extend `projects.json` under a new top-level `hosts` key):
   ```
   [{"name": "build-box",
-    "ssh_target": "irfan@192.168.1.50",
+    "ssh_target": "user@192.0.2.50",
     "port": 22}, …]
   ```
+  (`192.0.2.50` is a [RFC 5737](https://datatracker.ietf.org/doc/html/rfc5737)
+  documentation-reserved address used as a placeholder.)
   Host names must be strictly validated before interpolation into the
   ssh command line — injection surface otherwise.
 

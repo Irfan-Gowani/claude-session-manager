@@ -99,14 +99,17 @@ def _label_fg(session: "Session") -> str:
 
 
 def _context_pct_color(pct: int) -> str:
-    """Color for the context-window % indicator. Four-tier palette."""
+    """Color for the context-window % indicator. Four-tier palette
+    aligned with the 60% / 75% context-budget heuristic — green
+    below 60 (safe for new work), amber 60–74 (wrap up small tasks),
+    red 75–99 (end soon), dark red at 100 (full)."""
     if pct >= 100:
         return "#991b1b"   # dark red — full
-    if pct >= 81:
-        return "#ef4444"   # red       — near full
+    if pct >= 76:
+        return "#ef4444"   # red       — end soon
     if pct >= 61:
-        return "#f59e0b"   # amber     — getting full
-    return "#10b981"       # green     — plenty of room
+        return "#f59e0b"   # amber     — wrap up small tasks
+    return "#10b981"       # green     — safe for new work
 
 
 def _activity_dot_color(state: str, active: bool, blink_on: bool) -> str:

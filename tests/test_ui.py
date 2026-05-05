@@ -191,17 +191,19 @@ class TestContextPctColor:
         # session_status clamps to 100 already, but be defensive.
         assert _context_pct_color(150) == "#991b1b"
 
-    def test_near_full_lower_bound(self):
-        assert _context_pct_color(81) == "#ef4444"
+    def test_end_soon_lower_bound(self):
+        # 60/75 budget: at 75% start ending the session.
+        assert _context_pct_color(76) == "#ef4444"
 
-    def test_near_full_upper_bound(self):
+    def test_end_soon_upper_bound(self):
         assert _context_pct_color(99) == "#ef4444"
 
-    def test_getting_full_lower_bound(self):
+    def test_wrap_up_lower_bound(self):
+        # 60/75 budget: above 60 means small-tasks-only.
         assert _context_pct_color(61) == "#f59e0b"
 
-    def test_getting_full_upper_bound(self):
-        assert _context_pct_color(80) == "#f59e0b"
+    def test_wrap_up_upper_bound(self):
+        assert _context_pct_color(75) == "#f59e0b"
 
     def test_plenty_zero(self):
         assert _context_pct_color(0) == "#10b981"

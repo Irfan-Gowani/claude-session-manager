@@ -638,8 +638,14 @@ def is_generic_cwd(cwd: str) -> bool:
 
 # Top-level keys in projects.json that are app-level state, not per-project
 # preferences. The 'preferences' object holds settings like UI locale and
-# (future) docking mode and terminal-host override.
-_RESERVED_KEYS: set[str] = {"preferences"}
+# (future) docking mode and terminal-host override. `schema_version` is
+# the migration handshake — older installs without it are treated as
+# version 1 (the current shape).
+_RESERVED_KEYS: set[str] = {"preferences", "schema_version"}
+
+# Current on-disk schema version for projects.json. Bump when fields are
+# added/removed/renamed in a way that needs migration on read.
+_SCHEMA_VERSION: int = 1
 
 
 class ProjectsConfig:
@@ -647,6 +653,7 @@ class ProjectsConfig:
         self.path = _config_path()
         self.data: dict[str, dict] = {}
         self.preferences: dict = {}
+        self.schema_version: int = _SCHEMA_VERSION
         self._load()
 
     def _load(self) -> None:
@@ -659,6 +666,12 @@ class ProjectsConfig:
         except json.JSONDecodeError:
             return
         if isinstance(loaded, dict):
+            # Older installs without an explicit version key are
+            # treated as v1 — the current shape. Future bumps would
+            # call a migration function here based on the read value.
+            ver = loaded.get("schema_version")
+            self.schema_version = (ver if isinstance(ver, int) and ver >= 1
+                                   else 1)
             prefs_obj = loaded.get("preferences")
             if isinstance(prefs_obj, dict):
                 self.preferences = dict(prefs_obj)
@@ -670,7 +683,7 @@ class ProjectsConfig:
 
     def save(self) -> None:
         # Atomic write: temp file in the same dir, then replace.
-        payload: dict = dict(self.data)
+        payload: dict = {"schema_version": _SCHEMA_VERSION, **self.data}
         if self.preferences:
             payload["preferences"] = self.preferences
         fd, tmp_path = tempfile.mkstemp(

@@ -33,6 +33,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   claude-named process plus what `_is_claude_process` decides.
 
 ### Changed
+- **Context-% color tiers aligned to the 60% / 75% budget heuristic.**
+  Threshold for the red "end soon" tier moved from 81→76; amber "wrap
+  up small tasks" tier now spans 61–75 (was 61–80). Green / dark-red
+  tiers unchanged. Surface clarification: green = safe for new work,
+  amber = wrap up, red = end soon, dark red = full.
+- **`projects.json` carries a `schema_version: 1` key.** Migration
+  handshake for future schema changes. Pre-versioning installs (no
+  key) are read as v1 silently — no data loss, no user action required.
 - `session_status` and `last_assistant_text` factored into
   `*_for_jsonl` variants so `scan_sessions` can resolve jsonls per
   project once and reuse the result.
@@ -97,10 +105,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Linux/X11 backend dropped.** Project is now Windows + macOS only,
   both as co-equal first-class targets. `session_manager/backends/linux.py`,
   the `wmctrl`/X11 code path, the Linux fallback in `_config_dir`, the
-  `ubuntu-latest` CI cells, the inert `.gitea/workflows/test.yml`, and
-  the Linux-related classifiers in `pyproject.toml` are all removed.
-  Running on Linux now raises `NotImplementedError` from `get_backend`
-  and `_config_dir` rather than silently degrading.
+  `ubuntu-latest` CI cells, and the Linux-related classifiers in
+  `pyproject.toml` are all removed. Running on Linux now raises
+  `NotImplementedError` from `get_backend` and `_config_dir` rather
+  than silently degrading.
 - "Append last response → Scratchpad" tile-menu item and its supporting
   `App.append_to_scratchpad` and `ScratchpadDialog.append_block`.
 - "Sharing with…" tile-menu item, the `SharingPicker` and `BridgeDialog`
