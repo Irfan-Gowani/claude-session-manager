@@ -783,7 +783,7 @@ class RemovedDialog(tk.Toplevel):
         canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
 
         body = tk.Frame(canvas, bg=BG)
-        body_window = canvas.create_window((0, 0), window=body, anchor=i18n.logical_anchor("nw"))
+        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
         body.bind(
             "<Configure>",
             lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
@@ -1030,7 +1030,7 @@ class ManageDialog(tk.Toplevel):
 
         self.body = tk.Frame(self.canvas, bg=BG)
         self._body_window = self.canvas.create_window(
-            (0, 0), window=self.body, anchor=i18n.logical_anchor("nw"))
+            (0, 0), window=self.body, anchor="nw")
         self.body.bind(
             "<Configure>",
             lambda _e: self.canvas.configure(
@@ -1422,7 +1422,7 @@ class App:
 
         self.list_frame = tk.Frame(self.canvas, bg=BG)
         self._list_window = self.canvas.create_window(
-            (0, 0), window=self.list_frame, anchor=i18n.logical_anchor("nw"))
+            (0, 0), window=self.list_frame, anchor="nw")
 
         self.list_frame.bind(
             "<Configure>",
