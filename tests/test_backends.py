@@ -1,4 +1,4 @@
-"""Tests for switcher.backends — abstract interface and the macOS backend.
+"""Tests for session_manager.backends — abstract interface and the macOS backend.
 
 Windows backend isn't exercised here because it imports pywin32 unconditionally,
 which only works on Windows. Those tests run platform-skipped below; they
@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from switcher.backends.base import Backend
+from session_manager.backends.base import Backend
 
 
 # ---- Backend base ---------------------------------------------------------
@@ -44,7 +44,7 @@ def _fake_run(stdout="", returncode=0):
 class TestMacOSBackend:
     @pytest.fixture
     def backend(self):
-        from switcher.backends.macos import MacOSBackend
+        from session_manager.backends.macos import MacOSBackend
         b = MacOSBackend()
         b.available = True
         return b
@@ -73,7 +73,7 @@ class TestMacOSBackend:
             return m
 
         monkeypatch.setattr(
-            "switcher.backends.macos.psutil.Process", factory)
+            "session_manager.backends.macos.psutil.Process", factory)
 
     def test_find_walks_parent_chain_to_terminal(self, backend, monkeypatch):
         """claude (cli) → zsh → Terminal.app — finder returns the
@@ -131,7 +131,7 @@ class TestMacOSBackend:
             333: ("Terminal", None),
         })
         run, calls = _fake_run()
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        monkeypatch.setattr("session_manager.backends.macos.subprocess.run", run)
         backend.focus_window(333)
         assert len(calls) == 1
         cmd = calls[0][0]
@@ -143,7 +143,7 @@ class TestMacOSBackend:
         self._stub_psutil(monkeypatch, {})  # NoSuchProcess
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.run",
+            "session_manager.backends.macos.subprocess.run",
             lambda *a, **k: calls.append(a))
         backend.focus_window(99999)
         assert calls == []
@@ -156,7 +156,7 @@ class TestMacOSBackend:
             42: ('Weird"App', None),
         })
         run, calls = _fake_run()
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        monkeypatch.setattr("session_manager.backends.macos.subprocess.run", run)
         backend.focus_window(42)
         script = calls[0][0][-1]
         # The embedded quote should be backslash-escaped.
@@ -171,7 +171,7 @@ class TestMacOSBackend:
             7: ('Bad\nApp\x00\tInject', None),
         })
         run, calls = _fake_run()
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        monkeypatch.setattr("session_manager.backends.macos.subprocess.run", run)
         backend.focus_window(7)
         script = calls[0][0][-1]
         # The newline / NUL / tab should be gone; only printable
@@ -190,19 +190,19 @@ class TestMacOSBackend:
             8: ("\n\t\x00", None),
         })
         run, calls = _fake_run()
-        monkeypatch.setattr("switcher.backends.macos.subprocess.run", run)
+        monkeypatch.setattr("session_manager.backends.macos.subprocess.run", run)
         backend.focus_window(8)
         assert calls == []
 
     def test_unavailable_is_noop(self, monkeypatch):
         """When `osascript` isn't on PATH, focus_window does nothing.
         find_window_for_pid still uses psutil and is unaffected."""
-        from switcher.backends.macos import MacOSBackend
+        from session_manager.backends.macos import MacOSBackend
         b = MacOSBackend()
         b.available = False
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.run",
+            "session_manager.backends.macos.subprocess.run",
             lambda *a, **k: calls.append(a) or SimpleNamespace(
                 stdout="", returncode=0))
         b.focus_window(1)
@@ -212,7 +212,7 @@ class TestMacOSBackend:
                                                       monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.Popen",
+            "session_manager.backends.macos.subprocess.Popen",
             lambda cmd, **kw: calls.append(cmd) or MagicMock())
         backend.spawn_terminal("/Users/u/Projects/Foo")
         assert len(calls) == 1
@@ -226,7 +226,7 @@ class TestMacOSBackend:
                                                      monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.Popen",
+            "session_manager.backends.macos.subprocess.Popen",
             lambda cmd, **kw: calls.append(cmd) or MagicMock())
         # A cwd containing a double-quote should be escaped in the script.
         backend.spawn_terminal('/tmp/weird"dir')
@@ -238,7 +238,7 @@ class TestMacOSBackend:
     def test_spawn_terminal_empty_cwd_noop(self, backend, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.Popen",
+            "session_manager.backends.macos.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         backend.spawn_terminal("")
         assert calls == []
@@ -246,7 +246,7 @@ class TestMacOSBackend:
     def test_spawn_terminal_passes_args_in_script(self, backend, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.Popen",
+            "session_manager.backends.macos.subprocess.Popen",
             lambda cmd, **kw: calls.append(cmd) or MagicMock())
         backend.spawn_terminal("/Users/u/p", args=("claude", "--resume"))
         script = calls[0][-1]
@@ -257,7 +257,7 @@ class TestMacOSBackend:
         """args=() → the AppleScript just cd's, no trailing && <cmd>."""
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.macos.subprocess.Popen",
+            "session_manager.backends.macos.subprocess.Popen",
             lambda cmd, **kw: calls.append(cmd) or MagicMock())
         backend.spawn_terminal("/Users/u/p", args=())
         script = calls[0][-1]
@@ -276,7 +276,7 @@ class TestWindowsBackend:
 
     @pytest.fixture
     def backend(self):
-        from switcher.backends.windows import WindowsBackend
+        from session_manager.backends.windows import WindowsBackend
         return WindowsBackend()
 
     def test_spawn_terminal_fallback_uses_start_with_d_flag(
@@ -285,11 +285,11 @@ class TestWindowsBackend:
         rather than a nested `cd /d "path" && claude`, which mis-parses."""
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.windows.subprocess.Popen",
+            "session_manager.backends.windows.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         # Force no wt.exe available.
         monkeypatch.setattr(
-            "switcher.backends.windows.shutil.which", lambda _n: None)
+            "session_manager.backends.windows.shutil.which", lambda _n: None)
         monkeypatch.setenv("LOCALAPPDATA", "C:/nonexistent")
 
         backend.spawn_terminal(r"E:\Projects\Test")
@@ -312,10 +312,10 @@ class TestWindowsBackend:
             self, backend, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.windows.subprocess.Popen",
+            "session_manager.backends.windows.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         monkeypatch.setattr(
-            "switcher.backends.windows.shutil.which", lambda _n: None)
+            "session_manager.backends.windows.shutil.which", lambda _n: None)
         monkeypatch.setenv("LOCALAPPDATA", "C:/nonexistent")
 
         backend.spawn_terminal("E:/Projects/Test")
@@ -329,10 +329,10 @@ class TestWindowsBackend:
         (tmp_path / "wt.exe").write_text("")
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.windows.subprocess.Popen",
+            "session_manager.backends.windows.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         monkeypatch.setattr(
-            "switcher.backends.windows.shutil.which",
+            "session_manager.backends.windows.shutil.which",
             lambda n: fake_wt if n == "wt.exe" else None)
 
         backend.spawn_terminal(r"E:\Projects\Test")
@@ -349,7 +349,7 @@ class TestWindowsBackend:
     def test_spawn_terminal_empty_cwd_noop(self, backend, monkeypatch):
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.windows.subprocess.Popen",
+            "session_manager.backends.windows.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         backend.spawn_terminal("")
         assert calls == []
@@ -359,10 +359,10 @@ class TestWindowsBackend:
         """args=() → cmd /k with nothing after (opens cmd in cwd)."""
         calls = []
         monkeypatch.setattr(
-            "switcher.backends.windows.subprocess.Popen",
+            "session_manager.backends.windows.subprocess.Popen",
             lambda *a, **k: calls.append(a) or MagicMock())
         monkeypatch.setattr(
-            "switcher.backends.windows.shutil.which", lambda _n: None)
+            "session_manager.backends.windows.shutil.which", lambda _n: None)
         monkeypatch.setenv("LOCALAPPDATA", "C:/nonexistent")
 
         backend.spawn_terminal(r"E:\Projects\Test", args=())
@@ -373,7 +373,7 @@ class TestWindowsBackend:
 
 class TestGetBackend:
     def test_returns_backend_instance(self):
-        from switcher.backends import get_backend
+        from session_manager.backends import get_backend
         # Only Win + Mac are supported. Other platforms raise.
         if sys.platform not in ("win32", "darwin"):
             with pytest.raises(NotImplementedError):
@@ -383,7 +383,7 @@ class TestGetBackend:
         assert isinstance(b, Backend)
 
     def test_platform_matches(self):
-        from switcher.backends import get_backend
+        from session_manager.backends import get_backend
         if sys.platform == "win32":
             assert get_backend().platform_name == "windows"
         elif sys.platform == "darwin":

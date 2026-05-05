@@ -1,10 +1,10 @@
-"""Tests for switcher.config — cwd_key and ProjectsConfig."""
+"""Tests for session_manager.config — cwd_key and ProjectsConfig."""
 
 import json
 import os
 from datetime import datetime, timedelta, timezone
 
-from switcher.config import (
+from session_manager.config import (
     DEFAULT_PREFS, ProjectsConfig, activity_state, context_percent,
     cwd_key, has_claude_sessions, is_generic_cwd,
     load_scratchpad, resolve_jsonls_for_pids, save_scratchpad,
@@ -39,7 +39,7 @@ class TestCwdKey:
 class TestHasClaudeSessions:
     def _stub_home(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "switcher.config.Path.home",
+            "session_manager.config.Path.home",
             classmethod(lambda cls: tmp_path))
 
     def test_empty_cwd(self):
@@ -83,11 +83,11 @@ class TestHasClaudeSessions:
 class TestContextPercent:
     def _stub_home(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "switcher.config.Path.home",
+            "session_manager.config.Path.home",
             classmethod(lambda cls: tmp_path))
         # Clear the mtime cache between tests so earlier runs don't mask
         # a real re-read.
-        import switcher.config as cfg_mod
+        import session_manager.config as cfg_mod
         cfg_mod._context_cache.clear()
 
     def _write_jsonl(self, path, usage, model="claude-opus-4-7"):
@@ -337,9 +337,9 @@ class TestContextPercent:
 class TestActivityState:
     def _stub_home(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "switcher.config.Path.home",
+            "session_manager.config.Path.home",
             classmethod(lambda cls: tmp_path))
-        import switcher.config as cfg_mod
+        import session_manager.config as cfg_mod
         cfg_mod._context_cache.clear()
 
     def _write(self, path, stop_reason, model="claude-opus-4-7"):
@@ -559,14 +559,14 @@ class TestActivityState:
 class TestScratchpad:
     def test_load_empty_when_file_missing(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "switcher.config._scratchpad_path",
+            "session_manager.config._scratchpad_path",
             lambda: tmp_path / "scratchpad.md")
         assert load_scratchpad() == ""
 
     def test_save_then_load_roundtrip(self, tmp_path, monkeypatch):
         path = tmp_path / "scratchpad.md"
         monkeypatch.setattr(
-            "switcher.config._scratchpad_path", lambda: path)
+            "session_manager.config._scratchpad_path", lambda: path)
         save_scratchpad("line one\nline two\n")
         assert load_scratchpad() == "line one\nline two\n"
         # Overwrite.
@@ -576,7 +576,7 @@ class TestScratchpad:
     def test_save_is_atomic_no_tempfile_leftover(self, tmp_path,
                                                   monkeypatch):
         monkeypatch.setattr(
-            "switcher.config._scratchpad_path",
+            "session_manager.config._scratchpad_path",
             lambda: tmp_path / "scratchpad.md")
         save_scratchpad("x")
         leftovers = [p for p in tmp_path.iterdir()
@@ -668,7 +668,7 @@ class TestProjectsConfigBasics:
         legacy = {stored_key: {"icon": "🚀"}}
         config_file.write_text(json.dumps(legacy), encoding="utf-8")
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         c = ProjectsConfig()
         assert c.get("E:/Projects/Legacy")["cwd"] == ""  # before touch
         c.touch("E:/Projects/Legacy")
@@ -731,7 +731,7 @@ class TestProjectsConfigBasics:
     def test_touch_preserves_first_seen_on_subsequent_sightings(self, cfg,
                                                                  monkeypatch):
         # Freeze time to capture the original first_seen.
-        import switcher.config as cfg_mod
+        import session_manager.config as cfg_mod
         t1 = "2026-04-20T10:00:00-07:00"
         t2 = "2026-04-21T14:30:00-07:00"
         monkeypatch.setattr(cfg_mod, "_now_iso", lambda: t1)
@@ -747,7 +747,7 @@ class TestProjectsConfigBasics:
     def test_last_active_save_is_coalesced(self, cfg, monkeypatch):
         """last_active updates in memory every touch but only writes to disk
         after the coalesce interval to avoid churning the file."""
-        import switcher.config as cfg_mod
+        import session_manager.config as cfg_mod
         base = datetime(2026, 4, 21, 10, 0, 0,
                         tzinfo=timezone.utc).astimezone()
         # Sequence of instants: original, +5s, +65s.
@@ -791,9 +791,9 @@ class TestProjectsConfigRemovedLog:
         config_file = tmp_path / "projects.json"
         removed_file = tmp_path / "removed.jsonl"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         monkeypatch.setattr(
-            "switcher.config._removed_log_path", lambda: removed_file)
+            "session_manager.config._removed_log_path", lambda: removed_file)
 
         c = ProjectsConfig()
         c.set("E:/Projects/Foo",
@@ -817,9 +817,9 @@ class TestProjectsConfigRemovedLog:
         removed_file = tmp_path / "removed.jsonl"
         config_file = tmp_path / "projects.json"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         monkeypatch.setattr(
-            "switcher.config._removed_log_path", lambda: removed_file)
+            "session_manager.config._removed_log_path", lambda: removed_file)
         import json
         removed_file.write_text(
             json.dumps({"key": "a", "removed_at": "2026-01-01"}) + "\n" +
@@ -834,9 +834,9 @@ class TestProjectsConfigRemovedLog:
         removed_file = tmp_path / "removed.jsonl"
         config_file = tmp_path / "projects.json"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         monkeypatch.setattr(
-            "switcher.config._removed_log_path", lambda: removed_file)
+            "session_manager.config._removed_log_path", lambda: removed_file)
         import json
         removed_file.write_text(
             json.dumps({"key": "a"}) + "\n"
@@ -852,9 +852,9 @@ class TestProjectsConfigRemovedLog:
     def test_load_removed_missing_file(self, tmp_path, monkeypatch):
         config_file = tmp_path / "projects.json"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         monkeypatch.setattr(
-            "switcher.config._removed_log_path",
+            "session_manager.config._removed_log_path",
             lambda: tmp_path / "does-not-exist.jsonl")
         c = ProjectsConfig()
         assert c.load_removed() == []
@@ -881,14 +881,14 @@ class TestProjectsConfigRemovedLog:
         config_file = tmp_path / "projects.json"
         removed_file = tmp_path / "removed.jsonl"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file)
+            "session_manager.config._config_path", lambda: config_file)
         monkeypatch.setattr(
-            "switcher.config._removed_log_path", lambda: removed_file)
+            "session_manager.config._removed_log_path", lambda: removed_file)
 
         # Shrink the cap for the test so we don't have to write 500+
         # records to exercise it.
         monkeypatch.setattr(
-            "switcher.config.ProjectsConfig._REMOVED_LOG_CAP", 3)
+            "session_manager.config.ProjectsConfig._REMOVED_LOG_CAP", 3)
 
         c = ProjectsConfig()
         # Add and remove 5 entries — should leave only the last 3 in
@@ -913,7 +913,7 @@ class TestProjectsConfigPersistence:
     def test_roundtrip_across_instances(self, tmp_path, monkeypatch):
         config_file = tmp_path / "projects.json"
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file
+            "session_manager.config._config_path", lambda: config_file
         )
         c1 = ProjectsConfig()
         c1.set("E:/Projects/Foo", {"icon": "🚀", "pinned": True})
@@ -927,7 +927,7 @@ class TestProjectsConfigPersistence:
         config_file = tmp_path / "projects.json"
         config_file.write_text("not json at all", encoding="utf-8")
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file
+            "session_manager.config._config_path", lambda: config_file
         )
         # Should not raise; starts empty.
         c = ProjectsConfig()
@@ -937,7 +937,7 @@ class TestProjectsConfigPersistence:
         config_file = tmp_path / "projects.json"
         config_file.write_text("[1, 2, 3]", encoding="utf-8")
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file
+            "session_manager.config._config_path", lambda: config_file
         )
         c = ProjectsConfig()
         assert c.keys() == []
@@ -950,7 +950,7 @@ class TestProjectsConfigPersistence:
         }
         config_file.write_text(json.dumps(payload), encoding="utf-8")
         monkeypatch.setattr(
-            "switcher.config._config_path", lambda: config_file
+            "session_manager.config._config_path", lambda: config_file
         )
         c = ProjectsConfig()
         assert "valid/path" in c.keys()
@@ -984,7 +984,7 @@ class TestResolveJsonlsForPids:
 
     def _stub_home(self, tmp_path, monkeypatch):
         monkeypatch.setattr(
-            "switcher.config.Path.home",
+            "session_manager.config.Path.home",
             classmethod(lambda cls: tmp_path))
 
     def _empty_jsonl(self, path):
@@ -1167,11 +1167,11 @@ class TestConfigDirMigration:
 
     def _stub_win32(self, tmp_path, monkeypatch):
         """Make `_config_dir()` resolve under `tmp_path` as if Windows."""
-        monkeypatch.setattr("switcher.config.sys.platform", "win32")
+        monkeypatch.setattr("session_manager.config.sys.platform", "win32")
         monkeypatch.setenv("APPDATA", str(tmp_path))
 
     def test_first_run_creates_new_dir(self, tmp_path, monkeypatch):
-        from switcher.config import _config_dir
+        from session_manager.config import _config_dir
         self._stub_win32(tmp_path, monkeypatch)
         out = _config_dir()
         assert out == tmp_path / "claude_session_manager"
@@ -1180,7 +1180,7 @@ class TestConfigDirMigration:
     def test_legacy_only_renames_to_new(self, tmp_path, monkeypatch):
         """Legacy `claude_switcher/` exists, new dir doesn't —
         rename in place so contents carry over."""
-        from switcher.config import _config_dir
+        from session_manager.config import _config_dir
         self._stub_win32(tmp_path, monkeypatch)
         legacy = tmp_path / "claude_switcher"
         legacy.mkdir()
@@ -1206,7 +1206,7 @@ class TestConfigDirMigration:
     def test_both_exist_no_migration(self, tmp_path, monkeypatch):
         """If new dir already exists, leave legacy alone — don't merge,
         don't overwrite. Defensive default."""
-        from switcher.config import _config_dir
+        from session_manager.config import _config_dir
         self._stub_win32(tmp_path, monkeypatch)
         legacy = tmp_path / "claude_switcher"
         legacy.mkdir()
@@ -1230,7 +1230,7 @@ class TestConfigDirMigration:
     def test_legacy_is_a_file_is_ignored(self, tmp_path, monkeypatch):
         """Defensive: if `claude_switcher` exists but as a file (not a
         dir — unusual but possible), don't try to rename it."""
-        from switcher.config import _config_dir
+        from session_manager.config import _config_dir
         self._stub_win32(tmp_path, monkeypatch)
         # Place a regular file named "claude_switcher" — _config_dir
         # should leave it alone.

@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from switcher.config import DEFAULT_PREFS, ProjectsConfig
+from session_manager.config import DEFAULT_PREFS, ProjectsConfig
 
 
 @pytest.fixture
@@ -12,7 +12,7 @@ def cfg(tmp_path, monkeypatch):
     """A ProjectsConfig backed by a per-test temp JSON file."""
     config_file = tmp_path / "projects.json"
     monkeypatch.setattr(
-        "switcher.config._config_path", lambda: config_file
+        "session_manager.config._config_path", lambda: config_file
     )
     return ProjectsConfig()
 

@@ -1,11 +1,11 @@
-"""Tests for switcher.detection — process matching, Session, scan."""
+"""Tests for session_manager.detection — process matching, Session, scan."""
 
 import os
 
 import pytest
 
-from switcher.config import DEFAULT_PREFS
-from switcher.detection import (
+from session_manager.config import DEFAULT_PREFS
+from session_manager.detection import (
     Session, _is_claude_process, scan_sessions, session_key,
 )
 
@@ -42,7 +42,7 @@ class TestIsClaudeProcess:
 
     def test_python_running_claude_session_manager_not_matched(
             self, make_proc):
-        """Regression: the switcher itself mentions 'claude' in argv."""
+        """Regression: the session_manager itself mentions 'claude' in argv."""
         p = make_proc(111, "python.exe",
                       ["python", "claude_session_manager.py"])
         assert _is_claude_process(p) is False
@@ -208,7 +208,7 @@ class FakeBackend:
 
 def _mock_process_iter(monkeypatch, procs):
     monkeypatch.setattr(
-        "switcher.detection.psutil.process_iter",
+        "session_manager.detection.psutil.process_iter",
         lambda attrs=None: list(procs),
     )
 
@@ -220,7 +220,7 @@ class TestWindowForProcess:
 
     def test_darwin_skips_parent_walk(self, make_proc):
         """On macOS, single direct lookup; parent() must not be called."""
-        from switcher.detection import _window_for_process
+        from session_manager.detection import _window_for_process
         proc = make_proc(39492, "claude", ["claude"])
         # parent() raising would propagate; the Darwin path should never
         # call it, so configure a side_effect that fails the test if it
@@ -236,7 +236,7 @@ class TestWindowForProcess:
     def test_non_darwin_walks_parent_chain(self, make_proc):
         """On every other platform, walks ancestors until a window is
         found or the chain is exhausted."""
-        from switcher.detection import _window_for_process
+        from session_manager.detection import _window_for_process
         grandparent = make_proc(10, "wt.exe", [], parent=None)
         parent = make_proc(20, "node.exe", [], parent=grandparent)
         proc = make_proc(30, "node.exe", [], parent=parent)

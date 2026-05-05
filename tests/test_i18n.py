@@ -1,4 +1,4 @@
-"""Tests for switcher.i18n — translation/registry helpers and locale-aware
+"""Tests for session_manager.i18n — translation/registry helpers and locale-aware
 formatters. Each test resets module state via _reset_for_tests so they're
 order-independent."""
 
@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from switcher import i18n
+from session_manager import i18n
 
 
 @pytest.fixture(autouse=True)

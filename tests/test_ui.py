@@ -1,4 +1,4 @@
-"""Tests for switcher.ui pure-logic helpers.
+"""Tests for session_manager.ui pure-logic helpers.
 
 These cover formatting and color-mapping functions that don't require a Tk
 root. The Tile/dialog/App classes themselves remain uncovered here — they
@@ -12,9 +12,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from switcher import i18n
-from switcher.detection import Session
-from switcher.ui import (
+from session_manager import i18n
+from session_manager.detection import Session
+from session_manager.ui import (
     FG_DORMANT, FG_HIDDEN, FG_RUNNING, FG_WINDOWLESS,
     _activity_dot_color, _context_pct_color,
     _fmt_ago, _fmt_date, _label_fg,
