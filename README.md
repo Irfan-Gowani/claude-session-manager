@@ -1,53 +1,95 @@
 # Claude Session Manager
 
-A small Tkinter desktop app that watches your running [Claude Code](https://www.anthropic.com/claude-code)
-sessions and gives you one place to focus, launch, resume, and kill them.
-One color-coded tile per project working directory, with per-project
-preferences (icon, label, color, pin, hide, note) and live activity
-indicators (working / done / awaiting Yes-No prompt). Optional fit-to-list
-window sizing, a persistent scratchpad, and a Manage dialog with a 20-language
-locale picker that switches the UI in place.
+> One place to focus, launch, resume, and orchestrate every running
+> [Claude Code](https://www.anthropic.com/claude-code) session across
+> all your projects — with a 20-language UI that switches in place.
 
-By Irfan Gowani.
+![Claude Session Manager — seven project tiles showing live activity states and context-window percentages](assets/hero.png)
 
-## Status
+By Irfan Gowani · Apache License 2.0 · Windows + macOS, both verified
+against live systems.
 
-Windows and macOS are co-equal first-class targets. Both are verified against
-live systems; both ship in every release.
+---
 
-## Features
+## Why this exists
 
-- **Live session list.** Auto-refreshes every 2.5 s. Each tile shows the
-  project name, pid, an activity-state dot (orange = working, green = done,
-  red blink = waiting on a Yes/No prompt), and an approximate context-window
-  percentage with a four-tier color palette. When two sessions share a
-  project folder, each tile reports its own context % — even when one
-  session's per-pid metadata file has gone stale after a `/clear`.
-- **Localized UI in 20 languages**, with **live in-app switching** — see
-  the dedicated [Internationalization](#internationalization) section
-  below.
-- **Fit height.** Optional checkbox that resizes the window vertically so
-  every tile is visible without scrolling, capped at the monitor's work
-  area.
-- **Per-project preferences.** Icon, label, color, pin to top, hide, note —
-  saved per cwd and persisted across runs.
-- **+ Add folder.** Register a project that isn't currently running, with an
-  optional auto-launch prompt.
-- **Manage / Removed.** Browse every project the app has ever seen; remove
-  entries (logged to `removed.jsonl` so removals are recoverable).
-- **Per-tile actions** (right-click): focus the terminal, launch another
-  session, resume a previous session, open a plain terminal in the cwd, open
-  the folder in your file manager, copy the path, edit prefs, pin/hide.
-- **Scratchpad.** A persistent plain-text notebook, auto-saved on every
-  edit. Type freely; "Copy all" sends the contents to your clipboard.
-- **Kill orphan.** When a Claude process is still running but its terminal is
-  gone, you can terminate it from the tile's context menu.
+If you use Claude Code seriously, you end up with several sessions
+running at once — one in each project you're touching, sometimes more
+than one in a single project. Without this tool, each session lives in
+its own terminal window, and switching between them means hunting
+through your taskbar. Re-launching the project you worked on yesterday
+means remembering its path. Knowing how close any given session is to
+running out of context means inspecting each one by hand.
+
+Claude Session Manager surfaces all of that on one screen: every
+running session as a color-coded tile, every project you've ever
+worked in (running or not) as a re-launchable entry, and the
+context-window percentage of each live session at a glance. Multi-
+session aware, so two sessions in the same project don't alias to the
+same percentage reading. Twenty-locale UI with live in-place language
+switching, because i18n is a first-class feature of this project, not
+an afterthought.
+
+The mental model behind the design is sketched in
+[*Vibe coding Claude Code: process for shipping real software*](https://www.linkedin.com/pulse/vibe-coding-claude-code-process-shipping-real-software-irfan-gowani-7zndf/)
+— particularly the 60/75% context-budget heuristic that drives the
+color-coded thresholds described below.
+
+## Install
+
+```bash
+git clone https://github.com/Irfan-Gowani/claude-session-manager.git
+cd claude-session-manager
+
+# (Recommended) virtualenv
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS:
+source .venv/bin/activate
+
+# Editable install with dev extras (pulls deps from pyproject.toml)
+pip install -e ".[dev]"
+
+# Run
+python claude_session_manager.py
+```
+
+Requires Python 3.10+. Dependencies pulled automatically: `psutil`,
+`babel`, plus `pywin32` on Windows.
+
+## Headline features
+
+- **Live session list, multi-session aware.** Each tile shows the
+  project name, pid, an activity-state dot (orange = working, green
+  = done, red blink = awaiting Yes/No prompt). When two sessions
+  share a project folder, each tile reports its own state — no
+  aliasing.
+- **Context budget at a glance.** Surfaces the 60% / 75% context
+  budget across every running session. Color-coded thresholds
+  (green / amber / red / dark red) tell you which sessions are safe
+  for new work, which should wrap up small tasks, and which to end
+  before they hit the limit.
+- **Localized UI in 20 languages with live switching.** Open Manage
+  → Language and the entire UI re-translates in place — no app
+  restart, no flicker. Includes RTL locales (Arabic, Urdu, Farsi)
+  with direction-aware layout.
+- **Persistent project memory.** Run Claude in a folder once; it
+  shows up as a dormant tile forever, ready to re-launch. Per-
+  project icon, label, color, pin, hide, and note all persist
+  across runs.
+- **Per-tile actions** (right-click): focus the terminal, launch
+  another session, resume a previous session, open a plain terminal
+  in the cwd, open the folder in your file manager, copy the path,
+  edit prefs, kill orphan.
+
+For the full feature list, architecture sketch, and reviewer-oriented
+weak-spot accounting, see [OVERVIEW.md](OVERVIEW.md).
 
 ## Internationalization
 
 i18n is a first-class concern in this project, intended as a
-reference-quality reference example of localized UI in a
-desktop Python app.
+reference-quality example of localized UI in a desktop Python app.
 
 **Twenty supported languages**, displayed in their native script in
 the language picker:
@@ -89,34 +131,6 @@ remainder. The Tier-3 pass is a machine-translated starting point —
 native-speaker refinements via PR are very welcome. See
 [TRANSLATIONS.md](TRANSLATIONS.md) for the contributor flow.
 
-## Requirements
-
-- Python 3.10 or newer
-- `psutil` (all platforms)
-- `pywin32` (Windows only — `win32api`, `win32gui`, `win32process`, `win32con`)
-- `babel` (locale-aware date/number formatting and translation catalogs)
-
-## Install
-
-```bash
-git clone <repo-url> claude_session_manager
-cd claude_session_manager
-
-# (Recommended) virtualenv
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS:
-source .venv/bin/activate
-
-# Dependencies
-pip install psutil babel     # both platforms
-pip install pywin32          # Windows only
-
-# Run
-python claude_session_manager.py
-```
-
 ## Configuration
 
 State lives under a per-user directory:
@@ -134,8 +148,8 @@ action required on your end.
 
 Files:
 
-- `projects.json` — per-project preferences (atomic writes; safe across
-  crashes).
+- `projects.json` — per-project preferences (atomic writes; safe
+  across crashes).
 - `removed.jsonl` — append-only log of projects you've removed via
   Manage… → Remove. Browsable via Manage… → Removed entries.
 - `scratchpad.md` — scratchpad contents.
@@ -149,8 +163,8 @@ The UI is mouse-first. The keyboard bindings that exist:
 - `Esc` — close any open dialog.
 - `Return` — save the Edit dialog.
 
-Broader keyboard accessibility (Tab-focusable tiles, `Return` to focus a
-terminal, a key for the context menu) is on the roadmap.
+Broader keyboard accessibility (Tab-focusable tiles, `Return` to focus
+a terminal, a key for the context menu) is on the roadmap.
 
 ## Tests
 
@@ -159,15 +173,15 @@ pip install pytest
 python -m pytest
 ```
 
-The suite is 232 fast unit tests (~3 s). UI dialog/Tile/App classes and
-the Windows backend remain intentionally uncovered — Tk integration is
-flaky and the Windows backend needs a live desktop session to exercise
-meaningfully. Pure-logic UI helpers (formatters, color-tier mappings) and
-the i18n module (translation, plurals, locale-aware formatters, the
-widget retranslation registry) are covered.
+The suite is 232 fast unit tests (~3 s). UI dialog/Tile/App classes
+and the Windows backend remain intentionally uncovered — Tk integration
+is flaky and the Windows backend needs a live desktop session to
+exercise meaningfully. Pure-logic UI helpers (formatters, color-tier
+mappings) and the i18n module (translation, plurals, locale-aware
+formatters, the widget retranslation registry) are covered.
 
-A pre-commit hook runs the suite before every commit. To enable it on a
-fresh clone:
+A pre-commit hook runs the suite before every commit. To enable it on
+a fresh clone:
 
 ```bash
 git config core.hooksPath .githooks
@@ -178,13 +192,21 @@ git config core.hooksPath .githooks
 ## Roadmap
 
 See [BACKLOG.md](BACKLOG.md) for the live planned-work list and
-[BUGS.md](BUGS.md) for known un-fixed issues. Roadmap highlights:
+[BUGS.md](BUGS.md) for known issues. Roadmap highlights:
 
 - Per-user terminal-host override (iTerm2, Alacritty, PowerShell, …).
-- Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-snap of
-  the focused terminal into the remaining half.
+- Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-snap
+  of the focused terminal into the remaining half.
 - More UI test coverage as the layer matures.
-- Networked sessions over SSH (parked, full design notes in BACKLOG.md).
+- Networked sessions over SSH (parked; design notes in BACKLOG.md).
+
+## Contributing
+
+Bug reports, feature ideas, and translation refinements all welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup and PR
+guidelines, [TRANSLATIONS.md](TRANSLATIONS.md) for the translator
+contributor flow, [SECURITY.md](SECURITY.md) for vulnerability
+reports, and the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
