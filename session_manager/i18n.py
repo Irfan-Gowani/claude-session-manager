@@ -382,15 +382,36 @@ def _on_direction_change() -> None:
 
 # ---- translation helpers --------------------------------------------------
 
+# U+200F RIGHT-TO-LEFT MARK. Prepended to translated strings in RTL locales
+# so Tk widgets that don't natively apply the BIDI algorithm (Label,
+# Checkbutton on Windows in particular) get an explicit paragraph-base-
+# direction signal. The mark is zero-width and invisible; it has no
+# effect in LTR contexts because we only prepend in RTL.
+_RLM = "‏"
+
+
+def _maybe_rlm(s: str) -> str:
+    """Return `s` with a leading RLM prefix when the active locale is
+    RTL, otherwise unchanged. Empty strings pass through.
+
+    This is the single chokepoint for forcing BIDI base direction;
+    every other translation helper flows through `_()` or `ngettext()`,
+    so applying the prefix here covers configure_tr / title_tr / t / tn
+    automatically."""
+    if s and text_direction() == "rtl":
+        return _RLM + s
+    return s
+
+
 def _(key: str) -> str:
     """Translate a static key via the current catalog. No formatting."""
-    return _translation.gettext(key)
+    return _maybe_rlm(_translation.gettext(key))
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:
     """Plural-aware translation. Falls through to singular/plural choice
     by English rules (n == 1) when no catalog is loaded."""
-    return _translation.ngettext(singular, plural, n)
+    return _maybe_rlm(_translation.ngettext(singular, plural, n))
 
 
 def t(key: str, **fmt_args) -> str:
