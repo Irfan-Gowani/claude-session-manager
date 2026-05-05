@@ -216,6 +216,70 @@ def text_direction() -> str:
         return "ltr"
 
 
+# ---- direction-aware layout helpers --------------------------------------
+#
+# These map "logical" side / anchor / justify values to the "physical"
+# values Tk expects, based on the current locale's text direction.
+# In an LTR locale they pass through unchanged; in RTL they swap the
+# direction-sensitive axis ("left"/"right", "w"/"e", "nw"/"ne", "sw"/"se").
+# Direction-neutral values ("top", "bottom", "center", "n", "s") are
+# always passthrough.
+#
+# Use these in `pack(side=...)`, widget creation `anchor=...`, and
+# `justify=...` arguments anywhere the visual position should mirror
+# the locale's reading direction. Vertical positioning ("top"/"bottom")
+# does not flip and stays as-is.
+
+_SIDE_RTL_FLIP: dict[str, str] = {"left": "right", "right": "left"}
+
+_ANCHOR_RTL_FLIP: dict[str, str] = {
+    "w": "e", "e": "w",
+    "nw": "ne", "ne": "nw",
+    "sw": "se", "se": "sw",
+}
+
+_JUSTIFY_RTL_FLIP: dict[str, str] = {"left": "right", "right": "left"}
+
+
+def logical_side(physical: str) -> str:
+    """Resolve a `pack(side=...)` value for the current locale's
+    text direction.
+
+    LTR locales pass through unchanged. RTL locales swap "left" and
+    "right". "top"/"bottom" and any unrecognized value pass through
+    as-is.
+    """
+    if text_direction() == "rtl" and physical in _SIDE_RTL_FLIP:
+        return _SIDE_RTL_FLIP[physical]
+    return physical
+
+
+def logical_anchor(physical: str) -> str:
+    """Resolve a Tk `anchor=...` value for the current locale's
+    text direction.
+
+    Tk anchors are compass directions: n / ne / e / se / s / sw / w / nw,
+    plus "center". RTL flips the east/west axis ("w" ↔ "e", "nw" ↔ "ne",
+    "sw" ↔ "se"); the north/south axis and "center" pass through.
+    Unrecognized values pass through unchanged.
+    """
+    if text_direction() == "rtl" and physical in _ANCHOR_RTL_FLIP:
+        return _ANCHOR_RTL_FLIP[physical]
+    return physical
+
+
+def logical_justify(physical: str) -> str:
+    """Resolve a Tk `justify=...` value for the current locale's
+    text direction.
+
+    Tk justify values: "left" / "right" / "center". RTL swaps "left"
+    and "right"; "center" and unknown values pass through.
+    """
+    if text_direction() == "rtl" and physical in _JUSTIFY_RTL_FLIP:
+        return _JUSTIFY_RTL_FLIP[physical]
+    return physical
+
+
 # ---- translation helpers --------------------------------------------------
 
 def _(key: str) -> str:

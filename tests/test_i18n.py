@@ -142,6 +142,111 @@ class TestTextDirection:
         assert i18n.text_direction() == "ltr"
 
 
+# ---- direction-aware layout helpers ---------------------------------------
+
+class TestLogicalSide:
+    def test_ltr_left_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_side("left") == "left"
+
+    def test_ltr_right_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_side("right") == "right"
+
+    def test_rtl_left_becomes_right(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_side("left") == "right"
+
+    def test_rtl_right_becomes_left(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_side("right") == "left"
+
+    def test_top_passes_through_in_rtl(self):
+        """Vertical positioning is direction-neutral; never flipped."""
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_side("top") == "top"
+
+    def test_bottom_passes_through_in_rtl(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_side("bottom") == "bottom"
+
+    def test_unknown_value_passes_through_in_rtl(self):
+        """Defensive: a typo or future Tk value doesn't get mangled."""
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_side("garbage") == "garbage"
+
+    def test_urdu_flips_like_arabic(self):
+        i18n.set_locale("ur", retranslate=False)
+        assert i18n.logical_side("left") == "right"
+
+    def test_farsi_flips_like_arabic(self):
+        i18n.set_locale("fa", retranslate=False)
+        assert i18n.logical_side("left") == "right"
+
+
+class TestLogicalAnchor:
+    def test_ltr_w_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_anchor("w") == "w"
+
+    def test_ltr_e_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_anchor("e") == "e"
+
+    def test_rtl_w_becomes_e(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_anchor("w") == "e"
+
+    def test_rtl_e_becomes_w(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_anchor("e") == "w"
+
+    def test_rtl_corners_flip_east_west_axis(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_anchor("nw") == "ne"
+        assert i18n.logical_anchor("ne") == "nw"
+        assert i18n.logical_anchor("sw") == "se"
+        assert i18n.logical_anchor("se") == "sw"
+
+    def test_n_s_center_pass_through_in_rtl(self):
+        """North/south axis and center don't flip — those are
+        direction-neutral compass points."""
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_anchor("n") == "n"
+        assert i18n.logical_anchor("s") == "s"
+        assert i18n.logical_anchor("center") == "center"
+
+    def test_unknown_anchor_passes_through_in_rtl(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_anchor("garbage") == "garbage"
+
+
+class TestLogicalJustify:
+    def test_ltr_left_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_justify("left") == "left"
+
+    def test_ltr_right_passes_through(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n.logical_justify("right") == "right"
+
+    def test_rtl_left_becomes_right(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_justify("left") == "right"
+
+    def test_rtl_right_becomes_left(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_justify("right") == "left"
+
+    def test_center_passes_through_in_rtl(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_justify("center") == "center"
+
+    def test_unknown_justify_passes_through_in_rtl(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n.logical_justify("garbage") == "garbage"
+
+
 # ---- locale-aware formatters ---------------------------------------------
 
 class TestFormatters:
