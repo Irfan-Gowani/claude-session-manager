@@ -158,6 +158,11 @@ class Tile:
 
         self.title_row = tk.Frame(self.body, bg=TILE_BG)
         self.title_row.pack(fill="x")
+        # title_row holds the dot, icon, pin, label, pid, hidden marker,
+        # ctx %, and dots — all packed left/right. Register for LTR↔RTL
+        # re-pack so the row mirrors when the user switches between an
+        # LTR and an RTL locale.
+        i18n.repack_on_direction_flip(self.title_row)
 
         self.dot = tk.Label(self.title_row, text="●", fg="#555555",
                             bg=TILE_BG, font=app.title_font)
@@ -1324,6 +1329,7 @@ class App:
         # vertically inside title_box; the fish floats to their left.
         title_row = tk.Frame(header, bg=BG)
         title_row.pack(fill="x")
+        i18n.repack_on_direction_flip(title_row)
         self._draw_fish(title_row).pack(side=i18n.logical_side("left"), padx=(0, 8))
         title_box = tk.Frame(title_row, bg=BG)
         title_box.pack(side=i18n.logical_side("left"))
@@ -1343,6 +1349,7 @@ class App:
         # (German, Polish, Indonesian) overflow the title row otherwise.
         button_row = tk.Frame(header, bg=BG)
         button_row.pack(fill="x", pady=(6, 0))
+        i18n.repack_on_direction_flip(button_row)
         rfr = tk.Button(button_row, command=self.refresh,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
@@ -1371,6 +1378,7 @@ class App:
         opts = tk.Frame(root, bg=BG)
         opts.pack(fill="x", padx=12, pady=(0, 4))
         self._opts_frame = opts  # referenced by _apply_fit_height
+        i18n.repack_on_direction_flip(opts)
         # Visible keyboard-focus ring (WCAG SC 2.4.7). highlightthickness=1
         # with highlightbackground=BG keeps the ring invisible when
         # unfocused; highlightcolor=FG_FOCUS makes it appear when the

@@ -22,6 +22,11 @@ plural rules, RTL detection). Translation catalogs live under
   format_decimal(n)                  # locale-grouped digits
   format_percent(value, decimals=0)  # value in [0,1]; e.g. 0.42 → "42%"
 
+  logical_side(physical)             # pack(side=) per text_direction()
+  logical_anchor(physical)           # widget anchor= per text_direction()
+  logical_justify(physical)          # widget justify= per text_direction()
+  repack_on_direction_flip(c)        # register a container for LTR↔RTL re-pack
+
   configure_tr(widget, attr, key, **fmt)   # set + register
   title_tr(window, key, **fmt)             # window.title() + register
   register(widget, attr, key, **fmt)       # caller already set the value
@@ -103,6 +108,13 @@ _translation: _gettext.NullTranslations = _gettext.NullTranslations()
 _registry: list = []  # entries: (widget_or_window, attr, key, fmt_args)
 _locale_change_callbacks: list[Callable[[], None]] = []
 
+# Containers whose direct children's pack(side=left/right) should swap on
+# LTR↔RTL transitions. Populated via repack_on_direction_flip().
+_direction_sensitive_containers: list = []
+# Tracks the most recently observed direction; set on init_locale and
+# updated on every direction-changing set_locale.
+_last_direction: Optional[str] = None
+
 
 def _locales_dir() -> Path:
     return Path(__file__).parent / "locales"
@@ -173,9 +185,13 @@ def init_locale(preferred: Optional[str] = None) -> str:
 
     Returns the resolved locale code.
     """
+    global _last_direction
     target = preferred or detect_system_locale()
     target = _normalize(target)
     set_locale(target, retranslate=False)
+    # Baseline the direction tracker so the first direction-change callback
+    # has something to compare against.
+    _last_direction = text_direction()
     return _current_locale
 
 
@@ -278,6 +294,90 @@ def logical_justify(physical: str) -> str:
     if text_direction() == "rtl" and physical in _JUSTIFY_RTL_FLIP:
         return _JUSTIFY_RTL_FLIP[physical]
     return physical
+
+
+def repack_on_direction_flip(container) -> None:
+    """Register a Tk container so that, on every LTR↔RTL locale
+    transition, its direct children with `pack(side="left")` or
+    `pack(side="right")` get re-packed with the opposite physical
+    side.
+
+    Call this once per container that holds direction-sensitive
+    children — typically header rows, tile title rows, dialog button
+    rows. Direction-neutral children (top/bottom, no pack manager,
+    or non-pack geometry like grid/place) are skipped automatically.
+
+    Containers that have been destroyed when a direction flip fires
+    are dropped silently from the registry.
+    """
+    if container is not None:
+        _direction_sensitive_containers.append(container)
+
+
+def _on_direction_change() -> None:
+    """Locale-change callback that detects an LTR↔RTL transition
+    and re-packs registered containers' children with flipped sides.
+
+    Same-direction locale changes (e.g. en → ja, ar → ur) are
+    no-ops — both endpoints share text direction so the visual
+    layout doesn't need to flip.
+    """
+    global _last_direction
+    new_direction = text_direction()
+    if _last_direction is None:
+        _last_direction = new_direction
+        return
+    if new_direction == _last_direction:
+        return
+    _last_direction = new_direction
+
+    fresh: list = []
+    for container in _direction_sensitive_containers:
+        try:
+            if not container.winfo_exists():
+                continue
+        except Exception:
+            continue
+
+        # Snapshot direction-sensitive children with their pack info,
+        # in current pack order. We do all pack_forget()s first then
+        # all pack()s to avoid the geometry manager flickering through
+        # intermediate states.
+        repack_list: list = []
+        try:
+            children = list(container.winfo_children())
+        except Exception:
+            children = []
+        for child in children:
+            try:
+                info = child.pack_info()
+            except Exception:
+                continue  # not pack-managed, or destroyed
+            side = info.get("side")
+            if side not in ("left", "right"):
+                continue
+            info["side"] = "right" if side == "left" else "left"
+            # 'in' is a Tk pack option that points at the parent; passing
+            # it back into pack() works but isn't necessary, and dropping
+            # it sidesteps an edge case where Tk reports the master via a
+            # widget reference that pack() rejects on round-trip.
+            info.pop("in", None)
+            repack_list.append((child, info))
+
+        for child, _info in repack_list:
+            try:
+                child.pack_forget()
+            except Exception:
+                pass
+        for child, info in repack_list:
+            try:
+                child.pack(**info)
+            except Exception:
+                pass
+
+        fresh.append(container)
+
+    _direction_sensitive_containers[:] = fresh
 
 
 # ---- translation helpers --------------------------------------------------
@@ -393,12 +493,24 @@ def on_locale_change(callback: Callable[[], None]) -> None:
     _locale_change_callbacks.append(callback)
 
 
+# ---- module wiring --------------------------------------------------------
+
+# Register the direction-flip handler as a default locale-change callback
+# so any user of i18n gets RTL container repack behavior automatically.
+_locale_change_callbacks.append(_on_direction_change)
+
+
 # ---- testing helpers ------------------------------------------------------
 
 def _reset_for_tests() -> None:
     """Clear the registry and callbacks. Tests only."""
-    global _current_locale, _translation
+    global _current_locale, _translation, _last_direction
     _current_locale = "en"
     _translation = _gettext.NullTranslations()
     _registry.clear()
     _locale_change_callbacks.clear()
+    _direction_sensitive_containers.clear()
+    _last_direction = None
+    # Re-register the default direction-flip handler so post-reset tests
+    # that depend on it still get the wiring.
+    _locale_change_callbacks.append(_on_direction_change)

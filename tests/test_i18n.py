@@ -247,6 +247,133 @@ class TestLogicalJustify:
         assert i18n.logical_justify("garbage") == "garbage"
 
 
+# ---- direction-flip container repack -------------------------------------
+
+class TestDirectionFlipRepack:
+    """Verify that LTR↔RTL transitions re-pack registered containers'
+    direction-sensitive children. Uses a real Tk root so pack_info()
+    returns realistic data."""
+
+    def _root(self):
+        """Build a hidden Tk root for the test. Skips if Tk is unavailable
+        (some headless CI configurations)."""
+        import tkinter as tk
+        try:
+            root = tk.Tk()
+        except tk.TclError:
+            import pytest
+            pytest.skip("Tk unavailable in this environment")
+        root.withdraw()
+        return root
+
+    def test_ltr_to_rtl_swaps_left_and_right_children(self):
+        i18n._reset_for_tests()
+        i18n.init_locale("en")
+        root = self._root()
+        try:
+            container = __import__("tkinter").Frame(root)
+            container.pack()
+            i18n.repack_on_direction_flip(container)
+            import tkinter as tk
+            a = tk.Label(container, text="A")
+            a.pack(side="left")
+            b = tk.Label(container, text="B")
+            b.pack(side="right")
+            container.update_idletasks()
+            assert a.pack_info()["side"] == "left"
+            assert b.pack_info()["side"] == "right"
+
+            i18n.set_locale("ar")  # triggers _on_direction_change
+            container.update_idletasks()
+            assert a.pack_info()["side"] == "right"
+            assert b.pack_info()["side"] == "left"
+        finally:
+            root.destroy()
+
+    def test_rtl_to_ltr_flips_back(self):
+        i18n._reset_for_tests()
+        i18n.init_locale("ar")
+        root = self._root()
+        try:
+            import tkinter as tk
+            container = tk.Frame(root)
+            container.pack()
+            i18n.repack_on_direction_flip(container)
+            a = tk.Label(container, text="A")
+            a.pack(side="left")
+            container.update_idletasks()
+            assert a.pack_info()["side"] == "left"
+
+            i18n.set_locale("en")  # rtl → ltr
+            container.update_idletasks()
+            # Same direction-flip toggle: left → right.
+            assert a.pack_info()["side"] == "right"
+        finally:
+            root.destroy()
+
+    def test_same_direction_change_does_not_repack(self):
+        """en → ja is LTR → LTR; sides should stay put."""
+        i18n._reset_for_tests()
+        i18n.init_locale("en")
+        root = self._root()
+        try:
+            import tkinter as tk
+            container = tk.Frame(root)
+            container.pack()
+            i18n.repack_on_direction_flip(container)
+            a = tk.Label(container, text="A")
+            a.pack(side="left")
+            container.update_idletasks()
+            assert a.pack_info()["side"] == "left"
+
+            i18n.set_locale("ja")  # ltr → ltr
+            container.update_idletasks()
+            assert a.pack_info()["side"] == "left"  # unchanged
+        finally:
+            root.destroy()
+
+    def test_top_bottom_children_are_not_flipped(self):
+        i18n._reset_for_tests()
+        i18n.init_locale("en")
+        root = self._root()
+        try:
+            import tkinter as tk
+            container = tk.Frame(root)
+            container.pack()
+            i18n.repack_on_direction_flip(container)
+            top = tk.Label(container, text="top")
+            top.pack(side="top")
+            bottom = tk.Label(container, text="bottom")
+            bottom.pack(side="bottom")
+            container.update_idletasks()
+
+            i18n.set_locale("ar")
+            container.update_idletasks()
+            assert top.pack_info()["side"] == "top"
+            assert bottom.pack_info()["side"] == "bottom"
+        finally:
+            root.destroy()
+
+    def test_destroyed_container_drops_silently(self):
+        """If a registered container has been destroyed by the time
+        a direction flip fires, drop it from the registry without
+        raising."""
+        i18n._reset_for_tests()
+        i18n.init_locale("en")
+        root = self._root()
+        try:
+            import tkinter as tk
+            container = tk.Frame(root)
+            container.pack()
+            i18n.repack_on_direction_flip(container)
+            container.destroy()
+            # Should not raise.
+            i18n.set_locale("ar")
+            assert container not in i18n._direction_sensitive_containers
+        finally:
+            root.destroy()
+
+
 # ---- locale-aware formatters ---------------------------------------------
 
 class TestFormatters:
