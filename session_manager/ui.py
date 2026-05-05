@@ -1379,31 +1379,51 @@ class App:
         opts.pack(fill="x", padx=12, pady=(0, 4))
         self._opts_frame = opts  # referenced by _apply_fit_height
         i18n.repack_on_direction_flip(opts)
-        # Visible keyboard-focus ring (WCAG SC 2.4.7). highlightthickness=1
-        # with highlightbackground=BG keeps the ring invisible when
-        # unfocused; highlightcolor=FG_FOCUS makes it appear when the
-        # user Tabs to the widget. Pattern is reusable on any
-        # Checkbutton/Button in this app.
-        sh_cb = tk.Checkbutton(opts, variable=self.show_hidden,
-                               command=self.refresh,
-                               bg=BG, fg=FG_DIM, selectcolor=BG,
-                               activebackground=BG, activeforeground=FG,
-                               bd=0, highlightthickness=1,
-                               highlightbackground=BG,
-                               highlightcolor=FG_FOCUS,
-                               font=self.sub_font)
-        sh_cb.pack(side=i18n.logical_side("left"))
-        configure_tr(sh_cb, "text", "Show hidden")
-        fh_cb = tk.Checkbutton(opts, variable=self.fit_height,
-                               command=self.refresh,
-                               bg=BG, fg=FG_DIM, selectcolor=BG,
-                               activebackground=BG, activeforeground=FG,
-                               bd=0, highlightthickness=1,
-                               highlightbackground=BG,
-                               highlightcolor=FG_FOCUS,
-                               font=self.sub_font)
-        fh_cb.pack(side=i18n.logical_side("left"), padx=(12, 0))
-        configure_tr(fh_cb, "text", "Fit height")
+
+        # Each checkbox is decomposed into Frame[Checkbutton(no text) +
+        # Label] rather than the standard tk.Checkbutton-with-text.
+        # Reasons:
+        #   1. tk.Checkbutton's combined indicator+text drawing on
+        #      Windows uses a custom pipeline that doesn't honor BIDI
+        #      embedding marks, so multi-word RTL strings render with
+        #      words in storage order. A separate tk.Label uses a
+        #      different rendering path that respects RLE/PDF.
+        #   2. The indicator's position relative to the text is hard-
+        #      coded in tk.Checkbutton (always on the leading text
+        #      edge of the widget's internal frame). Decomposing lets
+        #      us pack the indicator and label independently with
+        #      logical_side(), so the indicator follows the locale's
+        #      reading direction (left in LTR, right in RTL) and the
+        #      inner Frame is registered for direction-flip repack.
+        # The Label is bound to invoke() the Checkbutton on click, so
+        # users can still click the label text to toggle.
+        # Visible keyboard-focus ring (WCAG SC 2.4.7) stays on the
+        # Checkbutton since it owns Tab focus.
+
+        def _make_check_row(parent, variable, label_key, **pack_kwargs):
+            row = tk.Frame(parent, bg=BG)
+            row.pack(**pack_kwargs)
+            i18n.repack_on_direction_flip(row)
+            cb = tk.Checkbutton(row, variable=variable,
+                                command=self.refresh,
+                                bg=BG, selectcolor=BG,
+                                activebackground=BG, activeforeground=FG,
+                                bd=0, highlightthickness=1,
+                                highlightbackground=BG,
+                                highlightcolor=FG_FOCUS,
+                                text="")
+            cb.pack(side=i18n.logical_side("left"))
+            lbl = tk.Label(row, fg=FG_DIM, bg=BG, font=self.sub_font,
+                           cursor="hand2")
+            lbl.pack(side=i18n.logical_side("left"), padx=(4, 0))
+            lbl.bind("<Button-1>", lambda _e, c=cb: c.invoke())
+            configure_tr(lbl, "text", label_key)
+            return row
+
+        _make_check_row(opts, self.show_hidden, "Show hidden",
+                        side=i18n.logical_side("left"))
+        _make_check_row(opts, self.fit_height, "Fit height",
+                        side=i18n.logical_side("left"), padx=(12, 0))
 
         self.status = tk.Label(root, text="", fg=FG_FAINT, bg=BG,
                                font=self.sub_font, anchor=i18n.logical_anchor("w"))
