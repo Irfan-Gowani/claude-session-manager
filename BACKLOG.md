@@ -4,6 +4,40 @@ Tracked work that hasn't been started. Items get removed when shipped.
 Keep this file tight — drop things that no longer matter rather than
 accumulating stale notes.
 
+## Known RTL limitations (call out in release notes)
+
+These surfaced in the Phase 2 RTL visual inspection on 2026-05-04
+and are tracked here rather than fixed before launch, per the
+reviewer's escalation rule (scope-down: main window flips correctly;
+specific issues tracked + mentioned in release notes).
+
+- **Trailing neutral characters in mixed-script button labels render
+  on the wrong visual edge in RTL locales.** Example: the Urdu
+  translation of "Manage…" is `"انتظام…"` — logically Urdu word +
+  ellipsis at the end. Tk's Label/Button widgets on Windows don't
+  consistently apply the Unicode BIDI algorithm to short label
+  strings, so the trailing "…" can render at the visual start of
+  the RTL string (right side) instead of the visual end (left
+  side). Affects "Manage…", "+ Add folder…", "Pick…", and similar
+  labels with trailing punctuation in `ar`, `ur`, `fa`.
+
+  **Why this isn't fixed at the code layer:** Tk doesn't expose a
+  per-widget text-direction property for Label/Button. The fix is
+  either (a) an RLM/LRE prefix in the translation strings, which
+  is a translator-driven change, or (b) switching to ttk widgets
+  with explicit BIDI handling, which would be a substantial UI
+  framework change.
+
+  **Translator workaround:** prepend U+200F (RIGHT-TO-LEFT MARK)
+  to affected `.po` entries — e.g. `msgstr "‏انتظام…"`. The
+  RLM forces the paragraph base direction to RTL, ensuring trailing
+  neutrals render at the visual end of the string. Requires
+  rebuilding catalogs via `python scripts/i18n_build.py`.
+
+  **User-visible impact:** affected button labels look slightly
+  off in RTL locales but remain readable and clickable. The actions
+  themselves are unaffected.
+
 ## Pre-launch must-do (gates flipping the GitHub repo public)
 
 These items came out of an external pre-launch review (May 2026 — see
