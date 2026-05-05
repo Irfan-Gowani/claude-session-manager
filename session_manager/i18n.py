@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import gettext as _gettext
 import sys
+import unicodedata as _ud
 from datetime import timedelta
 from pathlib import Path
 from typing import Callable, Optional
@@ -394,16 +395,47 @@ _RLE = "‫"  # RIGHT-TO-LEFT EMBEDDING
 _PDF = "‬"  # POP DIRECTIONAL FORMATTING (terminates RLE)
 
 
+def _is_pure_rtl(s: str) -> bool:
+    """True if every non-whitespace character in `s` is RTL-strong
+    (BIDI class R or AL — Hebrew, Arabic, and the Arabic-script
+    languages including Urdu and Farsi).
+
+    Used to decide whether `_maybe_rtl_embed` should wrap with
+    RLE/PDF: pure-RTL strings render correctly in Tk widgets
+    without intervention, and adding embedding marks around them
+    causes some Tk widgets to over-process the direction signal
+    (visually reversing characters or words). The embedding is
+    only useful when the string contains neutrals (punctuation,
+    digits) or LTR runs that would otherwise be mis-positioned by
+    the BIDI algorithm."""
+    for c in s:
+        if c.isspace():
+            continue
+        if _ud.bidirectional(c) not in ("R", "AL"):
+            return False
+    return True
+
+
 def _maybe_rtl_embed(s: str) -> str:
-    """Wrap `s` with RLE...PDF when the active locale is RTL,
-    otherwise return unchanged. Empty strings pass through.
+    """Wrap `s` with RLE...PDF when the active locale is RTL AND
+    the string contains anything other than pure-RTL characters
+    plus whitespace, otherwise return unchanged. Empty strings
+    pass through.
 
     Single chokepoint for forcing BIDI base direction; every other
     translation helper flows through `_()` or `ngettext()`, so this
     covers configure_tr / title_tr / t / tn automatically. LTR
     locales are completely unaffected — the embedding is only added
-    when text_direction() returns 'rtl'."""
-    if s and text_direction() == "rtl":
+    when text_direction() returns 'rtl'.
+
+    Pure-RTL strings (e.g. "چھپے ہوئے دکھائیں" — Urdu words separated
+    by spaces, no punctuation or LTR runs) skip the wrap because Tk
+    widgets render them correctly natively. Strings with neutrals
+    or mixed scripts (e.g. "Manage…" → "انتظام…", or
+    "+ Add folder…" → "+ فولڈر شامل کریں…") get wrapped because
+    those are the cases that need explicit BIDI embedding to place
+    neutrals at the correct visual edge."""
+    if s and text_direction() == "rtl" and not _is_pure_rtl(s):
         return _RLE + s + _PDF
     return s
 

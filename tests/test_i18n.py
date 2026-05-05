@@ -247,6 +247,84 @@ class TestLogicalJustify:
         assert i18n.logical_justify("garbage") == "garbage"
 
 
+# ---- conditional RTL embedding -------------------------------------------
+
+class TestRtlEmbedding:
+    """The `_maybe_rtl_embed` helper wraps strings with RLE/PDF only
+    when the active locale is RTL AND the string contains characters
+    that benefit from explicit BIDI embedding (neutrals, LTR runs).
+    Pure-RTL strings (Hebrew/Arabic letters + whitespace only) render
+    correctly in Tk widgets natively and are passed through unchanged."""
+
+    _RLE = "‫"
+    _PDF = "‬"
+
+    def test_ltr_locale_never_wraps(self):
+        i18n.set_locale("en", retranslate=False)
+        assert i18n._maybe_rtl_embed("hello") == "hello"
+        assert i18n._maybe_rtl_embed("hello…") == "hello…"
+
+    def test_pure_rtl_string_unwrapped(self):
+        i18n.set_locale("ar", retranslate=False)
+        # Pure Urdu word — no neutrals, no LTR runs.
+        s = "انتظام"
+        assert i18n._maybe_rtl_embed(s) == s
+
+    def test_pure_rtl_multiword_unwrapped(self):
+        i18n.set_locale("ar", retranslate=False)
+        # Three Urdu words separated by spaces. Whitespace is allowed
+        # in pure-RTL detection.
+        s = "چھپے ہوئے دکھائیں"
+        assert i18n._maybe_rtl_embed(s) == s
+
+    def test_rtl_with_trailing_neutral_wraps(self):
+        i18n.set_locale("ar", retranslate=False)
+        s = "انتظام…"
+        out = i18n._maybe_rtl_embed(s)
+        assert out.startswith(self._RLE)
+        assert out.endswith(self._PDF)
+        assert s in out
+
+    def test_rtl_with_leading_neutral_wraps(self):
+        i18n.set_locale("ar", retranslate=False)
+        s = "+ فولڈر شامل کریں…"
+        out = i18n._maybe_rtl_embed(s)
+        assert out.startswith(self._RLE)
+        assert out.endswith(self._PDF)
+
+    def test_rtl_with_mixed_ltr_run_wraps(self):
+        i18n.set_locale("ar", retranslate=False)
+        # "Claude سیشن مینیجر" — LTR run "Claude" plus Urdu words.
+        s = "Claude سیشن مینیجر"
+        out = i18n._maybe_rtl_embed(s)
+        assert out.startswith(self._RLE)
+        assert out.endswith(self._PDF)
+
+    def test_empty_string_passes_through(self):
+        i18n.set_locale("ar", retranslate=False)
+        assert i18n._maybe_rtl_embed("") == ""
+
+    def test_is_pure_rtl_detects_arabic(self):
+        # "انتظام" — pure RTL.
+        assert i18n._is_pure_rtl("انتظام")
+
+    def test_is_pure_rtl_allows_whitespace(self):
+        # Multi-word Urdu separated by spaces remains "pure RTL".
+        assert i18n._is_pure_rtl("چھپے ہوئے دکھائیں")
+
+    def test_is_pure_rtl_rejects_neutrals(self):
+        # Trailing ellipsis breaks pure-RTL purity.
+        assert not i18n._is_pure_rtl("انتظام…")
+
+    def test_is_pure_rtl_rejects_ltr_chars(self):
+        # Embedded LTR run breaks pure-RTL purity.
+        assert not i18n._is_pure_rtl("Claude سیشن")
+
+    def test_is_pure_rtl_rejects_digits(self):
+        # Digits are BIDI class EN, not pure RTL.
+        assert not i18n._is_pure_rtl("انتظام 5")
+
+
 # ---- direction-flip container repack -------------------------------------
 
 class TestDirectionFlipRepack:
