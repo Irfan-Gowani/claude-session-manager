@@ -400,22 +400,25 @@ _PDF = "‬"  # POP DIRECTIONAL FORMATTING (terminates RLE)
 
 
 def _is_pure_rtl(s: str) -> bool:
-    """True if every non-whitespace character in `s` is RTL-strong
-    (BIDI class R or AL — Hebrew, Arabic, and the Arabic-script
-    languages including Urdu and Farsi).
+    """True if every character in `s` is part of an RTL script flow
+    — either RTL-strong letters (BIDI R or AL), Arabic diacritics
+    (BIDI NSM, Non-Spacing Mark), joining-control marks like ZWNJ
+    and ZWJ (BIDI BN, Boundary Neutral), or whitespace.
 
     Used to decide whether `_maybe_rtl_embed` should wrap with
     RLE/PDF: pure-RTL strings render correctly in Tk widgets
     without intervention, and adding embedding marks around them
-    causes some Tk widgets to over-process the direction signal
-    (visually reversing characters or words). The embedding is
-    only useful when the string contains neutrals (punctuation,
-    digits) or LTR runs that would otherwise be mis-positioned by
-    the BIDI algorithm."""
+    causes some Tk widgets to over-process the direction signal.
+
+    ZWNJ (U+200C) is common in Persian-script compound words
+    (e.g. `پنهان‌ها`) and must not trigger the wrap, otherwise
+    word-reverse splits the wrap markers across word boundaries.
+    Arabic diacritics (U+064B–U+065F) may appear in fully-vowelled
+    text and similarly belong inside the RTL flow."""
     for c in s:
         if c.isspace():
             continue
-        if _ud.bidirectional(c) not in ("R", "AL"):
+        if _ud.bidirectional(c) not in ("R", "AL", "NSM", "BN"):
             return False
     return True
 

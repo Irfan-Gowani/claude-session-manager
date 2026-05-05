@@ -324,6 +324,18 @@ class TestRtlEmbedding:
         # Digits are BIDI class EN, not pure RTL.
         assert not i18n._is_pure_rtl("انتظام 5")
 
+    def test_is_pure_rtl_allows_zwnj(self):
+        # U+200C ZERO WIDTH NON-JOINER is common in Persian compound
+        # words (e.g. پنهان‌ها). It's BIDI class BN — must not break
+        # pure-RTL detection.
+        assert i18n._is_pure_rtl("پنهان‌ها")
+        assert i18n._is_pure_rtl("نمایش پنهان‌ها")
+
+    def test_is_pure_rtl_allows_arabic_diacritics(self):
+        # Vowel marks (BIDI class NSM) on otherwise-RTL text.
+        # Fully vowelled Arabic: 'مَدِير'
+        assert i18n._is_pure_rtl("مَدِير")
+
 
 # ---- direction-flip container repack -------------------------------------
 
