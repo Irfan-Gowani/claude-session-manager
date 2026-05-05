@@ -12,7 +12,7 @@ import win32con
 import win32gui
 import win32process
 
-from switcher.backends.base import Backend
+from session_manager.backends.base import Backend
 
 
 class WindowsBackend(Backend):

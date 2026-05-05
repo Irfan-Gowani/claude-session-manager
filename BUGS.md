@@ -28,7 +28,7 @@ in that project's cwd is not being unified with the tile.
   process actually starts.
 **Diagnostic data needed:** `ps -axo pid,comm,args | grep -i claude`
 output AFTER clicking the second tile, plus a screenshot of the
-switcher with both tiles visible at that moment. The
+session_manager with both tiles visible at that moment. The
 `scripts/diagnose_processes.py` helper run in the same state would
 also help.
 

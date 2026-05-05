@@ -1,7 +1,7 @@
 """Tkinter UI: main App, Tile, and the dialog set —
 IconPicker, EditDialog, RemovedDialog, ScratchpadDialog, and ManageDialog.
 
-All user-facing static strings are routed through `switcher.i18n` (gettext
+All user-facing static strings are routed through `session_manager.i18n` (gettext
 + Babel). Date and number formatting follow the active locale. Live
 locale switching is supported via the Language picker in ManageDialog;
 registered widgets retranslate in place when the user changes language.
@@ -16,16 +16,16 @@ from datetime import datetime
 from tkinter import colorchooser, font as tkfont, messagebox
 from typing import Optional
 
-from switcher import i18n
-from switcher.i18n import (
+from session_manager import i18n
+from session_manager.i18n import (
     _, configure_tr, ngettext, register, t, title_tr, tn,
 )
-from switcher.backends import Backend, get_backend
-from switcher.config import (
+from session_manager.backends import Backend, get_backend
+from session_manager.config import (
     DEFAULT_PREFS, REFRESH_MS, ProjectsConfig, cwd_key,
     has_claude_sessions, load_scratchpad, save_scratchpad,
 )
-from switcher.detection import Session, scan_sessions, session_key
+from session_manager.detection import Session, scan_sessions, session_key
 
 
 BG = "#1e1e1e"
@@ -1269,7 +1269,7 @@ class ManageDialog(tk.Toplevel):
     def _remove(self, key: str) -> None:
         if messagebox.askyesno(
                 _("Remove entry"),
-                t("Remove this project from the switcher?\n\n{key}\n\n"
+                t("Remove this project from the session_manager?\n\n{key}\n\n"
                   "Customizations and tracking are forgotten. The folder "
                   "on disk is not affected. If Claude is running in that "
                   "folder, it will re-register on the next scan.",

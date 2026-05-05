@@ -9,9 +9,9 @@ through the contributor flow.
 
 - **Source language:** English. All strings are written in English in
   the source code, marked with `_()` / `ngettext()` / `t()` /
-  `tn()` / `configure_tr()` / `title_tr()` from `switcher.i18n`.
+  `tn()` / `configure_tr()` / `title_tr()` from `session_manager.i18n`.
 - **Translation backend:** Python stdlib `gettext` + Babel. Catalogs
-  live at `switcher/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
+  live at `session_manager/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
 - **Single source of truth:** `scripts/i18n_build.py` holds the master
   list of source strings (`SOURCE_STRINGS`) and per-language
   translation tables (`T[lang]`). Running the script regenerates both
@@ -43,7 +43,7 @@ or refine entries as `"English source": "Your translation"`. Then:
 python scripts/i18n_build.py
 ```
 
-The script regenerates `switcher/locales/<lang>/LC_MESSAGES/messages.po`
+The script regenerates `session_manager/locales/<lang>/LC_MESSAGES/messages.po`
 and `messages.mo`. Verify by running the app, opening Manage, and
 selecting your language — the new translations should appear in
 place.
@@ -52,11 +52,11 @@ place.
 
 If you have a tool for editing `.po` files (Poedit, Lokalize, vim
 with po.vim, etc.), edit
-`switcher/locales/<lang>/LC_MESSAGES/messages.po` directly. After
+`session_manager/locales/<lang>/LC_MESSAGES/messages.po` directly. After
 editing, regenerate the `.mo` from your `.po`:
 
 ```bash
-python -c "from babel.messages.pofile import read_po; from babel.messages.mofile import write_mo; cat = read_po(open('switcher/locales/<lang>/LC_MESSAGES/messages.po','rb')); write_mo(open('switcher/locales/<lang>/LC_MESSAGES/messages.mo','wb'), cat)"
+python -c "from babel.messages.pofile import read_po; from babel.messages.mofile import write_mo; cat = read_po(open('session_manager/locales/<lang>/LC_MESSAGES/messages.po','rb')); write_mo(open('session_manager/locales/<lang>/LC_MESSAGES/messages.mo','wb'), cat)"
 ```
 
 (Or run `python scripts/i18n_build.py` to regenerate everything from
@@ -68,7 +68,7 @@ overwritten.)
 
 1. Open `scripts/i18n_build.py`.
 2. Add the new locale code + native name to `SUPPORTED_LOCALES` in
-   `switcher/i18n.py`.
+   `session_manager/i18n.py`.
 3. Add a `T["<code>"]` dict in `i18n_build.py` with at least the
    most-visible strings translated (~40 from the existing Tier-3
    languages is a good starting point).

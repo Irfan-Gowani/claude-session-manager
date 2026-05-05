@@ -68,7 +68,7 @@ dev = [
 ]
 
 [project.scripts]
-claude-session-manager = "switcher.ui:main"
+claude-session-manager = "session_manager.ui:main"
 
 [project.urls]
 Homepage = "https://github.com/Irfan-Gowani/claude-session-manager"
@@ -77,11 +77,11 @@ Issues = "https://github.com/Irfan-Gowani/claude-session-manager/issues"
 Changelog = "https://github.com/Irfan-Gowani/claude-session-manager/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
-include = ["switcher*"]
+include = ["session_manager*"]
 exclude = ["tests*", "scripts*"]
 
 [tool.setuptools.package-data]
-switcher = ["locales/*/LC_MESSAGES/*.po", "locales/*/LC_MESSAGES/*.mo"]
+session_manager = ["locales/*/LC_MESSAGES/*.po", "locales/*/LC_MESSAGES/*.mo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

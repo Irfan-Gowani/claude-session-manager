@@ -42,6 +42,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Header laid out across two rows — title + fish on row 1, action
   buttons (📝 Scratchpad / + Add folder… / Manage… / Refresh) on
   row 2 — so longer translations don't clip the buttons off-screen.
+- **Internal package renamed: `switcher` → `session_manager`.** Legacy
+  name dated from when the project was called "Claude Code terminal
+  switcher" — now matches the product identity. `from session_manager
+  import …` everywhere; PyPI distribution name and CLI entry-point
+  unchanged (`claude-session-manager`).
 - Entry-point file renamed from `claude_switcher.py` to
   `claude_session_manager.py` to match the project name.
 - Per-user config directory renamed from `claude_switcher/` to
@@ -90,7 +95,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Removed
 - **Linux/X11 backend dropped.** Project is now Windows + macOS only,
-  both as co-equal first-class targets. `switcher/backends/linux.py`,
+  both as co-equal first-class targets. `session_manager/backends/linux.py`,
   the `wmctrl`/X11 code path, the Linux fallback in `_config_dir`, the
   `ubuntu-latest` CI cells, the inert `.gitea/workflows/test.yml`, and
   the Linux-related classifiers in `pyproject.toml` are all removed.
@@ -103,4 +108,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `arrange_side_by_side` primitives. The feature is parked; expect it
   back in a future release.
 - `last_assistant_text` and `last_assistant_text_for_jsonl` from
-  `switcher.config` (no remaining callers after Sharing was removed).
+  `session_manager.config` (no remaining callers after Sharing was removed).

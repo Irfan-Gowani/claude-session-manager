@@ -22,7 +22,7 @@ accumulating stale notes.
   the suite stays green; enable per-clone with
   `git config core.hooksPath .githooks`.
 
-- **Dock the switcher as a sidebar.** Let the user pin the switcher to the
+- **Dock the app as a sidebar.** Let the user pin the app to the
   left or right edge of the screen (instead of floating), with the Claude
   terminal filling the remaining space. A Preferences dropdown with
   `Float / Dock left / Dock right`. Saved under the same top-level
@@ -30,7 +30,7 @@ accumulating stale notes.
 
   Three levels of sophistication — start at the middle:
 
-  1. **Simple** — resize the switcher to a fixed width (~300 px) and full
+  1. **Simple** — resize the app to a fixed width (~300 px) and full
      screen height, position it flush to the chosen edge, optionally
      topmost. Terminal placement stays the user's responsibility. ~50 LOC
      per backend via `SetWindowPos` / equivalent.
@@ -42,7 +42,7 @@ accumulating stale notes.
      reserve desktop space, so other maximized windows can still overlap
      if the user maximizes them.
 
-  3. **Full** — register the switcher as a Windows AppBar
+  3. **Full** — register the app as a Windows AppBar
      (`SHAppBarMessage`) so the OS reserves a strip the way it does for
      the taskbar. Maximized windows automatically respect the reserve.
      Windows-only; macOS has no direct analog (would need NSWindow-level
@@ -79,7 +79,7 @@ accumulating stale notes.
 
 - **Phase 2: RTL layout pass.** Three Tier-1 RTL locales (Arabic, Urdu,
   Farsi) translate text correctly but the widget layout doesn't flip:
-  `pack(side="left"/"right")` is hardcoded throughout `switcher/ui.py`,
+  `pack(side="left"/"right")` is hardcoded throughout `session_manager/ui.py`,
   and `anchor=`/`justify=` likewise don't honor `text_direction()`.
   Plan: add `i18n.logical_side()` / `logical_anchor()` /
   `logical_justify()` helpers that resolve to physical values based on

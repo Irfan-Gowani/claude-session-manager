@@ -240,7 +240,7 @@ def _jsonl_for_pid(pid: int):
 #
 # Bounded with a simple LRU policy via OrderedDict so long-running
 # sessions across many distinct jsonls don't accumulate unboundedly
-# (e.g., a switcher kept open for weeks across many projects with
+# (e.g., a session_manager kept open for weeks across many projects with
 # /clear-driven sessionId churn would otherwise grow one entry per
 # distinct jsonl forever).
 import collections as _collections

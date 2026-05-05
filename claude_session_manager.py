@@ -1,10 +1,10 @@
 """Claude Session Manager — entry point.
 
-Delegates to the `switcher` package. See switcher/ui.py for the main App and
-switcher/backends/ for per-platform window operations.
+Delegates to the `session_manager` package. See session_manager/ui.py for the main App and
+session_manager/backends/ for per-platform window operations.
 """
 
-from switcher import main
+from session_manager import main
 
 
 if __name__ == "__main__":

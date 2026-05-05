@@ -2,7 +2,7 @@
 
 Built on `gettext` (catalogs) + Babel (locale-aware date/number formatting,
 plural rules, RTL detection). Translation catalogs live under
-`switcher/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
+`session_manager/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
 
 # Public API surface
 

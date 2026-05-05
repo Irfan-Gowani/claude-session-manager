@@ -22,7 +22,7 @@ from typing import Optional, Tuple
 
 import psutil
 
-from switcher.backends.base import Backend
+from session_manager.backends.base import Backend
 
 
 # Common macOS terminal apps. The parent-walk in find_window_for_pid

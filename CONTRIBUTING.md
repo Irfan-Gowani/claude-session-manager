@@ -51,14 +51,14 @@ the hook would have.
 - Match the surrounding style. The codebase favors short, direct
   comments that explain *why*, not *what*.
 - If your change touches user-facing strings, mark them with `_()` /
-  `ngettext()` / `t()` from `switcher.i18n` and follow the
+  `ngettext()` / `t()` from `session_manager.i18n` and follow the
   [translation flow](TRANSLATIONS.md).
 
 ## Translation contributions
 
 See [TRANSLATIONS.md](TRANSLATIONS.md). The short version:
 
-1. Edit `switcher/locales/<lang>/LC_MESSAGES/messages.po` directly, or
+1. Edit `session_manager/locales/<lang>/LC_MESSAGES/messages.po` directly, or
    add/refine entries in `scripts/i18n_build.py`'s `T[lang]` dict.
 2. Run `python scripts/i18n_build.py` to recompile the `.mo` catalogs.
 3. Verify by launching the app and switching to your language via the

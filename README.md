@@ -66,7 +66,7 @@ on first launch is detected from the OS; the picker also has a
 
 - **Translation:** Python's stdlib `gettext` paired with
   [Babel](https://babel.pocoo.org/). Catalogs live at
-  `switcher/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
+  `session_manager/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
 - **Plurals:** [CLDR](https://cldr.unicode.org/)-correct via
   `ngettext`. Each locale uses its own rule set — Russian's three
   forms (one / few / many), Arabic's six, Polish's three, CJK /

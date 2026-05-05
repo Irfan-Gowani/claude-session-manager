@@ -10,8 +10,8 @@ from typing import Optional
 
 import psutil
 
-from switcher.backends import Backend
-from switcher.config import (
+from session_manager.backends import Backend
+from session_manager.config import (
     CPU_ACTIVE_THRESHOLD, DEFAULT_PREFS, ProjectsConfig, cwd_key,
     resolve_jsonls_for_pids, session_status_for_jsonl,
 )
@@ -196,7 +196,7 @@ class Session:
 
 def session_key(s: Session) -> str:
     """Stable identity used to match sessions between refreshes."""
-    from switcher.config import cwd_key
+    from session_manager.config import cwd_key
     base = cwd_key(s.cwd) or f"pid:{s.pid}"
     return f"{base}|handle:{s.window_handle or 0}|pid:{s.pid}"
 

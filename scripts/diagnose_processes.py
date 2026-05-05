@@ -1,6 +1,6 @@
 """Diagnostic: walk the process table and report every process whose name
 or argv mentions "claude", along with what `_is_claude_process` decides
-for it. Useful when the switcher fails to detect Claude Code sessions
+for it. Useful when the session_manager fails to detect Claude Code sessions
 on a given platform.
 
 Run from the project root:
@@ -17,11 +17,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import psutil
-from switcher.detection import _SELF_PID, _is_claude_process
+from session_manager.detection import _SELF_PID, _is_claude_process
 
 
 def main() -> None:
-    print(f"switcher self-pid (excluded by detection): {_SELF_PID}")
+    print(f"session_manager self-pid (excluded by detection): {_SELF_PID}")
     print()
     seen = 0
     for p in psutil.process_iter():
