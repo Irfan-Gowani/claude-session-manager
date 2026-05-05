@@ -152,6 +152,11 @@ class Tile:
 
         self.frame = tk.Frame(parent, bg=TILE_BG,
                               highlightthickness=0, cursor="hand2")
+        # The frame holds the colored swatch and the body side-by-side.
+        # Both are packed with logical_side("left") so the swatch is at
+        # the leading edge in either direction. Register the frame so
+        # the swatch swaps to the opposite edge on LTR↔RTL transitions.
+        i18n.repack_on_direction_flip(self.frame)
 
         self.swatch = tk.Frame(self.frame, bg="#555555", width=6)
         self.swatch.pack(side=i18n.logical_side("left"), fill="y")
