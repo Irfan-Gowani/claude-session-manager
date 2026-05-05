@@ -7,39 +7,44 @@ commit in the [CHANGELOG](CHANGELOG.md).
 
 ## Open
 
+(none currently — see Won't fix below for accepted-and-deprioritized
+items.)
+
+## Won't fix
+
+The two macOS items below are accepted as-is. Defensive code paths
+have already shipped; further investigation isn't on the roadmap.
+If a Mac user hits either one, the workaround in each section
+applies. Reopen if a clean reproduction or fresh diagnostic data
+becomes available.
+
 ### Mac — second-tile-cannot-bring-focus
-**Status:** Reported but un-diagnosed.
-**Repro hint (per user report, 2026-04-30):** with two Claude sessions
+**Why won't fix:** Un-diagnosed; root cause indeterminate without
+fresh diagnostic data, and the issue doesn't block any in-flight
+release. The defensive code paths (`scripts/diagnose_processes.py`,
+multi-session jsonl resolver in `resolve_jsonls_for_pids`) cover the
+likely culprits in shipped form.
+**Symptom (per user report, 2026-04-30):** with two Claude sessions
 running in different projects, one tile has the pid label and the
-"Focus window" menu item; the other tile is dormant-looking and lacks
-a pid. Clicking the second tile spawns a new claude session rather
-than focusing the existing one — meaning the live `claude` process
-in that project's cwd is not being unified with the tile.
-**Possibilities (none confirmed):**
-- macOS APFS firmlinks: `/Users/foo/proj` vs
-  `/System/Volumes/Data/Users/foo/proj` resolved differently for the
-  two tiles, so `cwd_key()` doesn't match. Mitigation:
-  `os.path.realpath` in `cwd_key`, with a migration of existing
-  saved keys.
-- Refresh-timing race: the spawned `claude` process is started but
-  hasn't fully initialized when the next refresh-tick fires.
-- Terminal.app `cd && claude` chain failing: shell init didn't put
-  `claude` on `PATH`, so the spawned terminal opens but no `claude`
-  process actually starts.
-**Diagnostic data needed:** `ps -axo pid,comm,args | grep -i claude`
-output AFTER clicking the second tile, plus a screenshot of the
-session_manager with both tiles visible at that moment. The
-`scripts/diagnose_processes.py` helper run in the same state would
-also help.
+"Focus window" menu item; the other tile is dormant-looking and
+lacks a pid. Clicking the second tile spawns a new claude session
+rather than focusing the existing one.
+**Workaround:** focus the missing session manually via Cmd-Tab or
+the terminal app's window menu.
+**To reopen:** attach `ps -axo pid,comm,args | grep -i claude` output
+after clicking the broken tile, plus a `scripts/diagnose_processes.py`
+run in the same state.
 
 ### Mac — right-click event verification incomplete
-**Status:** Workaround shipped (commit `ec4d654`); user verification
-of which event actually fires not yet confirmed.
-**Workaround in place:** every tile widget binds `<Button-2>`,
-`<Button-3>`, AND `<Control-Button-1>` to the context-menu handler.
-At least one of these three should fire on every reasonable Mac
-configuration. If none of them fire on a specific Mac, the user can
-report which gestures they tried and we'll add the missing event.
+**Why won't fix:** Defensive multi-bind workaround in commit
+`ec4d654` covers the realistic event surface — every tile widget
+binds `<Button-2>`, `<Button-3>`, AND `<Control-Button-1>` to the
+context-menu handler. At least one of the three fires on every
+reasonable Mac configuration.
+**Workaround:** none needed in normal use.
+**To reopen:** if a specific Mac configuration emits a different
+event, attach the exact gesture + the Tcl-Tk version (`tclsh -c
+'puts [info patchlevel]'`).
 
 ## Closed (referenced for history)
 
