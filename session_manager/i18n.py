@@ -382,36 +382,41 @@ def _on_direction_change() -> None:
 
 # ---- translation helpers --------------------------------------------------
 
-# U+200F RIGHT-TO-LEFT MARK. Prepended to translated strings in RTL locales
-# so Tk widgets that don't natively apply the BIDI algorithm (Label,
-# Checkbutton on Windows in particular) get an explicit paragraph-base-
-# direction signal. The mark is zero-width and invisible; it has no
-# effect in LTR contexts because we only prepend in RTL.
-_RLM = "‏"
+# Explicit BIDI embedding markers. RTL locales receive translated strings
+# wrapped as `RLE + content + PDF`, which establishes an explicit
+# right-to-left embedding scope for the BIDI algorithm. This is a stronger
+# signal than a leading RLM (U+200F) — RLE/PDF creates an actual embedding
+# level rather than just hinting at one strong character. Recommended in
+# the project author's own BiDi Fundamentals doc as the proper way to
+# force a layout direction when the underlying widget doesn't apply the
+# BIDI algorithm reliably (Tk Label/Checkbutton on Windows fits this).
+_RLE = "‫"  # RIGHT-TO-LEFT EMBEDDING
+_PDF = "‬"  # POP DIRECTIONAL FORMATTING (terminates RLE)
 
 
-def _maybe_rlm(s: str) -> str:
-    """Return `s` with a leading RLM prefix when the active locale is
-    RTL, otherwise unchanged. Empty strings pass through.
+def _maybe_rtl_embed(s: str) -> str:
+    """Wrap `s` with RLE...PDF when the active locale is RTL,
+    otherwise return unchanged. Empty strings pass through.
 
-    This is the single chokepoint for forcing BIDI base direction;
-    every other translation helper flows through `_()` or `ngettext()`,
-    so applying the prefix here covers configure_tr / title_tr / t / tn
-    automatically."""
+    Single chokepoint for forcing BIDI base direction; every other
+    translation helper flows through `_()` or `ngettext()`, so this
+    covers configure_tr / title_tr / t / tn automatically. LTR
+    locales are completely unaffected — the embedding is only added
+    when text_direction() returns 'rtl'."""
     if s and text_direction() == "rtl":
-        return _RLM + s
+        return _RLE + s + _PDF
     return s
 
 
 def _(key: str) -> str:
     """Translate a static key via the current catalog. No formatting."""
-    return _maybe_rlm(_translation.gettext(key))
+    return _maybe_rtl_embed(_translation.gettext(key))
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:
     """Plural-aware translation. Falls through to singular/plural choice
     by English rules (n == 1) when no catalog is loaded."""
-    return _maybe_rlm(_translation.ngettext(singular, plural, n))
+    return _maybe_rtl_embed(_translation.ngettext(singular, plural, n))
 
 
 def t(key: str, **fmt_args) -> str:
