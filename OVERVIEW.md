@@ -31,14 +31,45 @@ These are the things worth highlighting to a reviewer:
 
 ### Multi-session-aware context-% disambiguation
 
-Two Claude sessions in the same project folder show distinct context-%
-readings, even when one session's per-pid metadata file has gone stale
-after a `/clear`. Project-coordinated jsonl resolution
-(`session_manager.config.resolve_jsonls_for_pids`) assigns each pid the
-right transcript file using a metadata-first / recency-fallback
-heuristic. This is harder than it sounds — the naive
-"newest jsonl in the project dir" approach aliases both pids onto the
-same file.
+This is the technical heart of the project and the easiest signal
+that the author actually used the tool for real work — not
+just a weekend toy.
+
+**The problem:** Claude Code stores per-pid metadata at
+`~/.claude/sessions/<pid>.json`, but that file isn't always
+authoritative. After a `/clear`, the session keeps writing to a
+*new* JSONL transcript while the metadata file still references
+the previous one. Run two `claude` sessions in the same project
+folder and you have two pids whose per-pid metadata may be stale
+in different ways — and a project directory with two real JSONLs.
+
+**Why the naive approach fails:** "show the newest JSONL in the
+project dir" is the obvious heuristic. It produces the same
+context-% reading for both pids — both tiles show identical
+percentages even when the underlying sessions are at completely
+different states. Worse, when one session uses a tool and the
+other doesn't, the activity dots also alias.
+
+**How this project solves it:** project-coordinated JSONL
+resolution lives in `session_manager.config.resolve_jsonls_for_pids`.
+The algorithm is two passes:
+
+1. **First pass** — try `~/.claude/sessions/<pid>.json` for each
+   pid. If the metadata points to a JSONL that still exists,
+   claim it for that pid.
+2. **Second pass** — for pids whose metadata is stale (one or
+   both), enumerate the remaining unclaimed JSONLs in the project
+   dir, sort them newest-first, and assign them to unclaimed pids
+   ordered by process create-time descending. Newer pid → newer
+   JSONL.
+
+The result: each pid gets a distinct, correct transcript file,
+each tile shows its own context %, and the activity dots reflect
+each session's actual state.
+
+This is the kind of detail that's invisible to a reviewer reading
+the README but matters every time you actually run two sessions
+in one project folder.
 
 ### Live activity state, derived from the JSONL transcript
 
@@ -150,10 +181,31 @@ per-tick), so the refresh hot path doesn't block the UI thread.
 |----------|--------|
 | Windows  | First-class. Verified against live desktop sessions. |
 | macOS    | First-class. Verified against live desktop sessions. |
-| Linux    | Not supported. Linux/X11 backend was removed in the latest cycle to focus on the two verified targets. |
 
 Both supported platforms are co-equal peers; neither is a "variant"
 or second-class.
+
+### Why no Linux
+
+The Linux/X11 backend (using `wmctrl`) shipped in earlier prototypes
+but was removed before v0.1.0. The reasoning is honest, not
+aspirational: the maintainer doesn't have a Linux desktop development
+environment, so any Linux backend would be unverified — claims about
+working on it would be aspirational claims, not tested claims. The
+project's stance is that "supports platform X" should mean "verified
+against a live X system every release," not "compiles on X."
+
+**On contribution:** a Linux backend PR is not currently being
+solicited. If a contributor steps forward who's willing to maintain
+the platform — meaning verify each release against a live X11 system
+and respond to platform-specific bug reports — that would be a real
+conversation. Without that commitment, accepting Linux code would
+recreate the unverified-platform problem the removal was meant to
+solve.
+
+The pre-removal `wmctrl` implementation is recoverable from git
+history (commit `4aafc68` and earlier) for anyone who wants to base
+work on it.
 
 ## Tests
 
