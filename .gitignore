@@ -1,6 +1,9 @@
 # Communication/working folder — not for the repo
 images/
 
+# Inter-session handoff prose (next-session prompts, session reports)
+docs/
+
 # Local Claude Code session state
 .claude/
 
