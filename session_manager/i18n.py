@@ -65,7 +65,6 @@ from babel.dates import format_date as _bb_format_date
 from babel.dates import format_timedelta as _bb_format_timedelta
 from babel.numbers import format_decimal as _bb_format_decimal
 from babel.numbers import format_percent as _bb_format_percent
-from bidi.algorithm import get_display as _bidi_get_display
 
 
 # ---- supported locales ----------------------------------------------------
@@ -525,24 +524,44 @@ def configure_tr(widget, attr: str, key: str, **fmt_args) -> None:
     register(widget, attr, key, **fmt_args)
 
 
+def _rtl_word_reverse(s: str) -> str:
+    """Reverse whitespace-separated word order while keeping characters
+    within each word in their original (logical) order.
+
+    Used by `configure_tr_bidi` for widget types where Tk's BIDI
+    handling is partial on Windows: Tk *does* perform Arabic
+    contextual shaping (initial/medial/final/isolated forms) per
+    word in logical-char order, but does *not* reorder whole words
+    in multi-word RTL strings. So the fix is to reverse word order
+    only — leave each word's chars alone so Tk's shaping engine
+    can join them correctly.
+
+    Pre-flipping characters too (e.g., via the full Unicode BIDI
+    algorithm in python-bidi) would feed Tk a reversed-char
+    sequence and the shaping engine would compute joining forms
+    against the wrong neighbors, producing unreadable output."""
+    return " ".join(reversed(s.split(" ")))
+
+
 def configure_tr_bidi(widget, attr: str, key: str, **fmt_args) -> None:
-    """Like `configure_tr`, but pre-applies the Unicode BIDI algorithm
-    (via python-bidi's `get_display`) to the translated text in RTL
-    locales before setting it on the widget. Use this for widget
-    types where Tk's native BIDI handling is broken on Windows —
-    notably `tk.Checkbutton`'s combined indicator+text drawing path
-    and the multi-word case for `tk.Label` text. The pre-flipped
-    string is in visual order, so when Tk renders it left-to-right
-    char-by-char, the result looks correct on screen.
+    """Like `configure_tr`, but in RTL locales pre-reverses word order
+    in the translated text before setting it on the widget. Use this
+    for widget types where Tk handles per-word Arabic shaping
+    correctly but doesn't reorder whole words in multi-word RTL
+    strings — notably `tk.Label` inside the Frame[Checkbutton+Label]
+    composition for our opts-row checkboxes.
 
     Don't use this for `tk.Button` or `tk.Entry` — those widgets
-    *do* apply BIDI on Windows, and pre-flipping would double-process
-    the string. The narrowness is the point: apply only where Tk
-    fails."""
+    *do* apply word-level BIDI on Windows, and pre-reversing would
+    double-process. Don't use it for tile labels with mixed-content
+    strings either — word reversal there would scramble paths and
+    similar where ordering matters intrinsically. The narrowness
+    is the point: apply only to widgets that need *this specific*
+    correction."""
     def _render():
         s = t(key, **fmt_args)
         if text_direction() == "rtl":
-            s = _bidi_get_display(s)
+            s = _rtl_word_reverse(s)
         try:
             widget.configure(**{attr: s})
         except Exception:
