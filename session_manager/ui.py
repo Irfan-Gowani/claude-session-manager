@@ -1407,7 +1407,7 @@ class App:
             i18n.repack_on_direction_flip(row)
             cb = tk.Checkbutton(row, variable=variable,
                                 command=self.refresh,
-                                bg=BG, selectcolor=BG,
+                                bg=BG, fg=FG, selectcolor=BG,
                                 activebackground=BG, activeforeground=FG,
                                 bd=0, highlightthickness=1,
                                 highlightbackground=BG,
