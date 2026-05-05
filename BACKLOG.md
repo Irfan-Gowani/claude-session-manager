@@ -4,6 +4,100 @@ Tracked work that hasn't been started. Items get removed when shipped.
 Keep this file tight — drop things that no longer matter rather than
 accumulating stale notes.
 
+## Pre-launch must-do (gates flipping the GitHub repo public)
+
+These items came out of an external pre-launch review (May 2026 — see
+`docs/reviewer_docs/cockpit_action_items.md` and
+`docs/reviewer_docs/cockpit_followup.md` for the originals; decisions
+captured in `docs/reviewer_docs/response_to_pre_launch_review.md` and
+`response_to_followup.md`). Sweep 1 already shipped (commit
+`74c4d12` — context-% thresholds, schema_version, trademark
+disclaimer, gitea/IP sanitization).
+
+Approximate ordering — RTL is the gating item; everything else is
+small to medium.
+
+- **Sweep 2 — OSS hygiene files** (~30 min). `CODE_OF_CONDUCT.md`
+  (Contributor Covenant 2.1 verbatim, root), `.github/ISSUE_TEMPLATE/{bug_report,
+  feature_request,translation}.md`, `.github/pull_request_template.md`.
+  Standard public-repo expectations.
+
+- **Sweep 3 — doc rewrites** (60-90 min). README major restructure: lead
+  with hero screenshot, then "Why this exists" prose with LinkedIn
+  reference, install block, headline features, link to `OVERVIEW.md`.
+  `OVERVIEW.md` edits: promote multi-session disambiguation higher in
+  headline-features, add explicit failure-mode example, replace terse
+  Linux-removed line with explanation + contribution stance. Also
+  refresh test counts (currently say 227 in README + this file; actual
+  is 232 after Sweep 1).
+
+- **Sweep 4 — Phase 2 RTL layout pass — GATING** (full day per
+  reviewer-revised budget). Add `i18n.logical_side()` /
+  `logical_anchor()` / `logical_justify()` helpers; rewrite ~60
+  `pack(side=)` + ~30 `anchor=`/`justify=` callsites in
+  `session_manager/ui.py`; container-level re-pack on LTR↔RTL transition.
+  **Acceptance criterion:** manual visual inspection in Arabic, Urdu,
+  and Farsi against the reviewer's checklist (mixed LTR content in RTL
+  containers; directional icons; tooltip placement; menu anchoring;
+  scrollbar positioning; dialog button order). **Escalation:** if
+  visual inspection surfaces issues that would push beyond a full day,
+  stop and escalate before continuing — the user explicitly does not
+  want this decision made under launch pressure.
+
+- **Sweep 5 — hero screenshot + i18n GIF** (user-driven, ~15-30 min of
+  user time). Capture screenshot of 7+ tiles to `assets/hero.png`
+  (committed). Capture 5-10 sec screencast of language switching
+  (ScreenToGif on Windows / Kap on macOS) to
+  `assets/i18n-live-switch.gif`, target under 2MB. Tell the agent when
+  files are in place; agent embeds them in README and adjusts gitignore.
+
+- **Sweep 6 — Anthropic branding policy verification** (~10 min).
+  WebFetch Anthropic's current trademark / brand guidelines page;
+  document the finding in
+  `docs/reviewer_docs/anthropic_policy_check.md` (gitignored). If
+  policy has tightened against "Claude" in third-party tool names,
+  escalate before launch — possible rename to "Cockpit for Claude
+  Code" or similar descriptive form. If permissive, the trademark
+  disclaimer in README footer (already added in Sweep 1) is sufficient.
+
+- **Sweep 7 — long-translation + RTL dialog audit** (post-Sweep-4,
+  ~30-60 min). Single pass: launch app in de/pl/id (long-translation)
+  and ar/ur/fa (RTL); verify Edit / Manage / Removed / Scratchpad /
+  IconPicker dialogs don't clip text and layout flips correctly.
+  Issues found are either fixed in a hotfix commit (small, scoped) or
+  deferred to BACKLOG with explicit "release notes mention" flag.
+
+- **Sweep 8 — re-run `/tenets`** (~20 min). Re-audit on post-RTL HEAD.
+  Each sub-skill must be invoked individually via the Skill tool —
+  no mental audits. Findings reported in canonical form per
+  `feedback_tenets_rigor.md` memory.
+
+- **Sweep 9 — tag `v0.1.0` + release notes** (~15 min). Move CHANGELOG
+  `[Unreleased]` content under `## [0.1.0] — YYYY-MM-DD`; write release
+  notes; create annotated tag `v0.1.0`; **user explicit go-ahead
+  required before `git push github v0.1.0`**.
+
+- **Phase 5 — Gitea sync** (~5 min, blocked on manual step). User
+  manually renames Gitea repo `claude_session_manager` →
+  `claude-session-manager` via web UI; agent then updates local
+  `origin` URL and force-pushes to align Gitea with the rewritten
+  history (path "(a)" was greenlit). Internal-only — Gitea must not
+  appear in any public artifact per reviewer item 2 of the followup.
+
+- **Sweep 1 already-shipped commit `74c4d12` not yet pushed to
+  GitHub.** A plain `git push github main` will fast-forward when
+  ready.
+
+- **GitHub repo settings** (~2 min, before flipping public). Set the
+  description: "Tkinter desktop app to manage Claude Code sessions
+  across projects, with a 20-language UI." Add topics: `claude-code`,
+  `tkinter`, `desktop-app`, `i18n`, `localization`, `session-manager`.
+
+- **Send reviewer followup response** (user-driven). Draft is at
+  `docs/reviewer_docs/response_to_followup.md` — addresses the
+  reviewer's three followup items (audit timing, Gitea visibility,
+  RTL budget). Pending user-side delivery to the reviewer.
+
 ## Near-term
 
 - **Per-user terminal host override.** Launcher currently picks a sensible
@@ -15,7 +109,7 @@ accumulating stale notes.
   projects.json under the top-level `preferences` key.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (227 tests, ~1.6s). Pure-logic UI helpers are covered; the Tk dialog/
+  (232 tests, ~2s). Pure-logic UI helpers are covered; the Tk dialog/
   Tile/App layer and the Windows backend remain deliberately uncovered —
   add them when cross-platform verification lands or via a guarded Tk-
   root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
