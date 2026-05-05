@@ -5,6 +5,7 @@ from __future__ import annotations
 import colorsys
 import hashlib
 import os
+import shutil
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -23,6 +24,20 @@ _SELF_PID = os.getpid()
 _CLAUDE_BINARIES: set[str] = {
     "claude", "claude.exe", "claude-code", "claude-code.exe",
 }
+
+
+def claude_installed() -> bool:
+    """True if a Claude Code executable is reachable on PATH.
+
+    Checked at app startup so the UI can surface a friendlier
+    notice than letting the user discover via a spawned-terminal
+    `'claude' is not recognized` error. Also checked before any
+    spawn_terminal call that runs `claude`. Looks for the canonical
+    binary names via shutil.which."""
+    for name in ("claude", "claude.exe", "claude-code", "claude-code.exe"):
+        if shutil.which(name) is not None:
+            return True
+    return False
 
 
 def _is_claude_process(proc: psutil.Process) -> bool:

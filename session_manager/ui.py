@@ -26,7 +26,9 @@ from session_manager.config import (
     DEFAULT_PREFS, REFRESH_MS, ProjectsConfig, cwd_key,
     has_claude_sessions, load_scratchpad, save_scratchpad,
 )
-from session_manager.detection import Session, scan_sessions, session_key
+from session_manager.detection import (
+    Session, claude_installed, scan_sessions, session_key,
+)
 
 
 BG = "#1e1e1e"
@@ -1435,6 +1437,16 @@ class App:
                                font=self.sub_font, anchor=i18n.logical_anchor("w"))
         self.status.pack(fill="x", padx=12)
 
+        # If Claude Code isn't on PATH, show a persistent banner just
+        # above the tile list so the user isn't surprised when launching
+        # a session opens a terminal that immediately errors with
+        # 'command not found'. The banner has a "Get it" button that
+        # opens the install page in a browser.
+        self._install_banner: Optional[tk.Frame] = None
+        self._install_banner_dismissed = False
+        if not claude_installed():
+            self._show_install_banner(root)
+
         container = tk.Frame(root, bg=BG)
         container.pack(fill="both", expand=True, padx=12, pady=8)
 
@@ -1539,6 +1551,8 @@ class App:
                 t("Start a Claude session in this folder now?\n\n{folder}",
                   folder=folder),
                 parent=self.root):
+            if not self._check_claude_or_warn():
+                return
             self.backend.spawn_terminal(folder)
             # The new terminal takes a moment to register its window.
             self.root.after(800, self.refresh)
@@ -1775,8 +1789,70 @@ class App:
 
     # --- new action handlers ---
 
+    _CLAUDE_INSTALL_URL = "https://www.anthropic.com/claude-code"
+
+    def _show_install_banner(self, parent: tk.Widget) -> None:
+        """Create a persistent banner notifying the user that Claude
+        Code isn't installed. Packed just above the tile-scroll area."""
+        banner = tk.Frame(parent, bg="#3a2a18", highlightthickness=1,
+                          highlightbackground="#7a4a20")
+        banner.pack(fill="x", padx=12, pady=(0, 4))
+        msg = tk.Label(banner, fg="#ffd9a8", bg="#3a2a18",
+                       font=("Segoe UI", 9), anchor="w",
+                       padx=10, pady=6, wraplength=420, justify="left")
+        msg.pack(side=i18n.logical_side("left"), fill="x", expand=True)
+        configure_tr(msg, "text",
+                     "Claude Code wasn't found on PATH. The app will run, "
+                     "but launching a session will fail until you install it.")
+        get_btn = tk.Button(
+            banner, command=self._open_install_page,
+            bg="#7a4a20", fg=FG, relief="flat",
+            activebackground="#9a5a30", activeforeground=FG,
+            bd=0, padx=10, pady=4, font=self.sub_font)
+        get_btn.pack(side=i18n.logical_side("right"), padx=6, pady=4)
+        configure_tr(get_btn, "text", "Get Claude Code")
+        dismiss_btn = tk.Button(
+            banner, command=self._dismiss_install_banner,
+            bg="#3a2a18", fg="#ffd9a8", relief="flat",
+            activebackground="#4a3a28", activeforeground=FG,
+            bd=0, padx=8, pady=4, font=self.sub_font)
+        dismiss_btn.pack(side=i18n.logical_side("right"), pady=4)
+        configure_tr(dismiss_btn, "text", "Dismiss")
+        i18n.repack_on_direction_flip(banner)
+        self._install_banner = banner
+
+    def _open_install_page(self) -> None:
+        import webbrowser
+        try:
+            webbrowser.open(self._CLAUDE_INSTALL_URL)
+        except Exception:
+            pass
+
+    def _dismiss_install_banner(self) -> None:
+        if self._install_banner is not None:
+            self._install_banner.destroy()
+            self._install_banner = None
+            self._install_banner_dismissed = True
+
+    def _check_claude_or_warn(self) -> bool:
+        """Verify Claude Code is on PATH before spawning a terminal.
+        Returns True if OK to proceed; if missing, shows a messagebox
+        and returns False."""
+        if claude_installed():
+            return True
+        proceed = messagebox.askyesno(
+            _("Claude Code not found"),
+            _("`claude` is not on your PATH, so launching a session "
+              "will fail. Would you like to open the install page?"),
+            parent=self.root)
+        if proceed:
+            self._open_install_page()
+        return False
+
     def launch_session(self, session: Session, resume: bool = False) -> None:
         if not session.cwd:
+            return
+        if not self._check_claude_or_warn():
             return
         args = ("claude", "--resume") if resume else ("claude",)
         self.backend.spawn_terminal(session.cwd, args=args)
