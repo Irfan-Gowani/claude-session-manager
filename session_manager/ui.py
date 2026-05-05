@@ -193,23 +193,23 @@ class Tile:
                                 font=("Segoe UI", 10, "bold"))
 
         self.cwd_lbl = tk.Label(self.body, text="", fg=FG_DIM, bg=TILE_BG,
-                                font=app.sub_font, anchor="w",
-                                wraplength=380, justify="left")
+                                font=app.sub_font, anchor=i18n.logical_anchor("w"),
+                                wraplength=380, justify=i18n.logical_justify("left"))
         self.cwd_lbl.pack(fill="x")
 
         self.note_lbl = tk.Label(self.body, text="", fg=FG_FAINT,
                                  bg=TILE_BG, font=app.note_font,
-                                 anchor="w", wraplength=380,
-                                 justify="left")
+                                 anchor=i18n.logical_anchor("w"), wraplength=380,
+                                 justify=i18n.logical_justify("left"))
 
         self.wintitle_lbl = tk.Label(self.body, text="", fg=FG_FAINT,
                                      bg=TILE_BG, font=app.sub_font,
-                                     anchor="w", wraplength=380,
-                                     justify="left")
+                                     anchor=i18n.logical_anchor("w"), wraplength=380,
+                                     justify=i18n.logical_justify("left"))
 
         self.no_window_lbl = tk.Label(
             self.body, fg="#b08040", bg=TILE_BG,
-            font=app.sub_font, anchor="w")
+            font=app.sub_font, anchor=i18n.logical_anchor("w"))
         configure_tr(self.no_window_lbl, "text",
                      "(no window — cannot focus)")
 
@@ -542,7 +542,7 @@ class EditDialog(tk.Toplevel):
         # cwd is user-supplied path content — not translated.
         tk.Label(self, text=cwd, fg=FG_DIM, bg=BG,
                  font=("Consolas", 9), wraplength=420,
-                 justify="left").grid(row=0, column=0, columnspan=3,
+                 justify=i18n.logical_justify("left")).grid(row=0, column=0, columnspan=3,
                                       sticky="w", padx=10, pady=(10, 6))
 
         # Each row helper uses 2 grid rows: entry on `r`, hint on `r+1`.
@@ -756,12 +756,12 @@ class RemovedDialog(tk.Toplevel):
 
         header = tk.Label(self, fg=FG, bg=BG,
                           font=("Segoe UI", 12, "bold"))
-        header.pack(anchor="w", padx=12, pady=(12, 4))
+        header.pack(anchor=i18n.logical_anchor("w"), padx=12, pady=(12, 4))
         configure_tr(header, "text", "Removed projects")
 
         desc = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                        wraplength=520, justify="left")
-        desc.pack(anchor="w", padx=12, pady=(0, 8))
+                        wraplength=520, justify=i18n.logical_justify("left"))
+        desc.pack(anchor=i18n.logical_anchor("w"), padx=12, pady=(0, 8))
         configure_tr(desc, "text",
                      "Historical log of entries you've dropped via the "
                      "Remove button. Newest first. Read-only.")
@@ -778,7 +778,7 @@ class RemovedDialog(tk.Toplevel):
         canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
 
         body = tk.Frame(canvas, bg=BG)
-        body_window = canvas.create_window((0, 0), window=body, anchor="nw")
+        body_window = canvas.create_window((0, 0), window=body, anchor=i18n.logical_anchor("nw"))
         body.bind(
             "<Configure>",
             lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
@@ -843,7 +843,7 @@ class RemovedDialog(tk.Toplevel):
         # Path content — passes through unchanged.
         tk.Label(inner, text=rec.get("cwd") or rec.get("key", ""),
                  fg=FG_FAINT, bg=TILE_BG, font=("Consolas", 9),
-                 anchor="w", wraplength=460, justify="left"
+                 anchor=i18n.logical_anchor("w"), wraplength=460, justify=i18n.logical_justify("left")
                  ).pack(fill="x")
 
         first_seen = _fmt_date(rec.get("first_seen", ""))
@@ -856,7 +856,7 @@ class RemovedDialog(tk.Toplevel):
         if bits:
             tk.Label(inner, text="  ·  ".join(bits),
                      fg=FG_FAINT, bg=TILE_BG,
-                     font=("Consolas", 8), anchor="w").pack(fill="x")
+                     font=("Consolas", 8), anchor=i18n.logical_anchor("w")).pack(fill="x")
 
 
 
@@ -904,8 +904,8 @@ class ScratchpadDialog(tk.Toplevel):
         configure_tr(cpy, "text", "Copy all")
 
         hint = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                        wraplength=600, justify="left")
-        hint.pack(anchor="w", padx=10, pady=(0, 6))
+                        wraplength=600, justify=i18n.logical_justify("left"))
+        hint.pack(anchor=i18n.logical_anchor("w"), padx=10, pady=(0, 6))
         configure_tr(hint, "text",
                      "Notebook for arbitrary text. "
                      "Edit freely; \"Copy all\" sends the whole thing "
@@ -996,12 +996,12 @@ class ManageDialog(tk.Toplevel):
 
         header = tk.Label(self, fg=FG, bg=BG,
                           font=("Segoe UI", 12, "bold"))
-        header.pack(anchor="w", padx=12, pady=(12, 4))
+        header.pack(anchor=i18n.logical_anchor("w"), padx=12, pady=(12, 4))
         configure_tr(header, "text", "Saved project entries")
 
         desc = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
-                        wraplength=520, justify="left")
-        desc.pack(anchor="w", padx=12, pady=(0, 8))
+                        wraplength=520, justify=i18n.logical_justify("left"))
+        desc.pack(anchor=i18n.logical_anchor("w"), padx=12, pady=(0, 8))
         configure_tr(desc, "text",
                      "Every project you've customized lives here, "
                      "even ones that aren't currently running.")
@@ -1025,7 +1025,7 @@ class ManageDialog(tk.Toplevel):
 
         self.body = tk.Frame(self.canvas, bg=BG)
         self._body_window = self.canvas.create_window(
-            (0, 0), window=self.body, anchor="nw")
+            (0, 0), window=self.body, anchor=i18n.logical_anchor("nw"))
         self.body.bind(
             "<Configure>",
             lambda _e: self.canvas.configure(
@@ -1206,8 +1206,8 @@ class ManageDialog(tk.Toplevel):
         # User-supplied path content — passes through unchanged.
         display_path = prefs.get("cwd") or key
         tk.Label(inner, text=display_path, fg=FG_DIM, bg=TILE_BG,
-                 font=("Consolas", 9), anchor="w", wraplength=440,
-                 justify="left").pack(fill="x")
+                 font=("Consolas", 9), anchor=i18n.logical_anchor("w"), wraplength=440,
+                 justify=i18n.logical_justify("left")).pack(fill="x")
 
         # first seen / last active bar — only when at least one is known.
         first_seen = _fmt_date(prefs.get("first_seen", ""))
@@ -1220,13 +1220,13 @@ class ManageDialog(tk.Toplevel):
         if bits:
             tk.Label(inner, text="  ·  ".join(bits),
                      fg=FG_FAINT, bg=TILE_BG,
-                     font=("Consolas", 8), anchor="w").pack(fill="x")
+                     font=("Consolas", 8), anchor=i18n.logical_anchor("w")).pack(fill="x")
 
         if prefs.get("note"):
             # User-supplied note content — passes through.
             tk.Label(inner, text=prefs["note"], fg=FG_FAINT, bg=TILE_BG,
-                     font=("Segoe UI", 9, "italic"), anchor="w",
-                     wraplength=440, justify="left").pack(fill="x")
+                     font=("Segoe UI", 9, "italic"), anchor=i18n.logical_anchor("w"),
+                     wraplength=440, justify=i18n.logical_justify("left")).pack(fill="x")
 
         actions = tk.Frame(inner, bg=TILE_BG)
         actions.pack(fill="x", pady=(6, 0))
@@ -1329,13 +1329,13 @@ class App:
         title_box.pack(side=i18n.logical_side("left"))
         app_name = tk.Label(title_box, fg=FG_BRAND, bg=BG,
                             font=self.header_font)
-        app_name.pack(anchor="w")
+        app_name.pack(anchor=i18n.logical_anchor("w"))
         configure_tr(app_name, "text", "Claude Session Manager")
         # Author credit. The "by " prefix is translated; the name "Irfan
         # Gowani" is a proper noun, passed through unchanged.
         author = tk.Label(title_box, fg=FG_FAINT, bg=BG,
                           font=("Segoe UI", 8, "italic"))
-        author.pack(anchor="w")
+        author.pack(anchor=i18n.logical_anchor("w"))
         configure_tr(author, "text", "by {name}", name="Irfan Gowani")
 
         # Row 2: action buttons. Live on their own row so they don't
@@ -1398,7 +1398,7 @@ class App:
         configure_tr(fh_cb, "text", "Fit height")
 
         self.status = tk.Label(root, text="", fg=FG_FAINT, bg=BG,
-                               font=self.sub_font, anchor="w")
+                               font=self.sub_font, anchor=i18n.logical_anchor("w"))
         self.status.pack(fill="x", padx=12)
 
         container = tk.Frame(root, bg=BG)
@@ -1414,7 +1414,7 @@ class App:
 
         self.list_frame = tk.Frame(self.canvas, bg=BG)
         self._list_window = self.canvas.create_window(
-            (0, 0), window=self.list_frame, anchor="nw")
+            (0, 0), window=self.list_frame, anchor=i18n.logical_anchor("nw"))
 
         self.list_frame.bind(
             "<Configure>",
@@ -1668,7 +1668,7 @@ class App:
                     msg = _("No Claude Code sessions detected.")
                 self._empty_label = tk.Label(
                     self.list_frame, text=msg, fg=FG_FAINT, bg=BG,
-                    font=self.sub_font, wraplength=420, justify="left")
+                    font=self.sub_font, wraplength=420, justify=i18n.logical_justify("left"))
                 self._empty_label.pack(pady=20)
         else:
             if self._empty_label is not None and self._empty_label.winfo_exists():
