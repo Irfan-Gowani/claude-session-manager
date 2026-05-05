@@ -67,6 +67,26 @@ small to medium.
   Issues found are either fixed in a hotfix commit (small, scoped) or
   deferred to BACKLOG with explicit "release notes mention" flag.
 
+- **Re-enable the tenets enforcement Stop hook** (~30 sec, before
+  Sweep 8). The hook at
+  `~/.claude/hooks/tenets_enforcement_hook.py` was wired in
+  `~/.claude/settings.json` but the `hooks.Stop` block was
+  removed on 2026-05-04 because it was firing on benign
+  categorical phrasing (false positives like "no ambiguity").
+  Restore by adding back to `~/.claude/settings.json` (between
+  `permissions` and the closing brace):
+  ```json
+  "hooks": { "Stop": [ { "matcher": "", "hooks": [
+    { "type": "command",
+      "command": "python C:/Users/Administrator/.claude/hooks/tenets_enforcement_hook.py" }
+  ] } ] }
+  ```
+  Required before Sweep 8 so `/tenets` has the canonical-form
+  enforcement gate active during the re-audit. The convention is
+  also captured in the `feedback_audit_canonical_form.md` memory
+  so it applies even when the hook is off, but the hook is the
+  reliable gate.
+
 - **Sweep 8 — re-run `/tenets`** (~20 min). Re-audit on post-RTL HEAD.
   Each sub-skill must be invoked individually via the Skill tool —
   no mental audits. Findings reported in canonical form per
@@ -83,10 +103,6 @@ small to medium.
   `origin` URL and force-pushes to align Gitea with the rewritten
   history (path "(a)" was greenlit). Internal-only — Gitea must not
   appear in any public artifact per reviewer item 2 of the followup.
-
-- **Sweep 1 already-shipped commit `74c4d12` not yet pushed to
-  GitHub.** A plain `git push github main` will fast-forward when
-  ready.
 
 - **GitHub repo settings** (~2 min, before flipping public). Set the
   description: "Tkinter desktop app to manage Claude Code sessions
