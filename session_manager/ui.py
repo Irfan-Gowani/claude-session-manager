@@ -18,7 +18,8 @@ from typing import Optional
 
 from session_manager import i18n
 from session_manager.i18n import (
-    _, configure_tr, ngettext, register, t, title_tr, tn,
+    _, configure_tr, configure_tr_bidi, ngettext, register, t,
+    title_tr, tn,
 )
 from session_manager.backends import Backend, get_backend
 from session_manager.config import (
@@ -1417,7 +1418,12 @@ class App:
                            cursor="hand2")
             lbl.pack(side=i18n.logical_side("left"), padx=(4, 0))
             lbl.bind("<Button-1>", lambda _e, c=cb: c.invoke())
-            configure_tr(lbl, "text", label_key)
+            # Use the BIDI-aware configure helper for the checkbox
+            # label specifically — Tk's tk.Label rendering on Windows
+            # doesn't reorder multi-word RTL strings reliably. The
+            # helper pre-applies the Unicode BIDI algorithm in Python
+            # so Tk just renders chars in receive order.
+            configure_tr_bidi(lbl, "text", label_key)
             return row
 
         _make_check_row(opts, self.show_hidden, "Show hidden",

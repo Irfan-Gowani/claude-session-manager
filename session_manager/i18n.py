@@ -28,6 +28,10 @@ plural rules, RTL detection). Translation catalogs live under
   repack_on_direction_flip(c)        # register a container for LTR↔RTL re-pack
 
   configure_tr(widget, attr, key, **fmt)   # set + register
+  configure_tr_bidi(widget, attr, key, **fmt)  # set + register, pre-bidi
+                                            #   for widgets where Tk's
+                                            #   BIDI fails (Checkbutton,
+                                            #   multi-word Label)
   title_tr(window, key, **fmt)             # window.title() + register
   register(widget, attr, key, **fmt)       # caller already set the value
   on_locale_change(callback)               # extra hook fired by set_locale
@@ -61,6 +65,7 @@ from babel.dates import format_date as _bb_format_date
 from babel.dates import format_timedelta as _bb_format_timedelta
 from babel.numbers import format_decimal as _bb_format_decimal
 from babel.numbers import format_percent as _bb_format_percent
+from bidi.algorithm import get_display as _bidi_get_display
 
 
 # ---- supported locales ----------------------------------------------------
@@ -518,6 +523,32 @@ def configure_tr(widget, attr: str, key: str, **fmt_args) -> None:
     retranslation. The common case for static labels and buttons."""
     widget.configure(**{attr: t(key, **fmt_args)})
     register(widget, attr, key, **fmt_args)
+
+
+def configure_tr_bidi(widget, attr: str, key: str, **fmt_args) -> None:
+    """Like `configure_tr`, but pre-applies the Unicode BIDI algorithm
+    (via python-bidi's `get_display`) to the translated text in RTL
+    locales before setting it on the widget. Use this for widget
+    types where Tk's native BIDI handling is broken on Windows —
+    notably `tk.Checkbutton`'s combined indicator+text drawing path
+    and the multi-word case for `tk.Label` text. The pre-flipped
+    string is in visual order, so when Tk renders it left-to-right
+    char-by-char, the result looks correct on screen.
+
+    Don't use this for `tk.Button` or `tk.Entry` — those widgets
+    *do* apply BIDI on Windows, and pre-flipping would double-process
+    the string. The narrowness is the point: apply only where Tk
+    fails."""
+    def _render():
+        s = t(key, **fmt_args)
+        if text_direction() == "rtl":
+            s = _bidi_get_display(s)
+        try:
+            widget.configure(**{attr: s})
+        except Exception:
+            pass  # widget destroyed
+    _render()
+    on_locale_change(_render)
 
 
 def title_tr(window, key: str, **fmt_args) -> None:
