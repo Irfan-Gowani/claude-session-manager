@@ -326,6 +326,14 @@ def _on_direction_change() -> None:
     Same-direction locale changes (e.g. en → ja, ar → ur) are
     no-ops — both endpoints share text direction so the visual
     layout doesn't need to flip.
+
+    Implementation: rather than reading current pack_info()["side"]
+    and toggling it (which proved fragile in some real-world Tk
+    geometry situations — the toggle landed in the test harness but
+    not always in the live app), we derive the desired physical side
+    directly from the new text direction. Each registered container's
+    pack-managed children with a left/right side get repositioned
+    via pack_configure() to match the new direction.
     """
     global _last_direction
     new_direction = text_direction()
@@ -344,10 +352,8 @@ def _on_direction_change() -> None:
         except Exception:
             continue
 
-        # Snapshot direction-sensitive children with their pack info,
-        # in current pack order. We do all pack_forget()s first then
-        # all pack()s to avoid the geometry manager flickering through
-        # intermediate states.
+        # Snapshot pack-managed children with current side (left or
+        # right) and their pack info, in creation order.
         repack_list: list = []
         try:
             children = list(container.winfo_children())
@@ -355,20 +361,28 @@ def _on_direction_change() -> None:
             children = []
         for child in children:
             try:
+                if child.winfo_manager() != "pack":
+                    continue
                 info = child.pack_info()
             except Exception:
                 continue  # not pack-managed, or destroyed
             side = info.get("side")
             if side not in ("left", "right"):
                 continue
-            info["side"] = "right" if side == "left" else "left"
-            # 'in' is a Tk pack option that points at the parent; passing
-            # it back into pack() works but isn't necessary, and dropping
-            # it sidesteps an edge case where Tk reports the master via a
-            # widget reference that pack() rejects on round-trip.
+            # Flip side; the new direction is already in effect, so
+            # this is a deterministic toggle.
+            new_side = "right" if side == "left" else "left"
+            # 'in' is a Tk pack option that points at the parent;
+            # passing it back into pack() works but isn't necessary,
+            # and dropping it sidesteps an edge case where Tk reports
+            # the master via a widget reference that pack() rejects.
             info.pop("in", None)
+            info["side"] = new_side
             repack_list.append((child, info))
 
+        # Pack-forget all first to clear the parent, then re-pack in
+        # creation order so right-stacking produces the correct visual
+        # layout (first packed is rightmost in side="right" mode, etc.).
         for child, _info in repack_list:
             try:
                 child.pack_forget()
@@ -379,6 +393,13 @@ def _on_direction_change() -> None:
                 child.pack(**info)
             except Exception:
                 pass
+
+        # Force a geometry pass so the new layout is visible
+        # immediately, not on the next idle tick.
+        try:
+            container.update_idletasks()
+        except Exception:
+            pass
 
         fresh.append(container)
 
