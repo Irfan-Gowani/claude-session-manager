@@ -151,17 +151,17 @@ class Tile:
                               highlightthickness=0, cursor="hand2")
 
         self.swatch = tk.Frame(self.frame, bg="#555555", width=6)
-        self.swatch.pack(side="left", fill="y")
+        self.swatch.pack(side=i18n.logical_side("left"), fill="y")
 
         self.body = tk.Frame(self.frame, bg=TILE_BG)
-        self.body.pack(side="left", fill="both", expand=True, padx=10, pady=8)
+        self.body.pack(side=i18n.logical_side("left"), fill="both", expand=True, padx=10, pady=8)
 
         self.title_row = tk.Frame(self.body, bg=TILE_BG)
         self.title_row.pack(fill="x")
 
         self.dot = tk.Label(self.title_row, text="●", fg="#555555",
                             bg=TILE_BG, font=app.title_font)
-        self.dot.pack(side="left", padx=(0, 6))
+        self.dot.pack(side=i18n.logical_side("left"), padx=(0, 6))
 
         self.icon = tk.Label(self.title_row, text="", fg=FG, bg=TILE_BG,
                              font=app.emoji_font)
@@ -170,11 +170,11 @@ class Tile:
 
         self.label = tk.Label(self.title_row, text="", fg=FG,
                               bg=TILE_BG, font=app.title_font)
-        self.label.pack(side="left")
+        self.label.pack(side=i18n.logical_side("left"))
 
         self.pid_lbl = tk.Label(self.title_row, text="", fg=FG_FAINT,
                                 bg=TILE_BG, font=app.sub_font)
-        self.pid_lbl.pack(side="left")
+        self.pid_lbl.pack(side=i18n.logical_side("left"))
 
         self.hidden_lbl = tk.Label(self.title_row, fg=FG_FAINT,
                                    bg=TILE_BG, font=app.sub_font)
@@ -184,7 +184,7 @@ class Tile:
         self.dots_lbl = tk.Label(self.title_row, text="⋯", fg=FG_FAINT,
                                  bg=TILE_BG, font=app.title_font,
                                  cursor="hand2", padx=4)
-        self.dots_lbl.pack(side="right")
+        self.dots_lbl.pack(side=i18n.logical_side("right"))
 
         # Context-window % indicator (running tiles only). Packed to the
         # left of ⋯ when visible; hidden otherwise. Colored by how full.
@@ -319,14 +319,14 @@ class Tile:
             self.icon.configure(text=session.icon, fg=title_fg,
                                 bg=self._base_bg)
             self.icon.pack_forget()
-            self.icon.pack(side="left", padx=(0, 6), before=self.label)
+            self.icon.pack(side=i18n.logical_side("left"), padx=(0, 6), before=self.label)
         else:
             self.icon.pack_forget()
 
         if session.pinned:
             self.pin.configure(fg=title_fg, bg=self._base_bg)
             self.pin.pack_forget()
-            self.pin.pack(side="left", padx=(0, 4), before=self.label)
+            self.pin.pack(side=i18n.logical_side("left"), padx=(0, 4), before=self.label)
         else:
             self.pin.pack_forget()
 
@@ -344,12 +344,12 @@ class Tile:
                 text=t("  pid {pid}", pid=session.pid),
                 fg=faint_fg, bg=self._base_bg)
             self.pid_lbl.pack_forget()
-            self.pid_lbl.pack(side="left")
+            self.pid_lbl.pack(side=i18n.logical_side("left"))
 
         if session.hidden:
             self.hidden_lbl.configure(fg=faint_fg, bg=self._base_bg)
             self.hidden_lbl.pack_forget()
-            self.hidden_lbl.pack(side="left")
+            self.hidden_lbl.pack(side=i18n.logical_side("left"))
         else:
             self.hidden_lbl.pack_forget()
 
@@ -365,7 +365,7 @@ class Tile:
                 fg=_context_pct_color(pct),
                 bg=self._base_bg)
             if not self.ctx_lbl.winfo_ismapped():
-                self.ctx_lbl.pack(side="right", padx=(0, 6),
+                self.ctx_lbl.pack(side=i18n.logical_side("right"), padx=(0, 6),
                                   before=self.dots_lbl)
         else:
             self.ctx_lbl.pack_forget()
@@ -504,13 +504,13 @@ class IconPicker(tk.Toplevel):
                               bg="#2d2d2d", fg=FG, relief="flat",
                               activebackground="#3d3d3d", activeforeground=FG,
                               bd=0, padx=10, pady=4)
-        clear_btn.pack(side="left")
+        clear_btn.pack(side=i18n.logical_side("left"))
         configure_tr(clear_btn, "text", "Clear")
         cancel_btn = tk.Button(btn_row, command=self.destroy,
                                bg="#2d2d2d", fg=FG, relief="flat",
                                activebackground="#3d3d3d", activeforeground=FG,
                                bd=0, padx=10, pady=4)
-        cancel_btn.pack(side="right")
+        cancel_btn.pack(side=i18n.logical_side("right"))
         configure_tr(cancel_btn, "text", "Cancel")
 
         self.bind("<Escape>", lambda _e: self.destroy())
@@ -578,21 +578,21 @@ class EditDialog(tk.Toplevel):
                                   activebackground="#7a3030",
                                   activeforeground=FG,
                                   bd=0, padx=10, pady=4)
-            reset_btn.pack(side="left")
+            reset_btn.pack(side=i18n.logical_side("left"))
             configure_tr(reset_btn, "text", "Reset to defaults")
         cancel_btn = tk.Button(btn_row, command=self.destroy,
                                bg="#2d2d2d", fg=FG, relief="flat",
                                activebackground="#3d3d3d",
                                activeforeground=FG,
                                bd=0, padx=10, pady=4)
-        cancel_btn.pack(side="right", padx=(6, 0))
+        cancel_btn.pack(side=i18n.logical_side("right"), padx=(6, 0))
         configure_tr(cancel_btn, "text", "Cancel")
         save_btn = tk.Button(btn_row, command=self._save,
                              bg="#2d5a2d", fg=FG, relief="flat",
                              activebackground="#3d7a3d",
                              activeforeground=FG,
                              bd=0, padx=10, pady=4)
-        save_btn.pack(side="right")
+        save_btn.pack(side=i18n.logical_side("right"))
         configure_tr(save_btn, "text", "Save")
 
         self.update_idletasks()
@@ -638,18 +638,18 @@ class EditDialog(tk.Toplevel):
                          highlightbackground="#3a3a3a",
                          highlightcolor="#5a5a5a",
                          font=("Segoe UI Emoji", 11), width=6)
-        entry.pack(side="left", ipady=5)
+        entry.pack(side=i18n.logical_side("left"), ipady=5)
         pick_btn = tk.Button(box, command=self._pick_icon,
                              bg="#2d2d2d", fg=FG, relief="flat",
                              activebackground="#3d3d3d", activeforeground=FG,
                              bd=0, padx=8)
-        pick_btn.pack(side="left", padx=(6, 0))
+        pick_btn.pack(side=i18n.logical_side("left"), padx=(6, 0))
         configure_tr(pick_btn, "text", "Pick…")
         clr_btn = tk.Button(box, command=lambda: var.set(""),
                             bg="#2d2d2d", fg=FG, relief="flat",
                             activebackground="#3d3d3d", activeforeground=FG,
                             bd=0, padx=8)
-        clr_btn.pack(side="left", padx=(6, 0))
+        clr_btn.pack(side=i18n.logical_side("left"), padx=(6, 0))
         configure_tr(clr_btn, "text", "Clear")
 
         self._var_icon = var
@@ -678,20 +678,20 @@ class EditDialog(tk.Toplevel):
             swatch_frame, width=28, height=22,
             bg=value or "#2a2a2a",
             highlightthickness=1, highlightbackground="#3a3a3a")
-        self._color_swatch.pack(side="left")
+        self._color_swatch.pack(side=i18n.logical_side("left"))
         self._color_swatch.pack_propagate(False)
 
         pick_btn = tk.Button(swatch_frame, command=self._pick_color,
                              bg="#2d2d2d", fg=FG, relief="flat",
                              activebackground="#3d3d3d", activeforeground=FG,
                              bd=0, padx=8)
-        pick_btn.pack(side="left", padx=(6, 0))
+        pick_btn.pack(side=i18n.logical_side("left"), padx=(6, 0))
         configure_tr(pick_btn, "text", "Pick…")
         clr_btn = tk.Button(swatch_frame, command=self._clear_color,
                             bg="#2d2d2d", fg=FG, relief="flat",
                             activebackground="#3d3d3d", activeforeground=FG,
                             bd=0, padx=8)
-        clr_btn.pack(side="left", padx=(6, 0))
+        clr_btn.pack(side=i18n.logical_side("left"), padx=(6, 0))
         configure_tr(clr_btn, "text", "Clear")
 
         h = tk.Label(self, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
@@ -774,8 +774,8 @@ class RemovedDialog(tk.Toplevel):
         sb = tk.Scrollbar(container, orient="vertical",
                           command=canvas.yview)
         canvas.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        canvas.pack(side="left", fill="both", expand=True)
+        sb.pack(side=i18n.logical_side("right"), fill="y")
+        canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
 
         body = tk.Frame(canvas, bg=BG)
         body_window = canvas.create_window((0, 0), window=body, anchor="nw")
@@ -806,7 +806,7 @@ class RemovedDialog(tk.Toplevel):
                               activebackground="#3d3d3d",
                               activeforeground=FG,
                               bd=0, padx=12, pady=4)
-        close_btn.pack(side="right", padx=12, pady=(4, 12))
+        close_btn.pack(side=i18n.logical_side("right"), padx=12, pady=(4, 12))
         configure_tr(close_btn, "text", "Close")
         self.bind("<Escape>", lambda _e: self.destroy())
 
@@ -829,16 +829,16 @@ class RemovedDialog(tk.Toplevel):
 
         if icon:
             tk.Label(head, text=icon, fg=FG_DIM, bg=TILE_BG,
-                     font=("Segoe UI Emoji", 11)).pack(side="left",
+                     font=("Segoe UI Emoji", 11)).pack(side=i18n.logical_side("left"),
                                                        padx=(0, 6))
         tk.Label(head, text=label, fg=FG_DIM, bg=TILE_BG,
-                 font=("Segoe UI", 11, "bold")).pack(side="left")
+                 font=("Segoe UI", 11, "bold")).pack(side=i18n.logical_side("left"))
 
         removed_when = _fmt_date(rec.get("removed_at", ""))
         if removed_when:
             tk.Label(head, text=t("   removed {when}", when=removed_when),
                      fg=FG_FAINT, bg=TILE_BG,
-                     font=("Consolas", 9)).pack(side="left")
+                     font=("Consolas", 9)).pack(side=i18n.logical_side("left"))
 
         # Path content — passes through unchanged.
         tk.Label(inner, text=rec.get("cwd") or rec.get("key", ""),
@@ -888,19 +888,19 @@ class ScratchpadDialog(tk.Toplevel):
         toolbar.pack(fill="x", padx=10, pady=(10, 4))
         title_lbl = tk.Label(toolbar, fg=FG_BRAND, bg=BG,
                              font=("Segoe UI", 12, "bold"))
-        title_lbl.pack(side="left")
+        title_lbl.pack(side=i18n.logical_side("left"))
         configure_tr(title_lbl, "text", "Scratchpad")
         clr = tk.Button(toolbar, command=self._clear,
                         bg="#5a2a2a", fg=FG, relief="flat",
                         activebackground="#7a3030", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        clr.pack(side="right")
+        clr.pack(side=i18n.logical_side("right"))
         configure_tr(clr, "text", "Clear")
         cpy = tk.Button(toolbar, command=self._copy_all,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        cpy.pack(side="right", padx=(0, 6))
+        cpy.pack(side=i18n.logical_side("right"), padx=(0, 6))
         configure_tr(cpy, "text", "Copy all")
 
         hint = tk.Label(self, fg=FG_DIM, bg=BG, font=("Segoe UI", 9),
@@ -915,14 +915,14 @@ class ScratchpadDialog(tk.Toplevel):
         text_frame = tk.Frame(self, bg=BG)
         text_frame.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         sb = tk.Scrollbar(text_frame, orient="vertical")
-        sb.pack(side="right", fill="y")
+        sb.pack(side=i18n.logical_side("right"), fill="y")
         self.text = tk.Text(
             text_frame, wrap="word", bg="#1a1a1a", fg=FG,
             insertbackground=FG, relief="flat", bd=0,
             highlightthickness=1, highlightbackground="#3a3a3a",
             highlightcolor="#5a5a5a", font=("Consolas", 10),
             yscrollcommand=sb.set, undo=True)
-        self.text.pack(side="left", fill="both", expand=True)
+        self.text.pack(side=i18n.logical_side("left"), fill="both", expand=True)
         sb.configure(command=self.text.yview)
 
         # Load persisted content WITHOUT triggering a save cycle.
@@ -1020,8 +1020,8 @@ class ManageDialog(tk.Toplevel):
         sb = tk.Scrollbar(container, orient="vertical",
                           command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        self.canvas.pack(side="left", fill="both", expand=True)
+        sb.pack(side=i18n.logical_side("right"), fill="y")
+        self.canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
 
         self.body = tk.Frame(self.canvas, bg=BG)
         self._body_window = self.canvas.create_window(
@@ -1053,14 +1053,14 @@ class ManageDialog(tk.Toplevel):
                         activebackground="#3d3d3d",
                         activeforeground=FG,
                         bd=0, padx=12, pady=4)
-        rmv.pack(side="left")
+        rmv.pack(side=i18n.logical_side("left"))
         configure_tr(rmv, "text", "Removed entries…")
         cls = tk.Button(footer, command=self.destroy,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d",
                         activeforeground=FG,
                         bd=0, padx=12, pady=4)
-        cls.pack(side="right")
+        cls.pack(side=i18n.logical_side("right"))
         configure_tr(cls, "text", "Close")
 
         self._render()
@@ -1076,7 +1076,7 @@ class ManageDialog(tk.Toplevel):
         row.pack(fill="x", padx=12, pady=(0, 8))
 
         lbl = tk.Label(row, fg=FG, bg=BG, font=("Segoe UI", 10))
-        lbl.pack(side="left")
+        lbl.pack(side=i18n.logical_side("left"))
         configure_tr(lbl, "text", "Language:")
 
         # Build the option list. First entry is the System default
@@ -1110,10 +1110,10 @@ class ManageDialog(tk.Toplevel):
         menu["menu"].configure(bg="#2a2a2a", fg=FG,
                                activebackground="#3a3a3a",
                                activeforeground=FG)
-        menu.pack(side="left", padx=(8, 0))
+        menu.pack(side=i18n.logical_side("left"), padx=(8, 0))
 
         hint = tk.Label(row, fg=FG_FAINT, bg=BG, font=("Segoe UI", 8))
-        hint.pack(side="left", padx=(10, 0))
+        hint.pack(side=i18n.logical_side("left"), padx=(10, 0))
         configure_tr(hint, "text", "(takes effect immediately)")
 
     def _on_language_change(self, display_name: str) -> None:
@@ -1179,13 +1179,13 @@ class ManageDialog(tk.Toplevel):
             label_fg = FG_DORMANT
 
         tk.Label(head, text="●", fg=color_dot, bg=TILE_BG,
-                 font=("Segoe UI", 11)).pack(side="left", padx=(0, 6))
+                 font=("Segoe UI", 11)).pack(side=i18n.logical_side("left"), padx=(0, 6))
         if icon:
             tk.Label(head, text=icon, fg=FG, bg=TILE_BG,
-                     font=("Segoe UI Emoji", 11)).pack(side="left",
+                     font=("Segoe UI Emoji", 11)).pack(side=i18n.logical_side("left"),
                                                        padx=(0, 6))
         tk.Label(head, text=label, fg=label_fg, bg=TILE_BG,
-                 font=("Segoe UI", 11, "bold")).pack(side="left")
+                 font=("Segoe UI", 11, "bold")).pack(side=i18n.logical_side("left"))
 
         # State-flag chips. Each is translated independently so target
         # languages can use distinct (gendered, declined) forms.
@@ -1201,7 +1201,7 @@ class ManageDialog(tk.Toplevel):
         if flags:
             tk.Label(head, text=f"  [{', '.join(flags)}]",
                      fg=FG_FAINT, bg=TILE_BG,
-                     font=("Consolas", 9)).pack(side="left")
+                     font=("Consolas", 9)).pack(side=i18n.logical_side("left"))
 
         # User-supplied path content — passes through unchanged.
         display_path = prefs.get("cwd") or key
@@ -1236,7 +1236,7 @@ class ManageDialog(tk.Toplevel):
                              activebackground="#3d3d3d",
                              activeforeground=FG,
                              bd=0, padx=10)
-        edit_btn.pack(side="left")
+        edit_btn.pack(side=i18n.logical_side("left"))
         # Edit/Remove buttons are rebuilt every _render() call (e.g. on
         # locale change), so a plain configure call is sufficient here —
         # they don't outlive the catalog they were translated against.
@@ -1247,7 +1247,7 @@ class ManageDialog(tk.Toplevel):
                             activebackground="#7a3030",
                             activeforeground=FG,
                             bd=0, padx=10)
-        rmv_btn.pack(side="left", padx=(6, 0))
+        rmv_btn.pack(side=i18n.logical_side("left"), padx=(6, 0))
         rmv_btn.configure(text=_("Remove"))
 
     def _edit(self, key: str) -> None:
@@ -1324,9 +1324,9 @@ class App:
         # vertically inside title_box; the fish floats to their left.
         title_row = tk.Frame(header, bg=BG)
         title_row.pack(fill="x")
-        self._draw_fish(title_row).pack(side="left", padx=(0, 8))
+        self._draw_fish(title_row).pack(side=i18n.logical_side("left"), padx=(0, 8))
         title_box = tk.Frame(title_row, bg=BG)
-        title_box.pack(side="left")
+        title_box.pack(side=i18n.logical_side("left"))
         app_name = tk.Label(title_box, fg=FG_BRAND, bg=BG,
                             font=self.header_font)
         app_name.pack(anchor="w")
@@ -1347,25 +1347,25 @@ class App:
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        rfr.pack(side="right")
+        rfr.pack(side=i18n.logical_side("right"))
         configure_tr(rfr, "text", "Refresh")
         mng = tk.Button(button_row, command=self.open_manage,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        mng.pack(side="right", padx=(0, 6))
+        mng.pack(side=i18n.logical_side("right"), padx=(0, 6))
         configure_tr(mng, "text", "Manage…")
         add = tk.Button(button_row, command=self.add_folder,
                         bg="#2d5a2d", fg=FG, relief="flat",
                         activebackground="#3d7a3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        add.pack(side="right", padx=(0, 6))
+        add.pack(side=i18n.logical_side("right"), padx=(0, 6))
         configure_tr(add, "text", "+ Add folder…")
         scr = tk.Button(button_row, command=self.open_scratchpad,
                         bg="#2d2d2d", fg=FG, relief="flat",
                         activebackground="#3d3d3d", activeforeground=FG,
                         bd=0, padx=10, pady=4)
-        scr.pack(side="right", padx=(0, 6))
+        scr.pack(side=i18n.logical_side("right"), padx=(0, 6))
         configure_tr(scr, "text", "📝 Scratchpad")
 
         opts = tk.Frame(root, bg=BG)
@@ -1384,7 +1384,7 @@ class App:
                                highlightbackground=BG,
                                highlightcolor=FG_FOCUS,
                                font=self.sub_font)
-        sh_cb.pack(side="left")
+        sh_cb.pack(side=i18n.logical_side("left"))
         configure_tr(sh_cb, "text", "Show hidden")
         fh_cb = tk.Checkbutton(opts, variable=self.fit_height,
                                command=self.refresh,
@@ -1394,7 +1394,7 @@ class App:
                                highlightbackground=BG,
                                highlightcolor=FG_FOCUS,
                                font=self.sub_font)
-        fh_cb.pack(side="left", padx=(12, 0))
+        fh_cb.pack(side=i18n.logical_side("left"), padx=(12, 0))
         configure_tr(fh_cb, "text", "Fit height")
 
         self.status = tk.Label(root, text="", fg=FG_FAINT, bg=BG,
@@ -1409,8 +1409,8 @@ class App:
         scrollbar = tk.Scrollbar(container, orient="vertical",
                                  command=self.canvas.yview)
         self.canvas.configure(yscrollcommand=scrollbar.set)
-        scrollbar.pack(side="right", fill="y")
-        self.canvas.pack(side="left", fill="both", expand=True)
+        scrollbar.pack(side=i18n.logical_side("right"), fill="y")
+        self.canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
 
         self.list_frame = tk.Frame(self.canvas, bg=BG)
         self._list_window = self.canvas.create_window(
