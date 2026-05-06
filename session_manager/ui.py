@@ -1809,41 +1809,62 @@ class App:
     def _show_install_banner(self, parent: tk.Widget) -> None:
         """Create a persistent banner notifying the user that Claude
         Code isn't installed. Packed just above the tile-scroll area.
-        The install URL is shown plainly in the message text so users
-        can see / copy it without clicking anything."""
-        banner = tk.Frame(parent, bg="#3a2a18", highlightthickness=1,
-                          highlightbackground="#7a4a20")
+
+        Layout (top → bottom): description → button row → install URL.
+        Stacking vertically rather than left/right around the message
+        means the button text never gets clipped on narrow windows or
+        with longer-translation locales. The URL stays readable and
+        copyable as the last line."""
+        banner_bg = "#3a2a18"
+        banner_border = "#7a4a20"
+        banner_text = "#ffd9a8"
+        banner = tk.Frame(parent, bg=banner_bg, highlightthickness=1,
+                          highlightbackground=banner_border)
         banner.pack(fill="x", padx=12, pady=(0, 4))
-        msg = tk.Label(banner, fg="#ffd9a8", bg="#3a2a18",
-                       font=("Segoe UI", 9), anchor="w",
-                       padx=10, pady=6, wraplength=400, justify="left")
-        msg.pack(side=i18n.logical_side("left"), fill="x", expand=True)
+
+        # Row 1: explanation text (no URL on this line — that goes on
+        # row 3 so the button sits between description and link).
+        msg = tk.Label(banner, fg=banner_text, bg=banner_bg,
+                       font=("Segoe UI", 10), anchor="w",
+                       padx=12, pady=(8, 4), wraplength=520,
+                       justify="left")
+        msg.pack(side="top", fill="x")
         configure_tr(
             msg, "text",
             "Claude Code (the `claude` CLI) wasn't found on your "
-            "system. This app monitors and orchestrates running Claude "
-            "Code sessions — you'll need it installed to launch or "
-            "resume sessions.\n\nInstall: {url}",
-            url=self._CLAUDE_INSTALL_URL,
-        )
-        # Use a larger / clearer font on the buttons than the banner
-        # body — Consolas-9 (sub_font) was readable but the install
-        # button is the primary CTA and should stand out.
-        btn_font = ("Segoe UI", 10, "bold")
+            "system. This app monitors and orchestrates running "
+            "Claude Code sessions — you'll need it installed to "
+            "launch or resume sessions.")
+
+        # Row 2: button row. Install is the primary CTA; Dismiss
+        # is secondary.
+        btn_row = tk.Frame(banner, bg=banner_bg)
+        btn_row.pack(side="top", fill="x", padx=12, pady=(2, 4))
+        i18n.repack_on_direction_flip(btn_row)
         get_btn = tk.Button(
-            banner, command=self._open_install_page,
+            btn_row, command=self._open_install_page,
             bg="#7a4a20", fg=FG, relief="flat",
             activebackground="#9a5a30", activeforeground=FG,
-            bd=0, padx=16, pady=8, font=btn_font)
-        get_btn.pack(side=i18n.logical_side("right"), padx=8, pady=8)
+            bd=0, padx=18, pady=8, font=("Segoe UI", 10, "bold"))
+        get_btn.pack(side=i18n.logical_side("left"))
         configure_tr(get_btn, "text", "Install Claude Code")
         dismiss_btn = tk.Button(
-            banner, command=self._dismiss_install_banner,
-            bg="#3a2a18", fg="#ffd9a8", relief="flat",
+            btn_row, command=self._dismiss_install_banner,
+            bg=banner_bg, fg=banner_text, relief="flat",
             activebackground="#4a3a28", activeforeground=FG,
-            bd=0, padx=10, pady=8, font=("Segoe UI", 10))
-        dismiss_btn.pack(side=i18n.logical_side("right"), padx=4, pady=8)
+            bd=0, padx=12, pady=8, font=("Segoe UI", 10))
+        dismiss_btn.pack(side=i18n.logical_side("left"), padx=(8, 0))
         configure_tr(dismiss_btn, "text", "Dismiss")
+
+        # Row 3: install URL on its own line so it's plainly visible
+        # and copyable.
+        url_lbl = tk.Label(banner, fg=banner_text, bg=banner_bg,
+                           font=("Consolas", 9), anchor="w",
+                           padx=12, pady=(0, 8))
+        url_lbl.pack(side="top", fill="x")
+        configure_tr(url_lbl, "text", "Install: {url}",
+                     url=self._CLAUDE_INSTALL_URL)
+
         i18n.repack_on_direction_flip(banner)
         self._install_banner = banner
 
