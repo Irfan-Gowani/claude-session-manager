@@ -123,6 +123,19 @@ small to medium.
   so it applies even when the hook is off, but the hook is the
   reliable gate.
 
+- **Verify CI matrix on `phase-2-rtl`** (~2 min, blocked on tooling).
+  GitHub Actions matrix (macos-latest + windows-latest × Python
+  3.10/3.11/3.12/3.13 = 8 cells) was not confirmed green during the
+  2026-05-06 verification sweep — `gh` CLI not installed locally and
+  the repo is private so unauthenticated API calls don't work.
+  Resolution paths: (a) eyeball
+  https://github.com/Irfan-Gowani/claude-session-manager/actions?query=branch%3Aphase-2-rtl
+  before merge to main; (b) install `gh` (`winget install GitHub.cli`)
+  for programmatic check; (c) accept the gap — pre-commit hook + 273
+  local tests cover everything except the cross-platform / cross-
+  Python matrix dimensions. **Must close before merging
+  `phase-2-rtl` → `main`.**
+
 - **Sweep 8 — re-run `/tenets`** (~20 min). Re-audit on post-RTL HEAD.
   Each sub-skill must be invoked individually via the Skill tool —
   no mental audits. Findings reported in canonical form per
@@ -130,22 +143,22 @@ small to medium.
   2026-05-04** — see CHANGELOG `[Unreleased]` for the resolution
   set; the 6 i18n findings broke out to their own item below.
 
-- **i18n catalog catch-up** (~30 min). The 2026-05-04 /i18n audit
-  found 6 new translatable keys added this cycle that aren't yet
-  in `.po` catalogs:
-    1. The install-banner description (`"Claude Code (the …"`)
-    2. The "Install Claude Code" button label
-    3. The "Install: {url}" URL label
-    4. The "Claude Code not found" messagebox title
-    5. The pre-launch-validation messagebox body
-    6. The Manage Remove prose (replaced the old broken
-       `from the session_manager?` artifact)
-  All flow through `configure_tr` / `t` / `_` correctly; gettext
-  falls through to the English source in non-English locales,
-  so functionality is intact in every locale — just untranslated.
-  Resolution: add each to `scripts/i18n_build.py` `SOURCE_STRINGS`,
-  provide Tier-1 translations (es/fr/it/de/ja/ko/zh_CN/pt_BR/ru/ar),
-  re-run `python scripts/i18n_build.py` to regenerate `.po`/`.mo`.
+- **i18n catalog catch-up** — DONE 2026-05-06. The 6 new keys
+  flagged by the 2026-05-04 /i18n audit (install-banner
+  description, "Install Claude Code" button, "Install: {url}"
+  URL label, "Claude Code not found" messagebox title,
+  pre-launch-validation messagebox body, and the rewritten
+  Manage Remove prose) were added to `scripts/i18n_build.py`
+  `SOURCE_STRINGS`, given Tier-1 translations across all 10
+  Tier-1 languages (es/fr/it/de/ja/ko/zh_CN/pt_BR/ru/ar), and
+  rebuilt via `python scripts/i18n_build.py`. The dead
+  "Remove this project from the session_manager?" key was
+  replaced with the live "Remove this project entry?" key
+  in SOURCE_STRINGS and in the es/fr/de catalogs that had
+  carried the old translation. Tier-3 langs (ur/fa/nl/pl/tr/
+  id/vi/th/hi) continue to fall through to the English source
+  for these strings, consistent with their existing coverage
+  posture. 273 tests still pass.
 
 - **Sweep 9 — tag `v0.1.0` + release notes** (~15 min). Move CHANGELOG
   `[Unreleased]` content under `## [0.1.0] — YYYY-MM-DD`; write release

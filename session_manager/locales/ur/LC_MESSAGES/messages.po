@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: claude_session_manager 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-04-30 13:17-0700\n"
+"POT-Creation-Date: 2026-05-06 05:42-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ur\n"
@@ -182,13 +182,13 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
-"Remove this project from the switcher?\n"
+"Remove this project entry?\n"
 "\n"
-"{key}\n"
+"{path}\n"
 "\n"
 "Customizations and tracking are forgotten. The folder on disk is not "
-"affected. If Claude is running in that folder, it will re-register on the "
-"next scan."
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
 msgstr ""
 
 msgid "Claude Session Manager"
@@ -262,6 +262,33 @@ msgstr "دکھائیں"
 
 msgid "Hide"
 msgstr "چھپائیں"
+
+msgid ""
+"Claude Code (the `claude` CLI) wasn't found on your system. This app "
+"monitors and orchestrates running Claude Code sessions — you'll need it "
+"installed to launch or resume sessions."
+msgstr ""
+
+msgid "Install Claude Code"
+msgstr ""
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr ""
+
+msgid "Claude Code not found"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
 
 msgid "Add a project folder"
 msgstr ""

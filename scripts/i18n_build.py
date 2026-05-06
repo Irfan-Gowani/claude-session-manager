@@ -109,10 +109,10 @@ SOURCE_STRINGS: list[str] = [
     "Edit…",
     "Remove",
     "Remove entry",
-    "Remove this project from the session_manager?\n\n{key}\n\n"
+    "Remove this project entry?\n\n{path}\n\n"
     "Customizations and tracking are forgotten. The folder "
     "on disk is not affected. If Claude is running in that "
-    "folder, it will re-register on the next scan.",
+    "folder, the tile will re-appear on the next scan.",
     # App header / opts / status
     "Claude Session Manager",
     "by {name}",
@@ -140,6 +140,20 @@ SOURCE_STRINGS: list[str] = [
     "Unpin",
     "Unhide",
     "Hide",
+    # Claude Code installation banner + pre-launch validation
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.",
+    "Install Claude Code",
+    "Install: {url}",
+    "Claude Code not found",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?",
     # Misc messageboxes
     "Add a project folder",
     "Start a Claude session?",
@@ -300,15 +314,38 @@ T["es"] = {
     "Edit…": "Editar…",
     "Remove": "Eliminar",
     "Remove entry": "Eliminar entrada",
-    "Remove this project from the session_manager?\n\n{key}\n\n"
+    "Remove this project entry?\n\n{path}\n\n"
     "Customizations and tracking are forgotten. The folder "
     "on disk is not affected. If Claude is running in that "
-    "folder, it will re-register on the next scan.":
-        "¿Eliminar este proyecto del conmutador?\n\n{key}\n\n"
+    "folder, the tile will re-appear on the next scan.":
+        "¿Eliminar esta entrada del proyecto?\n\n{path}\n\n"
         "Las personalizaciones y el seguimiento se pierden. La "
         "carpeta en disco no se ve afectada. Si Claude está "
-        "ejecutándose en esa carpeta, se volverá a registrar "
-        "en el próximo escaneo.",
+        "ejecutándose en esa carpeta, el mosaico volverá a "
+        "aparecer en el próximo escaneo.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "No se encontró Claude Code (la CLI `claude`) en tu "
+        "sistema. Esta aplicación supervisa y organiza las "
+        "sesiones activas de Claude Code; necesitas tenerlo "
+        "instalado para iniciar o reanudar sesiones.",
+    "Install Claude Code": "Instalar Claude Code",
+    "Install: {url}": "Instalar: {url}",
+    "Claude Code not found": "Claude Code no encontrado",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (la CLI `claude`) no está instalado o no "
+        "está en tu PATH. Iniciar una sesión fallará hasta que "
+        "lo instales.\n\n"
+        "Instala Claude Code desde:\n"
+        "  {url}\n\n"
+        "¿Abrir la página de instalación en el navegador ahora?",
     "Claude Session Manager": "Gestor de sesiones de Claude",
     "by {name}": "por {name}",
     "Refresh": "Actualizar",
@@ -499,14 +536,39 @@ T["fr"] = {
     "Edit…": "Modifier…",
     "Remove": "Supprimer",
     "Remove entry": "Supprimer l'entrée",
-    "Remove this project from the session_manager?\n\n{key}\n\n"
+    "Remove this project entry?\n\n{path}\n\n"
     "Customizations and tracking are forgotten. The folder "
     "on disk is not affected. If Claude is running in that "
-    "folder, it will re-register on the next scan.":
-        "Supprimer ce projet du gestionnaire ?\n\n{key}\n\n"
+    "folder, the tile will re-appear on the next scan.":
+        "Supprimer cette entrée de projet ?\n\n{path}\n\n"
         "Les personnalisations et le suivi sont oubliés. Le "
-        "dossier sur disque n'est pas affecté. Si Claude tourne "
-        "dans ce dossier, il sera réenregistré au prochain scan.",
+        "dossier sur disque n'est pas affecté. Si Claude "
+        "tourne dans ce dossier, la tuile réapparaîtra au "
+        "prochain scan.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code (la CLI `claude`) n'a pas été trouvé sur "
+        "votre système. Cette application surveille et orchestre "
+        "les sessions Claude Code en cours — vous devez "
+        "l'installer pour démarrer ou reprendre des sessions.",
+    "Install Claude Code": "Installer Claude Code",
+    "Install: {url}": "Installer : {url}",
+    "Claude Code not found": "Claude Code introuvable",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (la CLI `claude`) n'est pas installé ou "
+        "n'est pas dans votre PATH. Le démarrage d'une session "
+        "échouera jusqu'à son installation.\n\n"
+        "Installez Claude Code depuis :\n"
+        "  {url}\n\n"
+        "Ouvrir la page d'installation dans votre navigateur "
+        "maintenant ?",
     "Claude Session Manager": "Gestionnaire de sessions Claude",
     "by {name}": "par {name}",
     "Refresh": "Actualiser",
@@ -703,15 +765,39 @@ T["de"] = {
     "Edit…": "Bearbeiten…",
     "Remove": "Entfernen",
     "Remove entry": "Eintrag entfernen",
-    "Remove this project from the session_manager?\n\n{key}\n\n"
+    "Remove this project entry?\n\n{path}\n\n"
     "Customizations and tracking are forgotten. The folder "
     "on disk is not affected. If Claude is running in that "
-    "folder, it will re-register on the next scan.":
-        "Dieses Projekt aus dem Umschalter entfernen?\n\n{key}\n\n"
+    "folder, the tile will re-appear on the next scan.":
+        "Diesen Projekteintrag entfernen?\n\n{path}\n\n"
         "Anpassungen und Verlauf gehen verloren. Der Ordner auf "
         "der Festplatte ist nicht betroffen. Wenn Claude in "
-        "diesem Ordner läuft, wird er beim nächsten Scan neu "
-        "registriert.",
+        "diesem Ordner läuft, erscheint die Kachel beim "
+        "nächsten Scan wieder.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code (die `claude`-CLI) wurde auf Ihrem System "
+        "nicht gefunden. Diese App überwacht und orchestriert "
+        "laufende Claude-Code-Sitzungen — Sie müssen es "
+        "installieren, um Sitzungen zu starten oder "
+        "fortzusetzen.",
+    "Install Claude Code": "Claude Code installieren",
+    "Install: {url}": "Installieren: {url}",
+    "Claude Code not found": "Claude Code nicht gefunden",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (die `claude`-CLI) ist nicht installiert "
+        "oder nicht im PATH. Eine Sitzung kann nicht gestartet "
+        "werden, bis es installiert ist.\n\n"
+        "Installieren Sie Claude Code von:\n"
+        "  {url}\n\n"
+        "Die Installationsseite jetzt im Browser öffnen?",
     "Claude Session Manager": "Claude-Sitzungsverwaltung",
     "by {name}": "von {name}",
     "Refresh": "Aktualisieren",
@@ -860,6 +946,38 @@ T["it"] = {
     "Edit…": "Modifica…",
     "Remove": "Rimuovi",
     "Remove entry": "Rimuovi voce",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "Rimuovere questa voce di progetto?\n\n{path}\n\n"
+        "Le personalizzazioni e il tracciamento vengono "
+        "dimenticati. La cartella su disco non viene toccata. "
+        "Se Claude è in esecuzione in quella cartella, il "
+        "riquadro riapparirà alla prossima scansione.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code (la CLI `claude`) non è stato trovato sul "
+        "tuo sistema. Questa app monitora e orchestra le "
+        "sessioni Claude Code attive — devi averlo installato "
+        "per avviare o riprendere le sessioni.",
+    "Install Claude Code": "Installa Claude Code",
+    "Install: {url}": "Installa: {url}",
+    "Claude Code not found": "Claude Code non trovato",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (la CLI `claude`) non è installato o non "
+        "è nel tuo PATH. L'avvio di una sessione fallirà "
+        "finché non lo installi.\n\n"
+        "Installa Claude Code da:\n"
+        "  {url}\n\n"
+        "Aprire ora la pagina di installazione nel browser?",
     "Claude Session Manager": "Gestore sessioni Claude",
     "by {name}": "di {name}",
     "Refresh": "Aggiorna",
@@ -972,6 +1090,37 @@ T["ja"] = {
     "Edit…": "編集…",
     "Remove": "削除",
     "Remove entry": "エントリを削除",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "このプロジェクトエントリを削除しますか？\n\n{path}\n\n"
+        "カスタマイズと履歴は消去されます。ディスク上のフォルダ"
+        "には影響しません。そのフォルダで Claude が実行中の場合、"
+        "次回のスキャンでタイルが再表示されます。",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code（`claude` CLI）がシステムで見つかりません"
+        "でした。このアプリは実行中の Claude Code セッションを"
+        "監視・管理します — セッションを起動または再開するには"
+        "インストールが必要です。",
+    "Install Claude Code": "Claude Code をインストール",
+    "Install: {url}": "インストール: {url}",
+    "Claude Code not found": "Claude Code が見つかりません",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code（`claude` CLI）がインストールされていない"
+        "か、PATH にありません。インストールするまでセッションは"
+        "起動できません。\n\n"
+        "Claude Code を次の URL からインストールしてください:\n"
+        "  {url}\n\n"
+        "今すぐブラウザでインストールページを開きますか？",
     "Claude Session Manager":
         "Claudeセッションマネージャー",
     "by {name}": "作: {name}",
@@ -1077,6 +1226,34 @@ T["zh_CN"] = {
     "Edit…": "编辑…",
     "Remove": "移除",
     "Remove entry": "移除条目",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "移除此项目条目？\n\n{path}\n\n"
+        "自定义设置和跟踪记录将被遗忘。磁盘上的文件夹不受影响。"
+        "如果 Claude 正在该文件夹中运行，下次扫描时图块将重新出现。",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "在您的系统上未找到 Claude Code（`claude` CLI）。"
+        "此应用监控和组织正在运行的 Claude Code 会话 — "
+        "您需要安装它才能启动或恢复会话。",
+    "Install Claude Code": "安装 Claude Code",
+    "Install: {url}": "安装: {url}",
+    "Claude Code not found": "未找到 Claude Code",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code（`claude` CLI）未安装或不在 PATH 中。"
+        "在安装之前，启动会话将失败。\n\n"
+        "从以下位置安装 Claude Code：\n"
+        "  {url}\n\n"
+        "现在在浏览器中打开安装页面吗？",
     "Claude Session Manager": "Claude会话管理器",
     "by {name}": "作者:{name}",
     "Refresh": "刷新",
@@ -1172,6 +1349,37 @@ T["ko"] = {
     "Edit…": "편집…",
     "Remove": "삭제",
     "Remove entry": "항목 삭제",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "이 프로젝트 항목을 삭제하시겠습니까?\n\n{path}\n\n"
+        "사용자 지정 및 추적이 사라집니다. 디스크의 폴더에는 "
+        "영향이 없습니다. 해당 폴더에서 Claude가 실행 중이면 "
+        "다음 스캔에서 타일이 다시 나타납니다.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "시스템에서 Claude Code(`claude` CLI)를 찾을 수 "
+        "없습니다. 이 앱은 실행 중인 Claude Code 세션을 "
+        "모니터링하고 관리합니다 — 세션을 시작하거나 "
+        "재개하려면 설치가 필요합니다.",
+    "Install Claude Code": "Claude Code 설치",
+    "Install: {url}": "설치: {url}",
+    "Claude Code not found": "Claude Code를 찾을 수 없습니다",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code(`claude` CLI)가 설치되어 있지 않거나 "
+        "PATH에 없습니다. 설치하기 전까지 세션 시작이 "
+        "실패합니다.\n\n"
+        "다음 위치에서 Claude Code를 설치하세요:\n"
+        "  {url}\n\n"
+        "지금 브라우저에서 설치 페이지를 열까요?",
     "Claude Session Manager": "Claude 세션 관리자",
     "by {name}": "작성자: {name}",
     "Refresh": "새로고침",
@@ -1270,6 +1478,38 @@ T["pt_BR"] = {
     "Edit…": "Editar…",
     "Remove": "Remover",
     "Remove entry": "Remover entrada",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "Remover esta entrada de projeto?\n\n{path}\n\n"
+        "Personalizações e rastreamento são esquecidos. A "
+        "pasta no disco não é afetada. Se o Claude estiver em "
+        "execução nessa pasta, o bloco reaparecerá na próxima "
+        "varredura.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code (a CLI `claude`) não foi encontrado no "
+        "seu sistema. Este app monitora e orquestra as sessões "
+        "ativas do Claude Code — você precisa tê-lo instalado "
+        "para iniciar ou retomar sessões.",
+    "Install Claude Code": "Instalar Claude Code",
+    "Install: {url}": "Instalar: {url}",
+    "Claude Code not found": "Claude Code não encontrado",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (a CLI `claude`) não está instalado ou "
+        "não está no seu PATH. Iniciar uma sessão falhará até "
+        "você instalá-lo.\n\n"
+        "Instale o Claude Code em:\n"
+        "  {url}\n\n"
+        "Abrir a página de instalação no navegador agora?",
     "Claude Session Manager": "Gerenciador de sessões Claude",
     "by {name}": "por {name}",
     "Refresh": "Atualizar",
@@ -1369,6 +1609,37 @@ T["ru"] = {
     "Edit…": "Изменить…",
     "Remove": "Удалить",
     "Remove entry": "Удалить запись",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "Удалить эту запись проекта?\n\n{path}\n\n"
+        "Настройки и отслеживание будут забыты. Папка на диске "
+        "не затрагивается. Если Claude запущен в этой папке, "
+        "плитка появится снова при следующем сканировании.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "Claude Code (CLI `claude`) не найден в вашей "
+        "системе. Это приложение отслеживает и управляет "
+        "запущенными сессиями Claude Code — для запуска или "
+        "возобновления сессий потребуется его установка.",
+    "Install Claude Code": "Установить Claude Code",
+    "Install: {url}": "Установить: {url}",
+    "Claude Code not found": "Claude Code не найден",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (CLI `claude`) не установлен или не "
+        "находится в PATH. Запуск сессии не удастся, пока вы "
+        "его не установите.\n\n"
+        "Установите Claude Code по адресу:\n"
+        "  {url}\n\n"
+        "Открыть страницу установки в браузере сейчас?",
     "Claude Session Manager": "Менеджер сессий Claude",
     "by {name}": "автор: {name}",
     "Refresh": "Обновить",
@@ -1467,6 +1738,37 @@ T["ar"] = {
     "Edit…": "تحرير…",
     "Remove": "إزالة",
     "Remove entry": "إزالة الإدخال",
+    "Remove this project entry?\n\n{path}\n\n"
+    "Customizations and tracking are forgotten. The folder "
+    "on disk is not affected. If Claude is running in that "
+    "folder, the tile will re-appear on the next scan.":
+        "هل تريد إزالة إدخال هذا المشروع؟\n\n{path}\n\n"
+        "ستُنسى التخصيصات والتتبع. لن يتأثر المجلد على القرص. "
+        "إذا كان Claude يعمل في هذا المجلد، فستظهر البطاقة "
+        "مرة أخرى في عملية المسح التالية.",
+    "Claude Code (the `claude` CLI) wasn't found on your "
+    "system. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it installed to "
+    "launch or resume sessions.":
+        "لم يتم العثور على Claude Code (واجهة سطر الأوامر "
+        "`claude`) على نظامك. يراقب هذا التطبيق جلسات "
+        "Claude Code قيد التشغيل وينظمها — ستحتاج إلى تثبيته "
+        "لبدء الجلسات أو استئنافها.",
+    "Install Claude Code": "تثبيت Claude Code",
+    "Install: {url}": "تثبيت: {url}",
+    "Claude Code not found": "لم يتم العثور على Claude Code",
+    "Claude Code (the `claude` CLI) isn't installed or "
+    "isn't on your PATH. Launching a session will fail "
+    "until you install it.\n\n"
+    "Install Claude Code from:\n"
+    "  {url}\n\n"
+    "Open the install page in your browser now?":
+        "Claude Code (واجهة سطر الأوامر `claude`) غير مثبت أو "
+        "ليس في PATH الخاص بك. سيفشل بدء الجلسة حتى تقوم "
+        "بتثبيته.\n\n"
+        "قم بتثبيت Claude Code من:\n"
+        "  {url}\n\n"
+        "هل تريد فتح صفحة التثبيت في المتصفح الآن؟",
     "Claude Session Manager": "مدير جلسات Claude",
     "by {name}": "بواسطة {name}",
     "Refresh": "تحديث",

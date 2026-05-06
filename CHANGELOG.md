@@ -7,6 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **i18n catalog catch-up — 6 new keys translated across Tier-1.**
+  Install-banner description, "Install Claude Code" button,
+  "Install: {url}" URL label, "Claude Code not found"
+  messagebox title, pre-launch-validation messagebox body, and
+  the rewritten Manage Remove prose are now in
+  `scripts/i18n_build.py` `SOURCE_STRINGS` with translations
+  in all 10 Tier-1 languages (es/fr/it/de/ja/ko/zh_CN/pt_BR/
+  ru/ar). The dead "Remove this project from the
+  session_manager?" key is replaced. All 19 catalogs rebuilt
+  via `python scripts/i18n_build.py`. Tier-3 languages
+  continue to fall through to English for these strings,
+  consistent with their existing coverage posture.
 - **Phase 2 RTL layout pass.** Direction-aware layout: every
   `pack(side="left"/"right")`, `anchor=` (w/e/nw/ne/sw/se), and
   `justify=` (left/right) callsite in `session_manager/ui.py` now
