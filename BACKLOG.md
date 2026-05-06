@@ -159,7 +159,7 @@ small to medium.
   projects.json under the top-level `preferences` key.
 
 - **Grow test coverage with each feature.** Foundation is in `tests/`
-  (232 tests, ~2s). Pure-logic UI helpers are covered; the Tk dialog/
+  (273 tests, ~2s). Pure-logic UI helpers are covered; the Tk dialog/
   Tile/App layer and the Windows backend remain deliberately uncovered —
   add them when cross-platform verification lands or via a guarded Tk-
   root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that

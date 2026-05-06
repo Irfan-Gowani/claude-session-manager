@@ -1856,7 +1856,11 @@ class App:
             btn_row, command=self._open_install_page,
             bg="#7a4a20", fg=FG, relief="flat",
             activebackground="#9a5a30", activeforeground=FG,
-            bd=0, padx=18, pady=8, font=("Segoe UI", 10, "bold"))
+            bd=0, padx=18, pady=8, font=("Segoe UI", 10, "bold"),
+            # Visible focus ring for keyboard users (WCAG SC 2.4.7).
+            # Matches the FG_FOCUS pattern used on opts-row Checkbuttons.
+            highlightthickness=1, highlightbackground=banner_bg,
+            highlightcolor=FG_FOCUS)
         get_btn.pack(side=i18n.logical_side("left"))
         configure_tr(get_btn, "text", "Install Claude Code")
 

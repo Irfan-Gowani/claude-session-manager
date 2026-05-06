@@ -173,7 +173,7 @@ pip install pytest
 python -m pytest
 ```
 
-The suite is 232 fast unit tests (~3 s). UI dialog/Tile/App classes
+The suite is 273 fast unit tests (~3 s). UI dialog/Tile/App classes
 and the Windows backend remain intentionally uncovered — Tk integration
 is flaky and the Windows backend needs a live desktop session to
 exercise meaningfully. Pure-logic UI helpers (formatters, color-tier

@@ -209,7 +209,7 @@ work on it.
 
 ## Tests
 
-- **232 fast unit tests** (~1.6 s)
+- **273 fast unit tests** (~1.6 s)
 - **Pre-commit hook** runs the suite before every commit
   (`.githooks/pre-commit`)
 - **CI matrix** on GitHub Actions: 2 OS × 4 Python versions
