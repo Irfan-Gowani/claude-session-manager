@@ -1285,10 +1285,10 @@ class ManageDialog(tk.Toplevel):
     def _remove(self, key: str) -> None:
         if messagebox.askyesno(
                 _("Remove entry"),
-                t("Remove this project from the session_manager?\n\n{key}\n\n"
+                t("Remove this project entry?\n\n{key}\n\n"
                   "Customizations and tracking are forgotten. The folder "
                   "on disk is not affected. If Claude is running in that "
-                  "folder, it will re-register on the next scan.",
+                  "folder, the tile will re-appear on the next scan.",
                   key=key),
                 parent=self):
             self.config_obj.delete(key)
@@ -1532,8 +1532,18 @@ class App:
             return {cwd_key(s.cwd): s.state
                     for s in sessions if s.cwd}
 
+        # Force-invalidate the tile-render signature before refreshing.
+        # ManageDialog calls on_change after Remove / Edit / Reset
+        # mutations; the resulting refresh() should always re-render
+        # the tile list, even if a coincidence in the new state
+        # produced the same signature as before. Belt-and-suspenders
+        # for the 'remove a tile but it doesn't disappear' bug class.
+        def force_refresh():
+            self._last_signature = None
+            self.refresh()
+
         ManageDialog(self.root, self.config,
-                     on_change=self.refresh, get_states=get_states)
+                     on_change=force_refresh, get_states=get_states)
 
     def add_folder(self) -> None:
         from tkinter import filedialog
