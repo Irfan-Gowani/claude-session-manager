@@ -3,17 +3,18 @@
 Thanks for your interest. This is a small solo project but contributions
 are welcome — especially translation refinements and bug reports.
 
-## Getting set up
+This repo hosts the Windows Tk app under `windows/` and a placeholder
+for a future native Mac app under `mac/`. The two apps share a
+single source of truth for translations under `locales/source/`.
+
+## Getting set up (Windows app)
 
 ```bash
 git clone <repo-url> claude_session_manager
-cd claude_session_manager
+cd claude_session_manager/windows
 
 python -m venv .venv
-# Windows:
 .venv\Scripts\activate
-# macOS:
-source .venv/bin/activate
 
 pip install -e ".[dev]"
 ```
@@ -24,7 +25,7 @@ Run the app:
 python claude_session_manager.py
 ```
 
-Run the tests (~3 seconds):
+Run the tests (~2 seconds):
 
 ```bash
 python -m pytest
@@ -32,8 +33,8 @@ python -m pytest
 
 ## Pre-commit hook
 
-A pre-commit hook runs the test suite before every commit. Activate it
-on a fresh clone:
+A pre-commit hook runs the Windows app's test suite before every
+commit. Activate it on a fresh clone:
 
 ```bash
 git config core.hooksPath .githooks
@@ -50,26 +51,31 @@ the hook would have.
   should be testable without a Tk root.
 - Match the surrounding style. The codebase favors short, direct
   comments that explain *why*, not *what*.
-- If your change touches user-facing strings, mark them with `_()` /
-  `ngettext()` / `t()` from `session_manager.i18n` and follow the
+- If your change touches user-facing strings in the Windows app, mark
+  them with `_()` / `ngettext()` / `t()` from `session_manager.i18n`,
+  add the source string to `locales/source/strings.py`, and follow the
   [translation flow](TRANSLATIONS.md).
 
 ## Translation contributions
 
 See [TRANSLATIONS.md](TRANSLATIONS.md). The short version:
 
-1. Edit `session_manager/locales/<lang>/LC_MESSAGES/messages.po` directly, or
-   add/refine entries in `scripts/i18n_build.py`'s `T[lang]` dict.
-2. Run `python scripts/i18n_build.py` to recompile the `.mo` catalogs.
-3. Verify by launching the app and switching to your language via the
-   Manage dialog.
-4. Submit a PR with both the `.po` and `.mo` files.
+1. Edit `locales/source/strings.py` — the single source of truth.
+   Add or refine entries in the per-language `T[lang]` dict (or
+   `TP[lang]` for plural forms).
+2. From `windows/`, run `python scripts/i18n_build.py` to regenerate
+   the Windows-format `.po`/`.mo` catalogs at
+   `locales/build/windows/<lang>/LC_MESSAGES/`.
+3. Verify by launching the Windows app and switching to your language
+   via the Manage dialog.
+4. Submit a PR with the edits to `locales/source/strings.py` plus
+   the regenerated `locales/build/windows/<lang>/LC_MESSAGES/*.po`
+   and `messages.mo` files.
 
 ## Issue reports
 
 - Bug reports should include: what you did, what you expected, what
-  happened, your platform (Windows version / macOS version), and the
-  Python version.
+  happened, your Windows version, and the Python version.
 - A reproducible repro case is gold. If you can describe steps that
   consistently trigger the bug, that's most of the work.
 - Logs from a terminal launch (`python -X utf8 claude_session_manager.py`) are

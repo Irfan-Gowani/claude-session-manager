@@ -200,19 +200,18 @@ small to medium.
 
 ## Near-term
 
-- **Per-user terminal host override.** Launcher currently picks a sensible
-  default per platform (Windows Terminal → cmd fallback on Windows; the
-  Mac AppleScript path uses Terminal.app via osascript). Add a user
-  preference (global setting, not per-project) so folks who prefer
-  iTerm2, Alacritty, or PowerShell over the defaults can pin their choice.
+- **Per-user terminal host override.** Launcher currently picks
+  Windows Terminal with a `cmd` fallback. Add a user preference
+  (global setting, not per-project) so folks who prefer
+  PowerShell, Alacritty, or another host can pin their choice.
   Likely a small dropdown in a new Preferences dialog; stored in
   projects.json under the top-level `preferences` key.
 
-- **Grow test coverage with each feature.** Foundation is in `tests/`
-  (273 tests, ~2s). Pure-logic UI helpers are covered; the Tk dialog/
-  Tile/App layer and the Windows backend remain deliberately uncovered —
-  add them when cross-platform verification lands or via a guarded Tk-
-  root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
+- **Grow test coverage with each feature.** Foundation is in
+  `windows/tests/` (258 tests, ~2s). Pure-logic UI helpers are
+  covered; the Tk dialog/Tile/App layer and the Windows backend
+  remain deliberately uncovered — add them via a guarded Tk-root
+  fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
   the suite stays green; enable per-clone with
   `git config core.hooksPath .githooks`.
 
@@ -239,8 +238,7 @@ small to medium.
   3. **Full** — register the app as a Windows AppBar
      (`SHAppBarMessage`) so the OS reserves a strip the way it does for
      the taskbar. Maximized windows automatically respect the reserve.
-     Windows-only; macOS has no direct analog (would need NSWindow-level
-     hacks). About 200-300 LOC of Win32 on top, plus multi-monitor + DPI
+     About 200-300 LOC of Win32 on top, plus multi-monitor + DPI
      edge cases.
 
   Open design questions:
@@ -295,9 +293,9 @@ small to medium.
 - **Keyboard accessibility — accelerators.** Tab-focusable tiles
   exist via Tk default; no app-level keyboard accelerators yet.
   Bind `<Return>` on focused tile to focus its terminal; bind a
-  context-menu key (e.g. `Menu` / `Shift+F10`) to open the tile menu
-  without a mouse; consider standard mac/win accelerators for
-  Refresh (`Cmd-R`/`Ctrl-R`), Manage (`Cmd-M`), etc.
+  context-menu key (`Menu` / `Shift+F10`) to open the tile menu
+  without a mouse; consider standard Windows accelerators for
+  Refresh (`Ctrl-R`), Manage (`Ctrl-M`), etc.
 
 - **i18n catalog cleanup.** `scripts/i18n_build.py` has ~220 dead
   per-language `T[lang]` entries for keys removed from

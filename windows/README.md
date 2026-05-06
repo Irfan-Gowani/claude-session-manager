@@ -1,4 +1,4 @@
-# Claude Session Manager
+# Claude Session Manager — Windows app
 
 > One place to focus, launch, resume, and orchestrate every running
 > [Claude Code](https://www.anthropic.com/claude-code) session across
@@ -6,8 +6,9 @@
 
 ![Claude Session Manager — seven project tiles showing live activity states and context-window percentages](assets/hero.png)
 
-By Irfan Gowani · Apache License 2.0 · Windows + macOS, both verified
-against live systems.
+By Irfan Gowani · Apache License 2.0 · Windows desktop app
+(Python + Tkinter). A native Mac app is planned as a separate
+project under [`../mac/`](../mac/).
 
 ---
 
@@ -39,14 +40,11 @@ color-coded thresholds described below.
 
 ```bash
 git clone https://github.com/Irfan-Gowani/claude-session-manager.git
-cd claude-session-manager
+cd claude-session-manager/windows
 
 # (Recommended) virtualenv
 python -m venv .venv
-# Windows:
 .venv\Scripts\activate
-# macOS:
-source .venv/bin/activate
 
 # Editable install with dev extras (pulls deps from pyproject.toml)
 pip install -e ".[dev]"
@@ -55,8 +53,8 @@ pip install -e ".[dev]"
 python claude_session_manager.py
 ```
 
-Requires Python 3.10+. Dependencies pulled automatically: `psutil`,
-`babel`, plus `pywin32` on Windows.
+Requires Python 3.10+ on Windows. Dependencies pulled automatically:
+`psutil`, `babel`, `pywin32`.
 
 ## Headline features
 
@@ -84,7 +82,7 @@ Requires Python 3.10+. Dependencies pulled automatically: `psutil`,
   edit prefs, kill orphan.
 
 For the full feature list, architecture sketch, and reviewer-oriented
-weak-spot accounting, see [OVERVIEW.md](OVERVIEW.md).
+weak-spot accounting, see [`../OVERVIEW.md`](../OVERVIEW.md).
 
 ## Internationalization
 
@@ -107,8 +105,14 @@ on first launch is detected from the OS; the picker also has a
 **Under the hood:**
 
 - **Translation:** Python's stdlib `gettext` paired with
-  [Babel](https://babel.pocoo.org/). Catalogs live at
-  `session_manager/locales/<code>/LC_MESSAGES/messages.{po,mo}`.
+  [Babel](https://babel.pocoo.org/). Translatable strings are
+  authored in the shared master at
+  [`../locales/source/strings.py`](../locales/source/strings.py);
+  this app's build script (`scripts/i18n_build.py`) emits Python-
+  format `.po`/`.mo` catalogs into
+  `../locales/build/windows/<code>/LC_MESSAGES/`. The Mac app (when
+  it lands) consumes the same master and emits its own native
+  format. Translators work against one source of truth.
 - **Plurals:** [CLDR](https://cldr.unicode.org/)-correct via
   `ngettext`. Each locale uses its own rule set — Russian's three
   forms (one / few / many), Arabic's six, Polish's three, CJK /
@@ -124,21 +128,16 @@ on first launch is detected from the OS; the picker also has a
   place — no widget destroy/rebuild, no app restart, no flicker.
 
 **Translation quality** varies by language. Tier 1 (en, es, fr, it,
-de, ja, ko, zh_CN, pt_BR, ru, ar) carry the full ~95-string surface;
-Tier 3 (ur, fa, nl, pl, tr, id, vi, th, hi) carry the ~40
-most-visible strings and fall through to the English source for the
+de, ja, ko, zh_CN, pt_BR, ru, ar) carry the full string surface;
+Tier 3 (ur, fa, nl, pl, tr, id, vi, th, hi) carry the most-visible
+~40 strings and fall through to the English source for the
 remainder. The Tier-3 pass is a machine-translated starting point —
 native-speaker refinements via PR are very welcome. See
-[TRANSLATIONS.md](TRANSLATIONS.md) for the contributor flow.
+[`../TRANSLATIONS.md`](../TRANSLATIONS.md) for the contributor flow.
 
 ## Configuration
 
-State lives under a per-user directory:
-
-| Platform | Path |
-|----------|------|
-| Windows  | `%APPDATA%\claude_session_manager\` |
-| macOS    | `~/Library/Application Support/claude_session_manager/` |
+State lives under `%APPDATA%\claude_session_manager\`.
 
 If you previously ran a pre-release build that stored data under
 `claude_switcher/`, the app renames that directory to
@@ -170,10 +169,11 @@ a terminal, a key for the context menu) is on the roadmap.
 
 ```bash
 pip install pytest
+cd windows
 python -m pytest
 ```
 
-The suite is 273 fast unit tests (~3 s). UI dialog/Tile/App classes
+The suite is 258 fast unit tests (~2 s). UI dialog/Tile/App classes
 and the Windows backend remain intentionally uncovered — Tk integration
 is flaky and the Windows backend needs a live desktop session to
 exercise meaningfully. Pure-logic UI helpers (formatters, color-tier
@@ -191,26 +191,28 @@ git config core.hooksPath .githooks
 
 ## Roadmap
 
-See [BACKLOG.md](BACKLOG.md) for the live planned-work list and
-[BUGS.md](BUGS.md) for known issues. Roadmap highlights:
+See [`../BACKLOG.md`](../BACKLOG.md) for the live planned-work list
+and [`../BUGS.md`](../BUGS.md) for known issues. Roadmap highlights:
 
-- Per-user terminal-host override (iTerm2, Alacritty, PowerShell, …).
-- Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-snap
-  of the focused terminal into the remaining half.
+- Per-user terminal-host override (Windows Terminal, PowerShell,
+  Alacritty, …).
+- Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-
+  snap of the focused terminal into the remaining half.
 - More UI test coverage as the layer matures.
 - Networked sessions over SSH (parked; design notes in BACKLOG.md).
 
 ## Contributing
 
 Bug reports, feature ideas, and translation refinements all welcome.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup and PR
-guidelines, [TRANSLATIONS.md](TRANSLATIONS.md) for the translator
-contributor flow, [SECURITY.md](SECURITY.md) for vulnerability
-reports, and the [Code of Conduct](CODE_OF_CONDUCT.md).
+See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) for dev setup and PR
+guidelines, [`../TRANSLATIONS.md`](../TRANSLATIONS.md) for the
+translator contributor flow, [`../SECURITY.md`](../SECURITY.md) for
+vulnerability reports, and the
+[Code of Conduct](../CODE_OF_CONDUCT.md).
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [`../LICENSE`](../LICENSE).
 
 ---
 

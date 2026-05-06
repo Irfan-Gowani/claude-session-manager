@@ -6,6 +6,34 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Repo restructured to a Windows / Mac multi-app layout.** The
+  Python Tk codebase moved to `windows/` (session_manager,
+  scripts, tests, pyproject.toml, claude_session_manager.py,
+  README). A `mac/` placeholder reserves space for a future
+  native Mac app (Swift/SwiftUI), and a top-level `locales/`
+  directory now hosts the shared single-source-of-truth at
+  `locales/source/strings.py` plus per-platform built catalogs
+  under `locales/build/<platform>/`. The Windows app's i18n
+  build script (`windows/scripts/i18n_build.py`) is now a thin
+  orchestrator that imports the master and writes to
+  `locales/build/windows/`. Top-level `README.md` documents the
+  multi-app structure; `windows/README.md` carries the Windows-
+  specific install/usage prose.
+
+### Removed
+- **macOS support dropped from this Python codebase.** The
+  Tkinter form factor differs enough between Windows and Mac
+  that delivering a quality Mac experience requires a separate
+  native app, not a port of the Tk code. `session_manager/
+  backends/macos.py`, the `darwin` branches in
+  `config.py` / `detection.py` / `backends/__init__.py`, the
+  `macos-latest` CI cell, the `Operating System :: MacOS :: MacOS X`
+  classifier, and the 15-test `TestMacOSBackend` suite are all
+  removed. The Mac app is planned as a separate Swift/SwiftUI
+  project under `mac/` — see `mac/README.md`. Translations
+  remain shared via the master at `locales/source/`.
+
 ### Added
 - **i18n catalog catch-up — 6 new keys translated across Tier-1.**
   Install-banner description, "Install Claude Code" button,

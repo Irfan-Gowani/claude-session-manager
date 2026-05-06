@@ -5,9 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "claude-session-manager"
 version = "0.1.0"
-description = "Tkinter desktop app to monitor, focus, and orchestrate Claude Code sessions across projects, with a localized UI in 20 languages."
+description = "Windows Tkinter desktop app to monitor, focus, and orchestrate Claude Code sessions across projects, with a localized UI in 20 languages."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = { file = "../LICENSE" }
 requires-python = ">=3.10"
 authors = [
     { name = "Irfan Gowani", email = "irfangowani@hotmail.com" },
@@ -23,7 +23,6 @@ keywords = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Win32 (MS Windows)",
-    "Environment :: MacOS X",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
     "Natural Language :: Arabic",
@@ -47,7 +46,6 @@ classifiers = [
     "Natural Language :: Urdu",
     "Natural Language :: Vietnamese",
     "Operating System :: Microsoft :: Windows",
-    "Operating System :: MacOS :: MacOS X",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -59,7 +57,7 @@ classifiers = [
 dependencies = [
     "psutil>=5.9",
     "babel>=2.18",
-    "pywin32>=306; sys_platform == 'win32'",
+    "pywin32>=306",
 ]
 
 [project.optional-dependencies]
