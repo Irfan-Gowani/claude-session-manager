@@ -1831,9 +1831,13 @@ class App:
 
         # Row 1: explanation text (no URL on this line — that goes on
         # row 3 so the button sits between description and link).
+        # wraplength is updated on <Configure> so the text reflows
+        # when the user resizes the window. Hardcoding wraplength
+        # caused text to clip when the window was narrower than the
+        # set value.
         msg = tk.Label(banner, fg=banner_text, bg=banner_bg,
                        font=("Segoe UI", 10), anchor="w",
-                       wraplength=520, justify="left")
+                       justify="left")
         msg.pack(side="top", fill="x", padx=12, pady=(8, 4))
         configure_tr(
             msg, "text",
@@ -1863,6 +1867,17 @@ class App:
         url_lbl.pack(side="top", fill="x", padx=12, pady=(0, 8))
         configure_tr(url_lbl, "text", "Install: {url}",
                      url=self._CLAUDE_INSTALL_URL)
+
+        # Reflow message text on banner resize so it never clips at
+        # the banner's right edge. The 24px subtraction matches the
+        # 12+12 horizontal padding on the row pack.
+        def _update_wrap(event):
+            new_wrap = max(100, event.width - 24)
+            try:
+                msg.configure(wraplength=new_wrap)
+            except Exception:
+                pass
+        banner.bind("<Configure>", _update_wrap)
 
         i18n.repack_on_direction_flip(banner)
         self._install_banner = banner
