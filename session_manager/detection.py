@@ -27,15 +27,36 @@ _CLAUDE_BINARIES: set[str] = {
 
 
 def claude_installed() -> bool:
-    """True if a Claude Code executable is reachable on PATH.
+    """True if a Claude Code executable is reachable on PATH AND
+    runs successfully when invoked with --version.
 
-    Checked at app startup so the UI can surface a friendlier
-    notice than letting the user discover via a spawned-terminal
-    `'claude' is not recognized` error. Also checked before any
-    spawn_terminal call that runs `claude`. Looks for the canonical
-    binary names via shutil.which."""
+    Two-stage check:
+      1. shutil.which finds a binary with one of the canonical
+         names (claude, claude.exe, claude-code, claude-code.exe)
+         on PATH.
+      2. That binary returns exit code 0 when invoked with
+         --version.
+
+    The --version invocation catches the case where shutil.which
+    finds a stub script or partially-installed leftover that
+    isn't actually functional. Without it, the launcher message
+    can't reliably distinguish 'no Claude Code' from 'broken
+    Claude Code', and the user discovers the failure via a
+    spawned terminal error."""
+    import subprocess
     for name in ("claude", "claude.exe", "claude-code", "claude-code.exe"):
-        if shutil.which(name) is not None:
+        path = shutil.which(name)
+        if path is None:
+            continue
+        try:
+            result = subprocess.run(
+                [path, "--version"],
+                capture_output=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if result.returncode == 0:
             return True
     return False
 

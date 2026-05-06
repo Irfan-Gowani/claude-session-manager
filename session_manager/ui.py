@@ -1798,24 +1798,31 @@ class App:
 
     def _show_install_banner(self, parent: tk.Widget) -> None:
         """Create a persistent banner notifying the user that Claude
-        Code isn't installed. Packed just above the tile-scroll area."""
+        Code isn't installed. Packed just above the tile-scroll area.
+        The install URL is shown plainly in the message text so users
+        can see / copy it without clicking anything."""
         banner = tk.Frame(parent, bg="#3a2a18", highlightthickness=1,
                           highlightbackground="#7a4a20")
         banner.pack(fill="x", padx=12, pady=(0, 4))
         msg = tk.Label(banner, fg="#ffd9a8", bg="#3a2a18",
                        font=("Segoe UI", 9), anchor="w",
-                       padx=10, pady=6, wraplength=420, justify="left")
+                       padx=10, pady=6, wraplength=400, justify="left")
         msg.pack(side=i18n.logical_side("left"), fill="x", expand=True)
-        configure_tr(msg, "text",
-                     "Claude Code wasn't found on PATH. The app will run, "
-                     "but launching a session will fail until you install it.")
+        configure_tr(
+            msg, "text",
+            "Claude Code (the `claude` CLI) wasn't found on your "
+            "system. This app monitors and orchestrates running Claude "
+            "Code sessions — you'll need it installed to launch or "
+            "resume sessions.\n\nInstall: {url}",
+            url=self._CLAUDE_INSTALL_URL,
+        )
         get_btn = tk.Button(
             banner, command=self._open_install_page,
             bg="#7a4a20", fg=FG, relief="flat",
             activebackground="#9a5a30", activeforeground=FG,
             bd=0, padx=10, pady=4, font=self.sub_font)
         get_btn.pack(side=i18n.logical_side("right"), padx=6, pady=4)
-        configure_tr(get_btn, "text", "Get Claude Code")
+        configure_tr(get_btn, "text", "Open install page")
         dismiss_btn = tk.Button(
             banner, command=self._dismiss_install_banner,
             bg="#3a2a18", fg="#ffd9a8", relief="flat",
@@ -1842,13 +1849,18 @@ class App:
     def _check_claude_or_warn(self) -> bool:
         """Verify Claude Code is on PATH before spawning a terminal.
         Returns True if OK to proceed; if missing, shows a messagebox
-        and returns False."""
+        with the install URL plainly visible and returns False."""
         if claude_installed():
             return True
         proceed = messagebox.askyesno(
             _("Claude Code not found"),
-            _("`claude` is not on your PATH, so launching a session "
-              "will fail. Would you like to open the install page?"),
+            t("Claude Code (the `claude` CLI) isn't installed or "
+              "isn't on your PATH. Launching a session will fail "
+              "until you install it.\n\n"
+              "Install Claude Code from:\n"
+              "  {url}\n\n"
+              "Open the install page in your browser now?",
+              url=self._CLAUDE_INSTALL_URL),
             parent=self.root)
         if proceed:
             self._open_install_page()
