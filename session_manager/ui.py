@@ -1285,11 +1285,11 @@ class ManageDialog(tk.Toplevel):
     def _remove(self, key: str) -> None:
         if messagebox.askyesno(
                 _("Remove entry"),
-                t("Remove this project entry?\n\n{key}\n\n"
+                t("Remove this project entry?\n\n{path}\n\n"
                   "Customizations and tracking are forgotten. The folder "
                   "on disk is not affected. If Claude is running in that "
                   "folder, the tile will re-appear on the next scan.",
-                  key=key),
+                  path=key),
                 parent=self):
             self.config_obj.delete(key)
             self.on_change()
@@ -1826,19 +1826,23 @@ class App:
             "resume sessions.\n\nInstall: {url}",
             url=self._CLAUDE_INSTALL_URL,
         )
+        # Use a larger / clearer font on the buttons than the banner
+        # body — Consolas-9 (sub_font) was readable but the install
+        # button is the primary CTA and should stand out.
+        btn_font = ("Segoe UI", 10, "bold")
         get_btn = tk.Button(
             banner, command=self._open_install_page,
             bg="#7a4a20", fg=FG, relief="flat",
             activebackground="#9a5a30", activeforeground=FG,
-            bd=0, padx=10, pady=4, font=self.sub_font)
-        get_btn.pack(side=i18n.logical_side("right"), padx=6, pady=4)
-        configure_tr(get_btn, "text", "Open install page")
+            bd=0, padx=16, pady=8, font=btn_font)
+        get_btn.pack(side=i18n.logical_side("right"), padx=8, pady=8)
+        configure_tr(get_btn, "text", "Install Claude Code")
         dismiss_btn = tk.Button(
             banner, command=self._dismiss_install_banner,
             bg="#3a2a18", fg="#ffd9a8", relief="flat",
             activebackground="#4a3a28", activeforeground=FG,
-            bd=0, padx=8, pady=4, font=self.sub_font)
-        dismiss_btn.pack(side=i18n.logical_side("right"), pady=4)
+            bd=0, padx=10, pady=8, font=("Segoe UI", 10))
+        dismiss_btn.pack(side=i18n.logical_side("right"), padx=4, pady=8)
         configure_tr(dismiss_btn, "text", "Dismiss")
         i18n.repack_on_direction_flip(banner)
         self._install_banner = banner
