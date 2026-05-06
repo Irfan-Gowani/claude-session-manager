@@ -22,7 +22,7 @@ assignees: ''
 
 ## Environment
 
-- **Operating system:** <!-- e.g. Windows 11 24H2 / macOS 14.5 (Sonoma) -->
+- **Operating system:** <!-- e.g. Windows 11 24H2 — the Python app supports Windows only -->
 - **Python version:** <!-- output of `python --version` -->
 - **Tcl/Tk version:** <!-- output of `python -c "import tkinter; print(tkinter.TclVersion, tkinter.TkVersion)"` -->
 - **Claude Session Manager version / commit:** <!-- e.g. v0.1.0, or the short SHA from `git rev-parse --short HEAD` -->

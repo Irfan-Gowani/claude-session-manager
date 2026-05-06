@@ -1,0 +1,362 @@
+# Russian translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-06 11:33-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Выбрать значок"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "Выберите эмодзи или нажмите Очистить"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Edit project"
+msgstr "Редактировать проект"
+
+msgid "Label"
+msgstr "Метка"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "Закрепить сверху"
+
+msgid "Hide from list"
+msgstr "Скрыть из списка"
+
+msgid "Reset to defaults"
+msgstr "Сбросить"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Pick…"
+msgstr "Выбрать…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr "Удалённые записи"
+
+msgid "Removed projects"
+msgstr "Удалённые проекты"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(неизвестно)"
+
+msgid "No removals recorded yet."
+msgstr "Записей об удалении пока нет."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   удалено {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "впервые замечено {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "последняя активность {when}"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "Блокнот — Менеджер сессий Claude"
+
+msgid "Scratchpad"
+msgstr "Блокнот"
+
+msgid "Copy all"
+msgstr "Копировать всё"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr "Очистить блокнот"
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "Управление проектами"
+
+msgid "Saved project entries"
+msgstr "Сохранённые проекты"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "Язык:"
+
+msgid "System default"
+msgstr "По умолчанию"
+
+msgid "(takes effect immediately)"
+msgstr "(применяется сразу)"
+
+msgid "Removed entries…"
+msgstr "Удалённые записи…"
+
+msgid "No saved entries yet."
+msgstr "Пока нет сохранённых записей."
+
+msgid "running"
+msgstr "работает"
+
+msgid "windowless"
+msgstr "без окна"
+
+msgid "pinned"
+msgstr "закреплён"
+
+msgid "hidden"
+msgstr "скрыт"
+
+msgid "Edit…"
+msgstr "Изменить…"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Remove entry"
+msgstr "Удалить запись"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"Удалить эту запись проекта?\n"
+"\n"
+"{path}\n"
+"\n"
+"Настройки и отслеживание будут забыты. Папка на диске не затрагивается. "
+"Если Claude запущен в этой папке, плитка появится снова при следующем "
+"сканировании."
+
+msgid "Claude Session Manager"
+msgstr "Менеджер сессий Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "автор: {name}"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Manage…"
+msgstr "Управление…"
+
+msgid "+ Add folder…"
+msgstr "+ Добавить папку…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Блокнот"
+
+msgid "Show hidden"
+msgstr "Показать скрытые"
+
+msgid "Fit height"
+msgstr "Подогнать высоту"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr "Сессии Claude Code не обнаружены."
+
+msgid "Focus window"
+msgstr "Активировать окно"
+
+msgid "Launch another session here"
+msgstr "Запустить ещё одну сессию здесь"
+
+msgid "Kill orphan process"
+msgstr "Завершить осиротевший процесс"
+
+msgid "Launch session here"
+msgstr "Запустить сессию здесь"
+
+msgid "Resume a previous session here"
+msgstr "Возобновить предыдущую сессию здесь"
+
+msgid "Open terminal here"
+msgstr "Открыть терминал здесь"
+
+msgid "Open folder"
+msgstr "Открыть папку"
+
+msgid "Copy path"
+msgstr "Скопировать путь"
+
+msgid "Unpin"
+msgstr "Открепить"
+
+msgid "Unhide"
+msgstr "Показать"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid ""
+"Claude Code (the `claude` CLI) wasn't found on your system. This app "
+"monitors and orchestrates running Claude Code sessions — you'll need it "
+"installed to launch or resume sessions."
+msgstr ""
+"Claude Code (CLI `claude`) не найден в вашей системе. Это приложение "
+"отслеживает и управляет запущенными сессиями Claude Code — для запуска или "
+"возобновления сессий потребуется его установка."
+
+msgid "Install Claude Code"
+msgstr "Установить Claude Code"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "Установить: {url}"
+
+msgid "Claude Code not found"
+msgstr "Claude Code не найден"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (CLI `claude`) не установлен или не находится в PATH. Запуск "
+"сессии не удастся, пока вы его не установите.\n"
+"\n"
+"Установите Claude Code по адресу:\n"
+"  {url}\n"
+"\n"
+"Открыть страницу установки в браузере сейчас?"
+
+msgid "Add a project folder"
+msgstr "Добавить папку проекта"
+
+msgid "Start a Claude session?"
+msgstr "Запустить сессию Claude?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr "Невозможно редактировать"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "в будущем"
+
+msgid "just now"
+msgstr "только что"
+
+msgid "  (hidden)"
+msgstr "  (скрыто)"
+
+msgid "(no window — cannot focus)"
+msgstr "(нет окна — нельзя активировать)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} сессия"
+msgstr[1] "{n} сессии"
+msgstr[2] "{n} сессий"
+

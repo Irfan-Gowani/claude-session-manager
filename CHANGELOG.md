@@ -6,7 +6,79 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **Repo restructured to a Windows / Mac multi-app layout.** The
+  Python Tk codebase moved to `windows/` (session_manager,
+  scripts, tests, pyproject.toml, claude_session_manager.py,
+  README). A `mac/` placeholder reserves space for a future
+  native Mac app (Swift/SwiftUI), and a top-level `locales/`
+  directory now hosts the shared single-source-of-truth at
+  `locales/source/strings.py` plus per-platform built catalogs
+  under `locales/build/<platform>/`. The Windows app's i18n
+  build script (`windows/scripts/i18n_build.py`) is now a thin
+  orchestrator that imports the master and writes to
+  `locales/build/windows/`. Top-level `README.md` documents the
+  multi-app structure; `windows/README.md` carries the Windows-
+  specific install/usage prose.
+
+### Removed
+- **macOS support dropped from this Python codebase.** The
+  Tkinter form factor differs enough between Windows and Mac
+  that delivering a quality Mac experience requires a separate
+  native app, not a port of the Tk code. `session_manager/
+  backends/macos.py`, the `darwin` branches in
+  `config.py` / `detection.py` / `backends/__init__.py`, the
+  `macos-latest` CI cell, the `Operating System :: MacOS :: MacOS X`
+  classifier, and the 15-test `TestMacOSBackend` suite are all
+  removed. The Mac app is planned as a separate Swift/SwiftUI
+  project under `mac/` — see `mac/README.md`. Translations
+  remain shared via the master at `locales/source/`.
+
 ### Added
+- **i18n catalog catch-up — 6 new keys translated across Tier-1.**
+  Install-banner description, "Install Claude Code" button,
+  "Install: {url}" URL label, "Claude Code not found"
+  messagebox title, pre-launch-validation messagebox body, and
+  the rewritten Manage Remove prose are now in
+  `scripts/i18n_build.py` `SOURCE_STRINGS` with translations
+  in all 10 Tier-1 languages (es/fr/it/de/ja/ko/zh_CN/pt_BR/
+  ru/ar). The dead "Remove this project from the
+  session_manager?" key is replaced. All 19 catalogs rebuilt
+  via `python scripts/i18n_build.py`. Tier-3 languages
+  continue to fall through to English for these strings,
+  consistent with their existing coverage posture.
+- **Phase 2 RTL layout pass.** Direction-aware layout: every
+  `pack(side="left"/"right")`, `anchor=` (w/e/nw/ne/sw/se), and
+  `justify=` (left/right) callsite in `session_manager/ui.py` now
+  routes through `i18n.logical_side()` / `logical_anchor()` /
+  `logical_justify()` helpers that resolve to physical values
+  per the active locale's text direction. Container-level repack
+  on LTR↔RTL transitions via `i18n.repack_on_direction_flip()` —
+  Tile frames, header rows, opts row, and the install banner all
+  flip their children's pack sides automatically when the user
+  switches between an LTR and an RTL locale. Tk's per-widget
+  BIDI on Windows is partial (works on Button + Entry, fails on
+  Checkbutton + multi-word Label); we work around the gap by
+  decomposing the opts-row checkboxes into Frame[Checkbutton(no
+  text) + Label] and applying a word-order reversal to the Label
+  text in RTL locales (`configure_tr_bidi` + `_rtl_word_reverse`).
+  Tk's per-word Arabic shaping handles individual word glyphs
+  correctly; only multi-word reordering needed the workaround.
+  Known limitation logged as a release-notes item: trailing
+  neutrals in mixed-script Tk text rendering can appear at the
+  wrong visual edge in some widgets.
+- **Claude Code installation detection.** `claude_installed()` in
+  `session_manager.detection` runs `shutil.which()` plus a
+  `subprocess.run([..., "--version"])` to verify the binary
+  actually works (catches stubs and partial-uninstall leftovers).
+  At app startup, if Claude Code isn't found, a persistent banner
+  appears just below the status row with description, an
+  "Install Claude Code" button (opens
+  https://www.anthropic.com/claude-code in the default browser),
+  and the URL plainly visible for copy. Pre-launch validation in
+  `App.launch_session` and `App.add_folder` shows a messagebox
+  with the install link before attempting a session start that
+  would fail in the spawned terminal.
 - Project-level coordinated jsonl resolution so two pids in the same
   project no longer alias to the same context %.
 - "Fit height" checkbox on the main window — auto-resizes vertically to
@@ -33,6 +105,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   claude-named process plus what `_is_claude_process` decides.
 
 ### Changed
+- **README trademark disclaimer strengthened** to invoke the
+  nominative-fair-use doctrine explicitly. Replaces the generic
+  "not affiliated with Anthropic" wording from Sweep 1 with
+  language that names "Claude" and "Claude Code" as trademarks of
+  Anthropic, PBC and characterizes their use here as descriptive
+  (nominative) — naming what the tool works with, not branding
+  the project as Claude-affiliated. Strengthens the
+  no-implied-endorsement defense without changing the project
+  name. Outcome of Sweep 6 policy verification
+  (`docs/reviewer_docs/anthropic_policy_check.md`).
+- **Opts-row checkboxes refactored** to
+  `Frame[tk.Checkbutton(no text) + tk.Label(text)]`. Indicator
+  position is now packed independently of the text so it follows
+  the locale's reading direction (left in LTR, right in RTL via
+  `logical_side()`). Clicking the Label invokes the Checkbutton,
+  preserving the toggle UX. `fg=FG` set on the inner Checkbutton
+  so the check mark is visible against the dark indicator
+  background.
+- **Install banner stacks vertically** — description, button row,
+  install URL — so the button never clips on narrow windows or
+  with longer-translation locales. Banner message reflows on
+  window resize via `<Configure>` binding (`wraplength` updated
+  to track actual width).
+- `_apply_fit_height` now includes the install banner's height
+  in its desired-window-height calculation when the banner is
+  present.
 - **Context-% color tiers aligned to the 60% / 75% budget heuristic.**
   Threshold for the red "end soon" tier moved from 81→76; amber "wrap
   up small tasks" tier now spans 61–75 (was 61–80). Green / dark-red
@@ -78,6 +176,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - "Shared scratchpad" relabeled "Scratchpad" everywhere (UI,
   README, translation catalogs) — the cross-session sharing
   semantics that justified the "Shared" qualifier are gone.
+
+### Fixed
+- **Manage Remove crash** (`TypeError: t() got multiple values for
+  argument 'key'`). The `t()` translation helper has signature
+  `t(key, **fmt_args)`; the Remove confirmation passed `key=key`
+  as a format kwarg, conflicting with the positional `key`
+  parameter. Renamed the placeholder to `{path}`. Pre-existing
+  bug; surfaced when the Manage Remove flow was finally exercised
+  in a no-Claude testing scenario.
+- **Empty-tile-area when launching with an RTL locale** saved as
+  preference. `canvas.create_window((0, 0), anchor=...)` calls
+  had been routed through `logical_anchor("nw")` which resolved
+  to `"ne"` in RTL — anchoring the embedded list_frame's NE
+  corner at canvas-coord (0,0), placing the frame entirely
+  offscreen-left. Reverted those three callsites to literal
+  `anchor="nw"` since they're geometric not text-directional.
+- **Tile color swatch stuck on wrong edge after locale switch.**
+  `Tile.frame` (outer container holding swatch + body) wasn't
+  registered for direction flip; switching between LTR and RTL
+  flipped the title row but left the swatch on its original side.
+  Registered `Tile.frame` so the swatch repositions to the
+  leading edge for the new direction.
+- **Banner pady-tuple TclError on app start.** Tk widget
+  constructors only accept single-int padx/pady; tuples are
+  pack/grid/place-only. Moved tuple pady values from the Label
+  constructor to its `pack()` call.
 
 ### Security
 - macOS AppleScript injection hardening: `MacOSBackend.focus_window`

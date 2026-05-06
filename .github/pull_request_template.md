@@ -13,12 +13,9 @@
 
 ## Test plan
 
-- [ ] `python -m pytest` passes locally
+- [ ] `python -m pytest` (run from `windows/`) passes locally
 - [ ] New behavior has corresponding tests (or rationale for why not)
-- [ ] Manual verification on Windows / macOS (cross out the platform
-      you couldn't test):
-  - [ ] Windows
-  - [ ] macOS
+- [ ] Manual verification on Windows
 
 ## Screenshots
 
@@ -30,8 +27,10 @@ Drag-and-drop into this field. -->
 <!-- If this PR adds, removes, or changes user-facing strings:
 - [ ] Strings are wrapped with `_()` / `ngettext()` / `t()` / `tn()`
       from `session_manager.i18n`
-- [ ] `scripts/i18n_build.py` SOURCE_STRINGS / PLURALS updated
-- [ ] `python scripts/i18n_build.py` re-run; updated `.po` and `.mo`
+- [ ] Master at `locales/source/strings.py` updated
+      (SOURCE_STRINGS / PLURALS / per-language T / TP dicts)
+- [ ] `python windows/scripts/i18n_build.py` re-run; updated
+      `locales/build/windows/<lang>/LC_MESSAGES/*.po` and `*.mo`
       files committed
 - [ ] Tier-1 locales translated; Tier-3 locales fall through OK -->
 

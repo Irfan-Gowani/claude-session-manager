@@ -1,8 +1,10 @@
-# Claude Session Manager — Project Overview
+# Claude Session Manager — Project Overview (Windows app)
 
-A reviewer-oriented summary. For the public-facing description see
-[README.md](README.md); for the active work queue see
-[BACKLOG.md](BACKLOG.md).
+A reviewer-oriented summary of the Windows app. For the public-facing
+description see [`windows/README.md`](windows/README.md); for the
+active work queue see [BACKLOG.md](BACKLOG.md). The repo also has
+space carved out for a future native Mac app under
+[`mac/`](mac/) — see that directory's README for the plan.
 
 By Irfan Gowani · Apache License 2.0 ·
 [github.com/Irfan-Gowani/claude-session-manager](https://github.com/Irfan-Gowani/claude-session-manager)
@@ -140,99 +142,114 @@ lets you recover entries you've dropped.
 ## Architecture
 
 Python 3.10+, Tkinter for UI, psutil for process detection,
-gettext + Babel for i18n. Per-platform window backends.
+gettext + Babel for i18n.
 
 ```
-claude_session_manager.py            entry-point shim
-session_manager/                     ── package (3,627 LOC) ──
-├── config.py                        ProjectsConfig, JSONL tail-reader,
-│                                    mtime LRU cache (256), removed log
-│                                    cap (500), config-dir auto-migration,
-│                                    resolve_jsonls_for_pids
-├── detection.py                     _is_claude_process, scan_sessions,
-│                                    Session dataclass
-├── ui.py                            App + Tile + 5 dialogs
-├── i18n.py                          gettext + Babel wrapper, retranslation
-│                                    registry, locale-change callbacks
-├── backends/
-│   ├── base.py                      Backend abstract interface
-│   ├── windows.py                   pywin32 (HWND, EnumWindows, wt.exe)
-│   └── macos.py                     psutil parent-walk + osascript activate
-└── locales/                         19 compiled catalogs + en source
-                                     (po + mo committed)
+windows/
+├── claude_session_manager.py        entry-point shim
+├── pyproject.toml
+├── scripts/
+│   ├── i18n_build.py                builds .po/.mo from the
+│   │                                shared master at ../../locales/source/
+│   └── diagnose_processes.py        cross-platform-style detection
+│                                    diagnosis (Windows-only at runtime)
+├── tests/                           pytest suite (258 unit tests)
+└── session_manager/                 ── Python package ──
+    ├── config.py                    ProjectsConfig, JSONL tail-reader,
+    │                                mtime LRU cache (256), removed log
+    │                                cap (500), config-dir auto-migration,
+    │                                resolve_jsonls_for_pids
+    ├── detection.py                 _is_claude_process, scan_sessions,
+    │                                Session dataclass
+    ├── ui.py                        App + Tile + 5 dialogs
+    ├── i18n.py                      gettext + Babel wrapper,
+    │                                retranslation registry,
+    │                                locale-change callbacks,
+    │                                direction-aware layout helpers
+    └── backends/
+        ├── base.py                  Backend abstract interface
+        └── windows.py               pywin32 (HWND, EnumWindows, wt.exe)
+
+locales/                             ── shared across platforms ──
+├── source/strings.py                single source-of-truth: SOURCE_STRINGS,
+│                                    PLURALS, T (per-lang dict),
+│                                    TP (plural forms)
+└── build/windows/<lang>/LC_MESSAGES/
+    ├── messages.po                  built from the master
+    └── messages.mo                  (committed for fresh-clone runs)
 ```
 
 **Process detection** uses three matchers, ordered cheapest-first:
 
-1. Process name starts with `claude` (Linux/Windows kernel `comm`)
+1. Process name starts with `claude` (Windows kernel `comm`)
 2. argv[0] basename matches `{claude, claude.exe, claude-code,
-   claude-code.exe}` (macOS, where kernel `comm` reports the version
-   string)
+   claude-code.exe}` — covers wrapper-launched cases
 3. node + Claude Code script path in argv (legacy installs)
 
 **Window resolution** walks the parent chain via psutil to find the
-hosting terminal (Windows Terminal, iTerm2, Terminal.app, kitty,
-Alacritty, etc.). On macOS the walk uses psutil-only (no osascript
-per-tick), so the refresh hot path doesn't block the UI thread.
+hosting terminal (Windows Terminal, cmd.exe, PowerShell, etc.).
 
 ## Platform support
 
 | Platform | Status |
 |----------|--------|
 | Windows  | First-class. Verified against live desktop sessions. |
-| macOS    | First-class. Verified against live desktop sessions. |
 
-Both supported platforms are co-equal peers; neither is a "variant"
-or second-class.
+Other platforms (Mac, Linux) are not supported by this Python app.
 
-### Why no Linux
+### Why Windows-only here
 
-The Linux/X11 backend (using `wmctrl`) shipped in earlier prototypes
-but was removed before v0.1.0. The reasoning is honest, not
-aspirational: the maintainer doesn't have a Linux desktop development
-environment, so any Linux backend would be unverified — claims about
-working on it would be aspirational claims, not tested claims. The
-project's stance is that "supports platform X" should mean "verified
-against a live X system every release," not "compiles on X."
+The original prototype was cross-platform (Linux/X11 via wmctrl,
+macOS via psutil + AppleScript), but the Tkinter form factor turned
+out to differ enough between desktop environments that delivering
+a quality experience on each required platform-specific layout,
+window-management, and idiom decisions that pulled the codebase in
+incompatible directions.
 
-**On contribution:** a Linux backend PR is not currently being
-solicited. If a contributor steps forward who's willing to maintain
-the platform — meaning verify each release against a live X11 system
-and respond to platform-specific bug reports — that would be a real
-conversation. Without that commitment, accepting Linux code would
-recreate the unverified-platform problem the removal was meant to
-solve.
+**Mac:** a separate native Mac app (Swift / SwiftUI) is planned and
+will live under [`mac/`](mac/) in this repo. It will share the
+translation source-of-truth at [`locales/source/`](locales/source/)
+via a sibling build script that emits Apple-format `.strings` /
+`.xliff` from the same master used by this Windows app's
+`.po` / `.mo`. Application code, layout, and backend logic are
+not shared.
 
-The pre-removal `wmctrl` implementation is recoverable from git
-history (commit `4aafc68` and earlier) for anyone who wants to base
-work on it.
+**Linux:** the pre-removal Linux/X11 (`wmctrl`) backend is
+recoverable from git history (commit `4aafc68` and earlier) for
+anyone who wants to base work on it. A Linux PR for this Python app
+is not currently being solicited — without a maintainer with a live
+Linux desktop development environment, claims of "working on Linux"
+become aspirational rather than tested. If a contributor steps
+forward willing to verify each release against a live X11 system and
+respond to platform-specific bug reports, that's a conversation we'd
+welcome.
 
 ## Tests
 
-- **232 fast unit tests** (~1.6 s)
+- **258 fast unit tests** (~2 s)
 - **Pre-commit hook** runs the suite before every commit
-  (`.githooks/pre-commit`)
-- **CI matrix** on GitHub Actions: 2 OS × 4 Python versions
-  (`macos-latest` + `windows-latest` × Python 3.10 / 3.11 / 3.12 /
-  3.13 = 8 cells)
+  (`.githooks/pre-commit` — runs `pytest` from `windows/`)
+- **CI matrix** on GitHub Actions: `windows-latest` × Python
+  3.10 / 3.11 / 3.12 / 3.13 (4 cells). Triggers on push to any
+  branch and on PRs targeting `main`.
 - **What's covered:** ProjectsConfig (JSONL parsing, jsonl resolver,
   context %, removed log, config-dir migration), detection
   (`_is_claude_process` matchers, scan + dedup), pure-logic UI helpers
   (formatters, color-tier mappings), the i18n module (translation,
-  plurals, locale-aware formatters, retranslation registry), macOS
-  backend (parent-walk, AppleScript escaping)
+  plurals, locale-aware formatters, retranslation registry,
+  direction-aware layout helpers).
 - **What's deliberately uncovered:** the Tk dialog/Tile/App classes
   (Tk integration is flaky in headless CI) and the Windows backend
-  (imports pywin32 unconditionally and needs a live desktop session)
+  (imports pywin32 unconditionally and needs a live desktop session
+  to exercise meaningfully).
 
 ## Run it
 
 ```bash
 git clone https://github.com/Irfan-Gowani/claude-session-manager.git
-cd claude-session-manager
+cd claude-session-manager/windows
 python -m venv .venv
-.venv\Scripts\activate            # Windows
-# source .venv/bin/activate       # macOS
+.venv\Scripts\activate
 pip install -e ".[dev]"
 python claude_session_manager.py
 ```
@@ -244,12 +261,6 @@ Click a tile to focus its terminal; right-click for the per-tile menu.
 
 For the reviewer's awareness:
 
-- **RTL layout pass is incomplete.** The three RTL locales
-  (Arabic, Urdu, Farsi) translate text correctly but
-  `pack(side="left"/"right")` is hardcoded throughout `ui.py`, so the
-  widget layout doesn't flip for RTL. ~3-4 hours of focused work to
-  add `i18n.logical_side()` helpers and rewrite ~90 callsites.
-  Documented in BACKLOG.md as "Phase 2 RTL".
 - **Tier-3 translations are machine-translated starting points.**
   Native-speaker refinement is welcome via PR — the contribution flow
   in [TRANSLATIONS.md](TRANSLATIONS.md) is intentionally low-friction.
@@ -257,22 +268,21 @@ For the reviewer's awareness:
   flaky enough that the team-of-one decision was to cover pure logic
   exhaustively and let UI integration ride on manual exercise +
   pre-commit pytest.
-- **Two macOS items are accepted "won't fix"** — see
-  [BUGS.md](BUGS.md). Defensive code paths cover the realistic surface;
-  reopening criteria documented inline if either becomes a real
-  impediment.
 
 ## Where to look in the repo
 
 | File | Purpose |
 |---|---|
-| [README.md](README.md) | Public install + features overview |
+| [README.md](README.md) | Top-level multi-app overview |
+| [windows/README.md](windows/README.md) | Public install + features for the Windows app |
+| [mac/README.md](mac/README.md) | Mac app placeholder + plan |
 | [CHANGELOG.md](CHANGELOG.md) | Keep-a-Changelog format; `[Unreleased]` is current |
 | [BACKLOG.md](BACKLOG.md) | Active queue, prioritized |
 | [BUGS.md](BUGS.md) | Open + Won't fix |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup, PR guidelines |
 | [TRANSLATIONS.md](TRANSLATIONS.md) | Translator contributor flow |
 | [SECURITY.md](SECURITY.md) | Vuln-report policy |
-| `session_manager/i18n.py` | The i18n implementation worth reading |
-| `session_manager/config.py` | JSONL parsing + multi-session disambiguation |
-| `session_manager/ui.py` | Tk app + 5 dialogs (1,800 lines) |
+| `locales/source/strings.py` | Shared single source of truth for translations |
+| `windows/session_manager/i18n.py` | The i18n implementation worth reading |
+| `windows/session_manager/config.py` | JSONL parsing + multi-session disambiguation |
+| `windows/session_manager/ui.py` | Tk app + 5 dialogs (~2,000 lines) |

@@ -4,6 +4,40 @@ Tracked work that hasn't been started. Items get removed when shipped.
 Keep this file tight — drop things that no longer matter rather than
 accumulating stale notes.
 
+## Known RTL limitations (call out in release notes)
+
+These surfaced in the Phase 2 RTL visual inspection on 2026-05-04
+and are tracked here rather than fixed before launch, per the
+reviewer's escalation rule (scope-down: main window flips correctly;
+specific issues tracked + mentioned in release notes).
+
+- **Trailing neutral characters in mixed-script button labels render
+  on the wrong visual edge in RTL locales.** Example: the Urdu
+  translation of "Manage…" is `"انتظام…"` — logically Urdu word +
+  ellipsis at the end. Tk's Label/Button widgets on Windows don't
+  consistently apply the Unicode BIDI algorithm to short label
+  strings, so the trailing "…" can render at the visual start of
+  the RTL string (right side) instead of the visual end (left
+  side). Affects "Manage…", "+ Add folder…", "Pick…", and similar
+  labels with trailing punctuation in `ar`, `ur`, `fa`.
+
+  **Why this isn't fixed at the code layer:** Tk doesn't expose a
+  per-widget text-direction property for Label/Button. The fix is
+  either (a) an RLM/LRE prefix in the translation strings, which
+  is a translator-driven change, or (b) switching to ttk widgets
+  with explicit BIDI handling, which would be a substantial UI
+  framework change.
+
+  **Translator workaround:** prepend U+200F (RIGHT-TO-LEFT MARK)
+  to affected `.po` entries — e.g. `msgstr "‏انتظام…"`. The
+  RLM forces the paragraph base direction to RTL, ensuring trailing
+  neutrals render at the visual end of the string. Requires
+  rebuilding catalogs via `python scripts/i18n_build.py`.
+
+  **User-visible impact:** affected button labels look slightly
+  off in RTL locales but remain readable and clickable. The actions
+  themselves are unaffected.
+
 ## Pre-launch must-do (gates flipping the GitHub repo public)
 
 These items came out of an external pre-launch review (May 2026 — see
@@ -44,21 +78,27 @@ small to medium.
   stop and escalate before continuing — the user explicitly does not
   want this decision made under launch pressure.
 
-- **Sweep 5 — hero screenshot + i18n GIF** (user-driven, ~15-30 min of
-  user time). Capture screenshot of 7+ tiles to `assets/hero.png`
-  (committed). Capture 5-10 sec screencast of language switching
-  (ScreenToGif on Windows / Kap on macOS) to
-  `assets/i18n-live-switch.gif`, target under 2MB. Tell the agent when
-  files are in place; agent embeds them in README and adjusts gitignore.
+- **Sweep 5 — hero screenshot + i18n GIF** (user-driven, ~15-30 min
+  of user time, **deferred to just before v0.1.0 tag**). Capture
+  screenshot of 7+ tiles to `windows/assets/hero.png` (committed).
+  Capture 5-10 sec screencast of language switching (ScreenToGif)
+  to `windows/assets/i18n-live-switch.gif`, target under 2MB. Tell
+  the agent when files are in place; agent embeds them in
+  `windows/README.md` and adjusts gitignore. Held until just
+  before tag so the captured UI matches the final v0.1.0 polish
+  rather than mid-flight intermediate state — re-shooting after
+  late-stage changes wastes user effort.
 
-- **Sweep 6 — Anthropic branding policy verification** (~10 min).
-  WebFetch Anthropic's current trademark / brand guidelines page;
-  document the finding in
-  `docs/reviewer_docs/anthropic_policy_check.md` (gitignored). If
-  policy has tightened against "Claude" in third-party tool names,
-  escalate before launch — possible rename to "Cockpit for Claude
-  Code" or similar descriptive form. If permissive, the trademark
-  disclaimer in README footer (already added in Sweep 1) is sufficient.
+- **Sweep 6 — Anthropic branding policy verification** — DONE
+  2026-05-06. Findings in `docs/reviewer_docs/anthropic_policy_check.md`.
+  Policy text is stricter than the original Sweep-1 disclaimer
+  alone addresses (pre-approval required, no nominative-use
+  carveout in the published guidelines), but US Lanham Act
+  nominative fair use doctrine likely covers descriptively-named
+  community tools. Resolution: README disclaimer rewritten to
+  invoke nominative-use framing explicitly (Option 2). Project
+  name unchanged. CHANGELOG `[Unreleased]` `### Changed` entry
+  records the disclaimer change.
 
 - **Sweep 7 — long-translation + RTL dialog audit** (post-Sweep-4,
   ~30-60 min). Single pass: launch app in de/pl/id (long-translation)
@@ -87,10 +127,58 @@ small to medium.
   so it applies even when the hook is off, but the hook is the
   reliable gate.
 
+- **Verify CI matrix on `phase-2-rtl`** (~2 min, blocked on tooling).
+  GitHub Actions matrix (macos-latest + windows-latest × Python
+  3.10/3.11/3.12/3.13 = 8 cells) was not confirmed green during the
+  2026-05-06 verification sweep — `gh` CLI not installed locally and
+  the repo is private so unauthenticated API calls don't work.
+  Resolution paths: (a) eyeball
+  https://github.com/Irfan-Gowani/claude-session-manager/actions?query=branch%3Aphase-2-rtl
+  before merge to main; (b) install `gh` (`winget install GitHub.cli`)
+  for programmatic check; (c) accept the gap — pre-commit hook + 273
+  local tests cover everything except the cross-platform / cross-
+  Python matrix dimensions. **Must close before merging
+  `phase-2-rtl` → `main`.**
+
 - **Sweep 8 — re-run `/tenets`** (~20 min). Re-audit on post-RTL HEAD.
   Each sub-skill must be invoked individually via the Skill tool —
   no mental audits. Findings reported in canonical form per
-  `feedback_tenets_rigor.md` memory.
+  `feedback_tenets_rigor.md` memory. **Done at HEAD `4f74303` on
+  2026-05-04** — see CHANGELOG `[Unreleased]` for the resolution
+  set; the 6 i18n findings broke out to their own item below.
+
+- **i18n catalog catch-up** — DONE 2026-05-06. The 6 new keys
+  flagged by the 2026-05-04 /i18n audit (install-banner
+  description, "Install Claude Code" button, "Install: {url}"
+  URL label, "Claude Code not found" messagebox title,
+  pre-launch-validation messagebox body, and the rewritten
+  Manage Remove prose) were added to `scripts/i18n_build.py`
+  `SOURCE_STRINGS`, given Tier-1 translations across all 10
+  Tier-1 languages (es/fr/it/de/ja/ko/zh_CN/pt_BR/ru/ar), and
+  rebuilt via `python scripts/i18n_build.py`. The dead
+  "Remove this project from the session_manager?" key was
+  replaced with the live "Remove this project entry?" key
+  in SOURCE_STRINGS and in the es/fr/de catalogs that had
+  carried the old translation. Tier-3 langs (ur/fa/nl/pl/tr/
+  id/vi/th/hi) continue to fall through to the English source
+  for these strings, consistent with their existing coverage
+  posture. 273 tests still pass.
+
+- **Pre-tag cleanup** (~30 min, run AFTER merge to main, BEFORE
+  Sweep 9 tag). Delete `BACKLOG.md` + `BUGS.md` from `main` per
+  user's "no public BACKLOG/BUGS" stance; compress CHANGELOG
+  `[Unreleased]` into a clean `## [0.1.0]` release-notes section;
+  update README/OVERVIEW references that point at the deleted
+  files (redirect to GitHub Issues).
+
+  **Preservation strategy (decided 2026-05-06): Option A —
+  pre-cleanup tag.** Right before the cleanup commit, tag the
+  current state as `v0.1.0-pre-cleanup` (annotated). Push the
+  tag to Gitea (`origin`) only — keeps it off the public GitHub
+  releases page. Full BACKLOG/BUGS content stays recoverable via
+  `git checkout v0.1.0-pre-cleanup -- BACKLOG.md BUGS.md` any
+  time. Apply the same protection to any other content being
+  excised from `main`.
 
 - **Sweep 9 — tag `v0.1.0` + release notes** (~15 min). Move CHANGELOG
   `[Unreleased]` content under `## [0.1.0] — YYYY-MM-DD`; write release
@@ -116,19 +204,18 @@ small to medium.
 
 ## Near-term
 
-- **Per-user terminal host override.** Launcher currently picks a sensible
-  default per platform (Windows Terminal → cmd fallback on Windows; the
-  Mac AppleScript path uses Terminal.app via osascript). Add a user
-  preference (global setting, not per-project) so folks who prefer
-  iTerm2, Alacritty, or PowerShell over the defaults can pin their choice.
+- **Per-user terminal host override.** Launcher currently picks
+  Windows Terminal with a `cmd` fallback. Add a user preference
+  (global setting, not per-project) so folks who prefer
+  PowerShell, Alacritty, or another host can pin their choice.
   Likely a small dropdown in a new Preferences dialog; stored in
   projects.json under the top-level `preferences` key.
 
-- **Grow test coverage with each feature.** Foundation is in `tests/`
-  (232 tests, ~2s). Pure-logic UI helpers are covered; the Tk dialog/
-  Tile/App layer and the Windows backend remain deliberately uncovered —
-  add them when cross-platform verification lands or via a guarded Tk-
-  root fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
+- **Grow test coverage with each feature.** Foundation is in
+  `windows/tests/` (258 tests, ~2s). Pure-logic UI helpers are
+  covered; the Tk dialog/Tile/App layer and the Windows backend
+  remain deliberately uncovered — add them via a guarded Tk-root
+  fixture. Pre-commit hook (`.githooks/pre-commit`) enforces that
   the suite stays green; enable per-clone with
   `git config core.hooksPath .githooks`.
 
@@ -155,8 +242,7 @@ small to medium.
   3. **Full** — register the app as a Windows AppBar
      (`SHAppBarMessage`) so the OS reserves a strip the way it does for
      the taskbar. Maximized windows automatically respect the reserve.
-     Windows-only; macOS has no direct analog (would need NSWindow-level
-     hacks). About 200-300 LOC of Win32 on top, plus multi-monitor + DPI
+     About 200-300 LOC of Win32 on top, plus multi-monitor + DPI
      edge cases.
 
   Open design questions:
@@ -208,12 +294,30 @@ small to medium.
   RemovedDialog, ScratchpadDialog, ManageDialog, and the App header
   buttons is deferred. WCAG SC 2.4.7 (Focus Visible).
 
+- **UI test harness — programmatic dialog walk + screenshot capture
+  across locales.** Custom in-repo Python script that imports the
+  app's dialog classes (EditDialog, ManageDialog, RemovedDialog,
+  ScratchpadDialog, IconPicker), opens each programmatically in
+  every supported locale, captures a Tk-window screenshot via
+  `PIL.ImageGrab` per dialog × locale combination, and saves to
+  `windows/audit_screenshots/<locale>/<dialog>.png`. Output then
+  becomes manually-reviewable (one folder per locale, identical
+  naming) and machine-comparable (regression diffs across commits).
+  ~1 day of focused work. Value: catches RTL layout regressions
+  and long-translation clipping without requiring the maintainer
+  to walk the app by hand every release; valuable across the
+  project's lifetime, especially when the Mac native app lands
+  and we want side-by-side comparisons. Considered for the v0.1.0
+  pre-launch RTL audit but rejected as overkill for one-shot use
+  — manual audit is faster end-to-end. Re-evaluate after v0.1.0
+  if regression testing becomes a maintenance burden.
+
 - **Keyboard accessibility — accelerators.** Tab-focusable tiles
   exist via Tk default; no app-level keyboard accelerators yet.
   Bind `<Return>` on focused tile to focus its terminal; bind a
-  context-menu key (e.g. `Menu` / `Shift+F10`) to open the tile menu
-  without a mouse; consider standard mac/win accelerators for
-  Refresh (`Cmd-R`/`Ctrl-R`), Manage (`Cmd-M`), etc.
+  context-menu key (`Menu` / `Shift+F10`) to open the tile menu
+  without a mouse; consider standard Windows accelerators for
+  Refresh (`Ctrl-R`), Manage (`Ctrl-M`), etc.
 
 - **i18n catalog cleanup.** `scripts/i18n_build.py` has ~220 dead
   per-language `T[lang]` entries for keys removed from
