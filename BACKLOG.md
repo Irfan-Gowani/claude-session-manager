@@ -78,12 +78,16 @@ small to medium.
   stop and escalate before continuing — the user explicitly does not
   want this decision made under launch pressure.
 
-- **Sweep 5 — hero screenshot + i18n GIF** (user-driven, ~15-30 min of
-  user time). Capture screenshot of 7+ tiles to `assets/hero.png`
-  (committed). Capture 5-10 sec screencast of language switching
-  (ScreenToGif on Windows / Kap on macOS) to
-  `assets/i18n-live-switch.gif`, target under 2MB. Tell the agent when
-  files are in place; agent embeds them in README and adjusts gitignore.
+- **Sweep 5 — hero screenshot + i18n GIF** (user-driven, ~15-30 min
+  of user time, **deferred to just before v0.1.0 tag**). Capture
+  screenshot of 7+ tiles to `windows/assets/hero.png` (committed).
+  Capture 5-10 sec screencast of language switching (ScreenToGif)
+  to `windows/assets/i18n-live-switch.gif`, target under 2MB. Tell
+  the agent when files are in place; agent embeds them in
+  `windows/README.md` and adjusts gitignore. Held until just
+  before tag so the captured UI matches the final v0.1.0 polish
+  rather than mid-flight intermediate state — re-shooting after
+  late-stage changes wastes user effort.
 
 - **Sweep 6 — Anthropic branding policy verification** — DONE
   2026-05-06. Findings in `docs/reviewer_docs/anthropic_policy_check.md`.
@@ -289,6 +293,24 @@ small to medium.
   remaining ~30 Buttons/Checkbuttons in EditDialog, IconPicker,
   RemovedDialog, ScratchpadDialog, ManageDialog, and the App header
   buttons is deferred. WCAG SC 2.4.7 (Focus Visible).
+
+- **UI test harness — programmatic dialog walk + screenshot capture
+  across locales.** Custom in-repo Python script that imports the
+  app's dialog classes (EditDialog, ManageDialog, RemovedDialog,
+  ScratchpadDialog, IconPicker), opens each programmatically in
+  every supported locale, captures a Tk-window screenshot via
+  `PIL.ImageGrab` per dialog × locale combination, and saves to
+  `windows/audit_screenshots/<locale>/<dialog>.png`. Output then
+  becomes manually-reviewable (one folder per locale, identical
+  naming) and machine-comparable (regression diffs across commits).
+  ~1 day of focused work. Value: catches RTL layout regressions
+  and long-translation clipping without requiring the maintainer
+  to walk the app by hand every release; valuable across the
+  project's lifetime, especially when the Mac native app lands
+  and we want side-by-side comparisons. Considered for the v0.1.0
+  pre-launch RTL audit but rejected as overkill for one-shot use
+  — manual audit is faster end-to-end. Re-evaluate after v0.1.0
+  if regression testing becomes a maintenance burden.
 
 - **Keyboard accessibility — accelerators.** Tab-focusable tiles
   exist via Tk default; no app-level keyboard accelerators yet.
