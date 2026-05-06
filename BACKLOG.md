@@ -124,7 +124,26 @@ small to medium.
 - **Sweep 8 — re-run `/tenets`** (~20 min). Re-audit on post-RTL HEAD.
   Each sub-skill must be invoked individually via the Skill tool —
   no mental audits. Findings reported in canonical form per
-  `feedback_tenets_rigor.md` memory.
+  `feedback_tenets_rigor.md` memory. **Done at HEAD `4f74303` on
+  2026-05-04** — see CHANGELOG `[Unreleased]` for the resolution
+  set; the 6 i18n findings broke out to their own item below.
+
+- **i18n catalog catch-up** (~30 min). The 2026-05-04 /i18n audit
+  found 6 new translatable keys added this cycle that aren't yet
+  in `.po` catalogs:
+    1. The install-banner description (`"Claude Code (the …"`)
+    2. The "Install Claude Code" button label
+    3. The "Install: {url}" URL label
+    4. The "Claude Code not found" messagebox title
+    5. The pre-launch-validation messagebox body
+    6. The Manage Remove prose (replaced the old broken
+       `from the session_manager?` artifact)
+  All flow through `configure_tr` / `t` / `_` correctly; gettext
+  falls through to the English source in non-English locales,
+  so functionality is intact in every locale — just untranslated.
+  Resolution: add each to `scripts/i18n_build.py` `SOURCE_STRINGS`,
+  provide Tier-1 translations (es/fr/it/de/ja/ko/zh_CN/pt_BR/ru/ar),
+  re-run `python scripts/i18n_build.py` to regenerate `.po`/`.mo`.
 
 - **Sweep 9 — tag `v0.1.0` + release notes** (~15 min). Move CHANGELOG
   `[Unreleased]` content under `## [0.1.0] — YYYY-MM-DD`; write release
