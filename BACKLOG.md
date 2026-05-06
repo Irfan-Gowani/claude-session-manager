@@ -160,6 +160,22 @@ small to medium.
   for these strings, consistent with their existing coverage
   posture. 273 tests still pass.
 
+- **Pre-tag cleanup** (~30 min, run AFTER merge to main, BEFORE
+  Sweep 9 tag). Delete `BACKLOG.md` + `BUGS.md` from `main` per
+  user's "no public BACKLOG/BUGS" stance; compress CHANGELOG
+  `[Unreleased]` into a clean `## [0.1.0]` release-notes section;
+  update README/OVERVIEW references that point at the deleted
+  files (redirect to GitHub Issues).
+
+  **Preservation strategy (decided 2026-05-06): Option A —
+  pre-cleanup tag.** Right before the cleanup commit, tag the
+  current state as `v0.1.0-pre-cleanup` (annotated). Push the
+  tag to Gitea (`origin`) only — keeps it off the public GitHub
+  releases page. Full BACKLOG/BUGS content stays recoverable via
+  `git checkout v0.1.0-pre-cleanup -- BACKLOG.md BUGS.md` any
+  time. Apply the same protection to any other content being
+  excised from `main`.
+
 - **Sweep 9 — tag `v0.1.0` + release notes** (~15 min). Move CHANGELOG
   `[Unreleased]` content under `## [0.1.0] — YYYY-MM-DD`; write release
   notes; create annotated tag `v0.1.0`; **user explicit go-ahead

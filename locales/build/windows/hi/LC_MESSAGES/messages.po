@@ -1,0 +1,343 @@
+# Hindi translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-06 11:33-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: hi\n"
+"Language-Team: hi <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "आइकन चुनें"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr ""
+
+msgid "Clear"
+msgstr "साफ़ करें"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Edit project"
+msgstr "परियोजना संपादित"
+
+msgid "Label"
+msgstr ""
+
+msgid "override the folder name (blank = use folder name)"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "one-liner shown under the cwd"
+msgstr ""
+
+msgid "Pin to top"
+msgstr "ऊपर पिन करें"
+
+msgid "Hide from list"
+msgstr "सूची से छिपाएं"
+
+msgid "Reset to defaults"
+msgstr ""
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Icon"
+msgstr ""
+
+msgid "Pick…"
+msgstr "चुनें…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr ""
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+
+msgid "Removed entries"
+msgstr ""
+
+msgid "Removed projects"
+msgstr ""
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+
+msgid "(unknown)"
+msgstr "(अज्ञात)"
+
+msgid "No removals recorded yet."
+msgstr ""
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr ""
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr ""
+
+msgid "Close"
+msgstr "बंद करें"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr ""
+
+msgid "Scratchpad"
+msgstr "स्क्रैचपैड"
+
+msgid "Copy all"
+msgstr "सब कॉपी"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+
+msgid "Clear scratchpad"
+msgstr ""
+
+msgid "Erase the entire scratchpad?"
+msgstr ""
+
+msgid "Manage projects"
+msgstr "परियोजनाएं प्रबंधित"
+
+msgid "Saved project entries"
+msgstr "सहेजी गई परियोजना प्रविष्टियाँ"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+
+msgid "Language:"
+msgstr "भाषा:"
+
+msgid "System default"
+msgstr "सिस्टम डिफ़ॉल्ट"
+
+msgid "(takes effect immediately)"
+msgstr "(तुरंत प्रभावी)"
+
+msgid "Removed entries…"
+msgstr "हटाई गई प्रविष्टियाँ…"
+
+msgid "No saved entries yet."
+msgstr ""
+
+msgid "running"
+msgstr "चल रहा है"
+
+msgid "windowless"
+msgstr "विंडो रहित"
+
+msgid "pinned"
+msgstr "पिन किया"
+
+msgid "hidden"
+msgstr "छिपा"
+
+msgid "Edit…"
+msgstr "संपादित…"
+
+msgid "Remove"
+msgstr "हटाएं"
+
+msgid "Remove entry"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+
+msgid "Claude Session Manager"
+msgstr "Claude सत्र प्रबंधक"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "द्वारा {name}"
+
+msgid "Refresh"
+msgstr "ताज़ा करें"
+
+msgid "Manage…"
+msgstr "प्रबंधित करें…"
+
+msgid "+ Add folder…"
+msgstr "+ फ़ोल्डर जोड़ें…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 स्क्रैचपैड"
+
+msgid "Show hidden"
+msgstr "छिपे हुए दिखाएं"
+
+msgid "Fit height"
+msgstr "ऊँचाई फ़िट करें"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr ""
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr ""
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+
+msgid "No Claude Code sessions detected."
+msgstr ""
+
+msgid "Focus window"
+msgstr "विंडो फ़ोकस"
+
+msgid "Launch another session here"
+msgstr ""
+
+msgid "Kill orphan process"
+msgstr ""
+
+msgid "Launch session here"
+msgstr "यहाँ सत्र शुरू करें"
+
+msgid "Resume a previous session here"
+msgstr ""
+
+msgid "Open terminal here"
+msgstr "यहाँ टर्मिनल खोलें"
+
+msgid "Open folder"
+msgstr "फ़ोल्डर खोलें"
+
+msgid "Copy path"
+msgstr "पथ कॉपी करें"
+
+msgid "Unpin"
+msgstr "अनपिन"
+
+msgid "Unhide"
+msgstr "दिखाएं"
+
+msgid "Hide"
+msgstr "छिपाएं"
+
+msgid ""
+"Claude Code (the `claude` CLI) wasn't found on your system. This app "
+"monitors and orchestrates running Claude Code sessions — you'll need it "
+"installed to launch or resume sessions."
+msgstr ""
+
+msgid "Install Claude Code"
+msgstr ""
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr ""
+
+msgid "Claude Code not found"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+
+msgid "Add a project folder"
+msgstr ""
+
+msgid "Start a Claude session?"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+
+msgid "Cannot edit"
+msgstr ""
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+
+msgid "in the future"
+msgstr "भविष्य में"
+
+msgid "just now"
+msgstr "अभी अभी"
+
+msgid "  (hidden)"
+msgstr "  (छिपा)"
+
+msgid "(no window — cannot focus)"
+msgstr ""
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} सत्र"
+msgstr[1] "{n} सत्र"
+

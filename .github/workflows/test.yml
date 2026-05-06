@@ -5,13 +5,19 @@ on:
   pull_request:
     branches: [main]
 
+defaults:
+  run:
+    # The Python app lives in windows/. CI runs all steps from there
+    # so pyproject.toml resolves and the test path stays simple.
+    working-directory: windows
+
 jobs:
   pytest:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
     strategy:
       # Don't bail the whole matrix when one cell fails — surfaces
-      # platform-specific issues clearly.
+      # Python-version issues clearly.
       fail-fast: false
       matrix:
         os: [windows-latest]
@@ -25,6 +31,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+          cache-dependency-path: windows/pyproject.toml
 
       - name: Install project (with dev extras)
         run: |
