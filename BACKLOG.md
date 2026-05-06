@@ -85,14 +85,16 @@ small to medium.
   `assets/i18n-live-switch.gif`, target under 2MB. Tell the agent when
   files are in place; agent embeds them in README and adjusts gitignore.
 
-- **Sweep 6 — Anthropic branding policy verification** (~10 min).
-  WebFetch Anthropic's current trademark / brand guidelines page;
-  document the finding in
-  `docs/reviewer_docs/anthropic_policy_check.md` (gitignored). If
-  policy has tightened against "Claude" in third-party tool names,
-  escalate before launch — possible rename to "Cockpit for Claude
-  Code" or similar descriptive form. If permissive, the trademark
-  disclaimer in README footer (already added in Sweep 1) is sufficient.
+- **Sweep 6 — Anthropic branding policy verification** — DONE
+  2026-05-06. Findings in `docs/reviewer_docs/anthropic_policy_check.md`.
+  Policy text is stricter than the original Sweep-1 disclaimer
+  alone addresses (pre-approval required, no nominative-use
+  carveout in the published guidelines), but US Lanham Act
+  nominative fair use doctrine likely covers descriptively-named
+  community tools. Resolution: README disclaimer rewritten to
+  invoke nominative-use framing explicitly (Option 2). Project
+  name unchanged. CHANGELOG `[Unreleased]` `### Changed` entry
+  records the disclaimer change.
 
 - **Sweep 7 — long-translation + RTL dialog audit** (post-Sweep-4,
   ~30-60 min). Single pass: launch app in de/pl/id (long-translation)

@@ -65,6 +65,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   claude-named process plus what `_is_claude_process` decides.
 
 ### Changed
+- **README trademark disclaimer strengthened** to invoke the
+  nominative-fair-use doctrine explicitly. Replaces the generic
+  "not affiliated with Anthropic" wording from Sweep 1 with
+  language that names "Claude" and "Claude Code" as trademarks of
+  Anthropic, PBC and characterizes their use here as descriptive
+  (nominative) — naming what the tool works with, not branding
+  the project as Claude-affiliated. Strengthens the
+  no-implied-endorsement defense without changing the project
+  name. Outcome of Sweep 6 policy verification
+  (`docs/reviewer_docs/anthropic_policy_check.md`).
 - **Opts-row checkboxes refactored** to
   `Frame[tk.Checkbutton(no text) + tk.Label(text)]`. Indicator
   position is now packed independently of the text so it follows

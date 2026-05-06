@@ -214,6 +214,8 @@ Apache License 2.0. See [LICENSE](LICENSE).
 
 ---
 
-Claude Session Manager is a community project and is not affiliated
-with, endorsed by, or sponsored by Anthropic. "Claude" is a trademark
-of Anthropic, PBC.
+Claude Session Manager is an independent community tool for Claude
+Code users. "Claude" and "Claude Code" are trademarks of Anthropic,
+PBC. Their use in the project name and documentation is descriptive
+(nominative) — naming what the tool works with — and does not imply
+affiliation with, sponsorship by, or endorsement from Anthropic.
