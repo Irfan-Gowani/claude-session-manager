@@ -1445,10 +1445,11 @@ class App:
         # If Claude Code isn't on PATH, show a persistent banner just
         # above the tile list so the user isn't surprised when launching
         # a session opens a terminal that immediately errors with
-        # 'command not found'. The banner has a "Get it" button that
-        # opens the install page in a browser.
+        # 'command not found'. The banner stays visible until the user
+        # actually installs Claude Code (which requires a restart for
+        # the new PATH entry to be picked up) — there's no Dismiss
+        # affordance, since hiding the warning doesn't help anyone.
         self._install_banner: Optional[tk.Frame] = None
-        self._install_banner_dismissed = False
         if not claude_installed():
             self._show_install_banner(root)
 
@@ -1682,6 +1683,12 @@ class App:
             + self.list_frame.winfo_reqheight()
             + 30
         )
+        # Banner is conditionally present (only when Claude Code isn't
+        # installed). When shown, its height has to be added or
+        # fit-height clips it.
+        if (self._install_banner is not None
+                and self._install_banner.winfo_exists()):
+            desired += self._install_banner.winfo_reqheight()
         target = min(desired, self._available_height())
         cur_w = self.root.winfo_width()
         cur_h = self.root.winfo_height()
@@ -1835,8 +1842,9 @@ class App:
             "Claude Code sessions — you'll need it installed to "
             "launch or resume sessions.")
 
-        # Row 2: button row. Install is the primary CTA; Dismiss
-        # is secondary.
+        # Row 2: install button (primary CTA, only button — no Dismiss
+        # since the banner is informational and the user needs Claude
+        # Code to actually use the app).
         btn_row = tk.Frame(banner, bg=banner_bg)
         btn_row.pack(side="top", fill="x", padx=12, pady=(2, 4))
         i18n.repack_on_direction_flip(btn_row)
@@ -1847,13 +1855,6 @@ class App:
             bd=0, padx=18, pady=8, font=("Segoe UI", 10, "bold"))
         get_btn.pack(side=i18n.logical_side("left"))
         configure_tr(get_btn, "text", "Install Claude Code")
-        dismiss_btn = tk.Button(
-            btn_row, command=self._dismiss_install_banner,
-            bg=banner_bg, fg=banner_text, relief="flat",
-            activebackground="#4a3a28", activeforeground=FG,
-            bd=0, padx=12, pady=8, font=("Segoe UI", 10))
-        dismiss_btn.pack(side=i18n.logical_side("left"), padx=(8, 0))
-        configure_tr(dismiss_btn, "text", "Dismiss")
 
         # Row 3: install URL on its own line so it's plainly visible
         # and copyable.
@@ -1872,12 +1873,6 @@ class App:
             webbrowser.open(self._CLAUDE_INSTALL_URL)
         except Exception:
             pass
-
-    def _dismiss_install_banner(self) -> None:
-        if self._install_banner is not None:
-            self._install_banner.destroy()
-            self._install_banner = None
-            self._install_banner_dismissed = True
 
     def _check_claude_or_warn(self) -> bool:
         """Verify Claude Code is on PATH before spawning a terminal.
