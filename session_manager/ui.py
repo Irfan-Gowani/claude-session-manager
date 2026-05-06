@@ -1826,9 +1826,8 @@ class App:
         # row 3 so the button sits between description and link).
         msg = tk.Label(banner, fg=banner_text, bg=banner_bg,
                        font=("Segoe UI", 10), anchor="w",
-                       padx=12, pady=(8, 4), wraplength=520,
-                       justify="left")
-        msg.pack(side="top", fill="x")
+                       wraplength=520, justify="left")
+        msg.pack(side="top", fill="x", padx=12, pady=(8, 4))
         configure_tr(
             msg, "text",
             "Claude Code (the `claude` CLI) wasn't found on your "
@@ -1859,9 +1858,8 @@ class App:
         # Row 3: install URL on its own line so it's plainly visible
         # and copyable.
         url_lbl = tk.Label(banner, fg=banner_text, bg=banner_bg,
-                           font=("Consolas", 9), anchor="w",
-                           padx=12, pady=(0, 8))
-        url_lbl.pack(side="top", fill="x")
+                           font=("Consolas", 9), anchor="w")
+        url_lbl.pack(side="top", fill="x", padx=12, pady=(0, 8))
         configure_tr(url_lbl, "text", "Install: {url}",
                      url=self._CLAUDE_INSTALL_URL)
 
