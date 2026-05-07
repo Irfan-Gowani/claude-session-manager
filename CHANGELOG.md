@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- **Install banner wording — both "not installed" and "not on
+  PATH" causes named.** The banner previously said only "wasn't
+  found on your system," which was misleading when Claude Code
+  was installed but not on PATH (a real case from a user's no-
+  Claude testing machine: install succeeded, but the binary's
+  directory wasn't on PATH so the banner persisted). New wording:
+  *"Couldn't find the Claude Code CLI (`claude`). Either it isn't
+  installed yet, or it's installed but not on your PATH …"*
+  Translated across all 19 supported locales (no Tier-3
+  fallthrough for this string).
 - **Repo restructured to a Windows / Mac multi-app layout.** The
   Python Tk codebase moved to `windows/` (session_manager,
   scripts, tests, pyproject.toml, claude_session_manager.py,

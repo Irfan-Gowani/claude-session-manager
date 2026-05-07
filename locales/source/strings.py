@@ -123,10 +123,11 @@ SOURCE_STRINGS: list[str] = [
     "Unhide",
     "Hide",
     # Claude Code installation banner + pre-launch validation
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.",
     "Install Claude Code",
     "Install: {url}",
     "Claude Code not found",
@@ -305,14 +306,16 @@ T["es"] = {
         "carpeta en disco no se ve afectada. Si Claude está "
         "ejecutándose en esa carpeta, el mosaico volverá a "
         "aparecer en el próximo escaneo.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "No se encontró Claude Code (la CLI `claude`) en tu "
-        "sistema. Esta aplicación supervisa y organiza las "
-        "sesiones activas de Claude Code; necesitas tenerlo "
-        "instalado para iniciar o reanudar sesiones.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "No se encontró la CLI de Claude Code (`claude`). O no "
+        "está instalada todavía, o está instalada pero no en tu "
+        "PATH. Esta aplicación supervisa y organiza las sesiones "
+        "activas de Claude Code; necesitas que sea accesible "
+        "para iniciar o reanudar sesiones.",
     "Install Claude Code": "Instalar Claude Code",
     "Install: {url}": "Instalar: {url}",
     "Claude Code not found": "Claude Code no encontrado",
@@ -527,14 +530,17 @@ T["fr"] = {
         "dossier sur disque n'est pas affecté. Si Claude "
         "tourne dans ce dossier, la tuile réapparaîtra au "
         "prochain scan.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code (la CLI `claude`) n'a pas été trouvé sur "
-        "votre système. Cette application surveille et orchestre "
-        "les sessions Claude Code en cours — vous devez "
-        "l'installer pour démarrer ou reprendre des sessions.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Impossible de trouver la CLI Claude Code (`claude`). "
+        "Soit elle n'est pas encore installée, soit elle est "
+        "installée mais pas dans votre PATH. Cette application "
+        "surveille et orchestre les sessions Claude Code en "
+        "cours — elle doit être accessible pour démarrer ou "
+        "reprendre des sessions.",
     "Install Claude Code": "Installer Claude Code",
     "Install: {url}": "Installer : {url}",
     "Claude Code not found": "Claude Code introuvable",
@@ -756,15 +762,17 @@ T["de"] = {
         "der Festplatte ist nicht betroffen. Wenn Claude in "
         "diesem Ordner läuft, erscheint die Kachel beim "
         "nächsten Scan wieder.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code (die `claude`-CLI) wurde auf Ihrem System "
-        "nicht gefunden. Diese App überwacht und orchestriert "
-        "laufende Claude-Code-Sitzungen — Sie müssen es "
-        "installieren, um Sitzungen zu starten oder "
-        "fortzusetzen.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Die Claude-Code-CLI (`claude`) wurde nicht gefunden. "
+        "Entweder ist sie noch nicht installiert, oder sie ist "
+        "installiert aber nicht in Ihrem PATH. Diese App "
+        "überwacht und orchestriert laufende Claude-Code-"
+        "Sitzungen — sie muss erreichbar sein, um Sitzungen "
+        "zu starten oder fortzusetzen.",
     "Install Claude Code": "Claude Code installieren",
     "Install: {url}": "Installieren: {url}",
     "Claude Code not found": "Claude Code nicht gefunden",
@@ -937,14 +945,16 @@ T["it"] = {
         "dimenticati. La cartella su disco non viene toccata. "
         "Se Claude è in esecuzione in quella cartella, il "
         "riquadro riapparirà alla prossima scansione.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code (la CLI `claude`) non è stato trovato sul "
-        "tuo sistema. Questa app monitora e orchestra le "
-        "sessioni Claude Code attive — devi averlo installato "
-        "per avviare o riprendere le sessioni.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Impossibile trovare la CLI di Claude Code (`claude`). "
+        "O non è ancora installata, o è installata ma non nel "
+        "tuo PATH. Questa app monitora e orchestra le sessioni "
+        "Claude Code attive — deve essere raggiungibile per "
+        "avviare o riprendere le sessioni.",
     "Install Claude Code": "Installa Claude Code",
     "Install: {url}": "Installa: {url}",
     "Claude Code not found": "Claude Code non trovato",
@@ -1080,14 +1090,16 @@ T["ja"] = {
         "カスタマイズと履歴は消去されます。ディスク上のフォルダ"
         "には影響しません。そのフォルダで Claude が実行中の場合、"
         "次回のスキャンでタイルが再表示されます。",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code（`claude` CLI）がシステムで見つかりません"
-        "でした。このアプリは実行中の Claude Code セッションを"
-        "監視・管理します — セッションを起動または再開するには"
-        "インストールが必要です。",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code CLI（`claude`）が見つかりませんでした。"
+        "まだインストールされていないか、インストールされていて"
+        "も PATH にありません。このアプリは実行中の Claude "
+        "Code セッションを監視・管理します — セッションを起動"
+        "または再開するには、これにアクセスできる必要があります。",
     "Install Claude Code": "Claude Code をインストール",
     "Install: {url}": "インストール: {url}",
     "Claude Code not found": "Claude Code が見つかりません",
@@ -1215,13 +1227,15 @@ T["zh_CN"] = {
         "移除此项目条目？\n\n{path}\n\n"
         "自定义设置和跟踪记录将被遗忘。磁盘上的文件夹不受影响。"
         "如果 Claude 正在该文件夹中运行，下次扫描时图块将重新出现。",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "在您的系统上未找到 Claude Code（`claude` CLI）。"
-        "此应用监控和组织正在运行的 Claude Code 会话 — "
-        "您需要安装它才能启动或恢复会话。",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "找不到 Claude Code CLI（`claude`）。要么尚未安装，"
+        "要么已安装但不在您的 PATH 中。此应用监控和组织正在"
+        "运行的 Claude Code 会话 — 需要可访问才能启动或恢复"
+        "会话。",
     "Install Claude Code": "安装 Claude Code",
     "Install: {url}": "安装: {url}",
     "Claude Code not found": "未找到 Claude Code",
@@ -1339,14 +1353,16 @@ T["ko"] = {
         "사용자 지정 및 추적이 사라집니다. 디스크의 폴더에는 "
         "영향이 없습니다. 해당 폴더에서 Claude가 실행 중이면 "
         "다음 스캔에서 타일이 다시 나타납니다.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "시스템에서 Claude Code(`claude` CLI)를 찾을 수 "
-        "없습니다. 이 앱은 실행 중인 Claude Code 세션을 "
-        "모니터링하고 관리합니다 — 세션을 시작하거나 "
-        "재개하려면 설치가 필요합니다.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code CLI(`claude`)를 찾을 수 없습니다. 아직 "
+        "설치되지 않았거나, 설치되어 있지만 PATH에 없습니다. "
+        "이 앱은 실행 중인 Claude Code 세션을 모니터링하고 "
+        "관리합니다 — 세션을 시작하거나 재개하려면 이에 접근할 "
+        "수 있어야 합니다.",
     "Install Claude Code": "Claude Code 설치",
     "Install: {url}": "설치: {url}",
     "Claude Code not found": "Claude Code를 찾을 수 없습니다",
@@ -1469,14 +1485,17 @@ T["pt_BR"] = {
         "pasta no disco não é afetada. Se o Claude estiver em "
         "execução nessa pasta, o bloco reaparecerá na próxima "
         "varredura.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code (a CLI `claude`) não foi encontrado no "
-        "seu sistema. Este app monitora e orquestra as sessões "
-        "ativas do Claude Code — você precisa tê-lo instalado "
-        "para iniciar ou retomar sessões.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Não foi possível encontrar a CLI do Claude Code "
+        "(`claude`). Ou ainda não está instalada, ou está "
+        "instalada mas não no seu PATH. Este app monitora e "
+        "orquestra as sessões ativas do Claude Code — ela "
+        "precisa estar acessível para iniciar ou retomar "
+        "sessões.",
     "Install Claude Code": "Instalar Claude Code",
     "Install: {url}": "Instalar: {url}",
     "Claude Code not found": "Claude Code não encontrado",
@@ -1599,14 +1618,17 @@ T["ru"] = {
         "Настройки и отслеживание будут забыты. Папка на диске "
         "не затрагивается. Если Claude запущен в этой папке, "
         "плитка появится снова при следующем сканировании.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "Claude Code (CLI `claude`) не найден в вашей "
-        "системе. Это приложение отслеживает и управляет "
-        "запущенными сессиями Claude Code — для запуска или "
-        "возобновления сессий потребуется его установка.",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Не удалось найти CLI Claude Code (`claude`). Либо "
+        "она ещё не установлена, либо установлена, но не "
+        "находится в PATH. Это приложение отслеживает и "
+        "управляет запущенными сессиями Claude Code — для "
+        "запуска или возобновления сессий она должна быть "
+        "доступна.",
     "Install Claude Code": "Установить Claude Code",
     "Install: {url}": "Установить: {url}",
     "Claude Code not found": "Claude Code не найден",
@@ -1728,13 +1750,15 @@ T["ar"] = {
         "ستُنسى التخصيصات والتتبع. لن يتأثر المجلد على القرص. "
         "إذا كان Claude يعمل في هذا المجلد، فستظهر البطاقة "
         "مرة أخرى في عملية المسح التالية.",
-    "Claude Code (the `claude` CLI) wasn't found on your "
-    "system. This app monitors and orchestrates running "
-    "Claude Code sessions — you'll need it installed to "
-    "launch or resume sessions.":
-        "لم يتم العثور على Claude Code (واجهة سطر الأوامر "
-        "`claude`) على نظامك. يراقب هذا التطبيق جلسات "
-        "Claude Code قيد التشغيل وينظمها — ستحتاج إلى تثبيته "
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "تعذّر العثور على واجهة سطر الأوامر Claude Code "
+        "(`claude`). إما أنها غير مثبّتة بعد، أو أنها مثبّتة "
+        "ولكنها ليست في PATH الخاص بك. يراقب هذا التطبيق جلسات "
+        "Claude Code قيد التشغيل وينظمها — يجب أن تكون متاحة "
         "لبدء الجلسات أو استئنافها.",
     "Install Claude Code": "تثبيت Claude Code",
     "Install: {url}": "تثبيت: {url}",
@@ -1839,6 +1863,16 @@ T["ur"] = {
     "in the future": "مستقبل میں",
     "just now": "ابھی ابھی",
     "  (hidden)": "  (چھپا ہوا)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code کی CLI (`claude`) نہیں مل سکی۔ یا تو ابھی "
+        "انسٹال نہیں ہے، یا انسٹال ہے لیکن آپ کے PATH میں نہیں "
+        "ہے۔ یہ ایپ چلنے والے Claude Code سیشنز کی نگرانی کرتی "
+        "ہے — سیشنز شروع کرنے یا دوبارہ شروع کرنے کے لیے اسے "
+        "قابلِ رسائی ہونا چاہیے۔",
 }
 
 
@@ -1888,6 +1922,16 @@ T["fa"] = {
     "in the future": "در آینده",
     "just now": "همین الان",
     "  (hidden)": "  (پنهان)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "رابط خط فرمان Claude Code (`claude`) پیدا نشد. یا "
+        "هنوز نصب نشده است، یا نصب شده ولی در PATH شما نیست. "
+        "این برنامه جلسات فعال Claude Code را نظارت و سازمان"
+        "‌دهی می‌کند — برای شروع یا ازسرگیری جلسات باید قابل "
+        "دسترسی باشد.",
 }
 
 
@@ -1936,6 +1980,16 @@ T["nl"] = {
     "in the future": "in de toekomst",
     "just now": "zojuist",
     "  (hidden)": "  (verborgen)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "De Claude Code CLI (`claude`) is niet gevonden. Hij is "
+        "óf nog niet geïnstalleerd, óf wel geïnstalleerd maar "
+        "niet in je PATH. Deze app monitort en orkestreert "
+        "lopende Claude Code-sessies — hij moet bereikbaar zijn "
+        "om sessies te starten of te hervatten.",
 }
 
 
@@ -1984,6 +2038,16 @@ T["pl"] = {
     "in the future": "w przyszłości",
     "just now": "przed chwilą",
     "  (hidden)": "  (ukryty)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Nie znaleziono CLI Claude Code (`claude`). Albo nie "
+        "jest jeszcze zainstalowana, albo jest zainstalowana, "
+        "ale nie w Twoim PATH. Ta aplikacja monitoruje i "
+        "zarządza działającymi sesjami Claude Code — musi być "
+        "dostępna, aby uruchamiać lub wznawiać sesje.",
 }
 
 
@@ -2032,6 +2096,16 @@ T["tr"] = {
     "in the future": "gelecekte",
     "just now": "az önce",
     "  (hidden)": "  (gizli)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code CLI (`claude`) bulunamadı. Ya henüz yüklü "
+        "değil, ya da yüklü ancak PATH'inizde değil. Bu uygulama "
+        "çalışan Claude Code oturumlarını izler ve yönetir — "
+        "oturumları başlatmak veya sürdürmek için erişilebilir "
+        "olmalıdır.",
 }
 
 
@@ -2080,6 +2154,16 @@ T["id"] = {
     "in the future": "di masa depan",
     "just now": "baru saja",
     "  (hidden)": "  (tersembunyi)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code CLI (`claude`) tidak ditemukan. Mungkin "
+        "belum terinstal, atau sudah terinstal tetapi tidak ada "
+        "di PATH Anda. Aplikasi ini memantau dan mengelola sesi "
+        "Claude Code yang sedang berjalan — harus dapat diakses "
+        "untuk memulai atau melanjutkan sesi.",
 }
 
 
@@ -2128,6 +2212,16 @@ T["vi"] = {
     "in the future": "trong tương lai",
     "just now": "vừa xong",
     "  (hidden)": "  (đã ẩn)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Không tìm thấy Claude Code CLI (`claude`). Hoặc nó "
+        "chưa được cài đặt, hoặc đã cài đặt nhưng không có "
+        "trong PATH của bạn. Ứng dụng này giám sát và điều "
+        "phối các phiên Claude Code đang chạy — nó cần có thể "
+        "truy cập được để khởi động hoặc tiếp tục phiên.",
 }
 
 
@@ -2176,6 +2270,15 @@ T["th"] = {
     "in the future": "ในอนาคต",
     "just now": "เมื่อสักครู่",
     "  (hidden)": "  (ซ่อน)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "ไม่พบ Claude Code CLI (`claude`) ยังไม่ได้ติดตั้ง "
+        "หรือติดตั้งแล้วแต่ไม่อยู่ใน PATH ของคุณ แอปนี้ตรวจสอบ"
+        "และจัดการเซสชัน Claude Code ที่กำลังทำงานอยู่ — ต้อง"
+        "เข้าถึงได้เพื่อเริ่มหรือทำงานเซสชันต่อ",
 }
 
 
@@ -2224,6 +2327,16 @@ T["hi"] = {
     "in the future": "भविष्य में",
     "just now": "अभी अभी",
     "  (hidden)": "  (छिपा)",
+    "Couldn't find the Claude Code CLI (`claude`). Either "
+    "it isn't installed yet, or it's installed but not on "
+    "your PATH. This app monitors and orchestrates running "
+    "Claude Code sessions — you'll need it reachable to "
+    "launch or resume.":
+        "Claude Code CLI (`claude`) नहीं मिली। या तो अभी इंस्टॉल "
+        "नहीं है, या इंस्टॉल है लेकिन आपके PATH में नहीं है। यह "
+        "ऐप चल रहे Claude Code सेशन की निगरानी और प्रबंधन करता "
+        "है — सेशन शुरू करने या फिर से शुरू करने के लिए इसका "
+        "सुलभ होना ज़रूरी है।",
 }
 
 

@@ -1849,10 +1849,11 @@ class App:
         msg.pack(side="top", fill="x", padx=12, pady=(8, 4))
         configure_tr(
             msg, "text",
-            "Claude Code (the `claude` CLI) wasn't found on your "
-            "system. This app monitors and orchestrates running "
-            "Claude Code sessions — you'll need it installed to "
-            "launch or resume sessions.")
+            "Couldn't find the Claude Code CLI (`claude`). Either "
+            "it isn't installed yet, or it's installed but not on "
+            "your PATH. This app monitors and orchestrates running "
+            "Claude Code sessions — you'll need it reachable to "
+            "launch or resume.")
 
         # Row 2: install button (primary CTA, only button — no Dismiss
         # since the banner is informational and the user needs Claude
