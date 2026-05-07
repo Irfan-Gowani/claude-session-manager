@@ -789,6 +789,7 @@ class RemovedDialog(tk.Toplevel):
         canvas.configure(yscrollcommand=sb.set)
         sb.pack(side=i18n.logical_side("right"), fill="y")
         canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
+        i18n.repack_on_direction_flip(container)
 
         body = tk.Frame(canvas, bg=BG)
         body_window = canvas.create_window((0, 0), window=body, anchor="nw")
@@ -937,6 +938,7 @@ class ScratchpadDialog(tk.Toplevel):
             yscrollcommand=sb.set, undo=True)
         self.text.pack(side=i18n.logical_side("left"), fill="both", expand=True)
         sb.configure(command=self.text.yview)
+        i18n.repack_on_direction_flip(text_frame)
 
         # Load persisted content WITHOUT triggering a save cycle.
         self._suppress_save = True
@@ -1035,6 +1037,7 @@ class ManageDialog(tk.Toplevel):
         self.canvas.configure(yscrollcommand=sb.set)
         sb.pack(side=i18n.logical_side("right"), fill="y")
         self.canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
+        i18n.repack_on_direction_flip(container)
 
         self.body = tk.Frame(self.canvas, bg=BG)
         self._body_window = self.canvas.create_window(
@@ -1463,6 +1466,11 @@ class App:
         self.canvas.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=i18n.logical_side("right"), fill="y")
         self.canvas.pack(side=i18n.logical_side("left"), fill="both", expand=True)
+        # Re-pack scrollbar + canvas on LTR↔RTL transitions so the
+        # scrollbar appears on the leading edge for the new direction.
+        # Without this, the main window's scrollbar stays on its
+        # original side until app restart.
+        i18n.repack_on_direction_flip(container)
 
         self.list_frame = tk.Frame(self.canvas, bg=BG)
         self._list_window = self.canvas.create_window(
