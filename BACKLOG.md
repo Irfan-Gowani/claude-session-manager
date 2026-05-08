@@ -32,7 +32,8 @@ specific issues tracked + mentioned in release notes).
   to affected `.po` entries — e.g. `msgstr "‏انتظام…"`. The
   RLM forces the paragraph base direction to RTL, ensuring trailing
   neutrals render at the visual end of the string. Requires
-  rebuilding catalogs via `python scripts/i18n_build.py`.
+  rebuilding catalogs via `python windows/scripts/i18n_build.py`
+  (or `cd windows && python scripts/i18n_build.py`).
 
   **User-visible impact:** affected button labels look slightly
   off in RTL locales but remain readable and clickable. The actions
@@ -147,22 +148,22 @@ small to medium.
   2026-05-04** — see CHANGELOG `[Unreleased]` for the resolution
   set; the 6 i18n findings broke out to their own item below.
 
-- **i18n catalog catch-up** — DONE 2026-05-06. The 6 new keys
-  flagged by the 2026-05-04 /i18n audit (install-banner
-  description, "Install Claude Code" button, "Install: {url}"
-  URL label, "Claude Code not found" messagebox title,
-  pre-launch-validation messagebox body, and the rewritten
-  Manage Remove prose) were added to `scripts/i18n_build.py`
-  `SOURCE_STRINGS`, given Tier-1 translations across all 10
-  Tier-1 languages (es/fr/it/de/ja/ko/zh_CN/pt_BR/ru/ar), and
-  rebuilt via `python scripts/i18n_build.py`. The dead
-  "Remove this project from the session_manager?" key was
-  replaced with the live "Remove this project entry?" key
-  in SOURCE_STRINGS and in the es/fr/de catalogs that had
-  carried the old translation. Tier-3 langs (ur/fa/nl/pl/tr/
-  id/vi/th/hi) continue to fall through to the English source
-  for these strings, consistent with their existing coverage
-  posture. 273 tests still pass.
+- **i18n catalog catch-up + Tier-3 retroactive fill** — DONE
+  2026-05-06 (initial 6-key catch-up across the 10 Tier-1
+  languages) + DONE 2026-05-07 (retroactive fill of all
+  previously-Tier-3 languages so all 19 supported locales now
+  carry the full string surface — posture (ii) per user
+  decision). The 6 keys flagged by the 2026-05-04 /i18n audit
+  (install-banner description, "Install Claude Code" button,
+  "Install: {url}" URL label, "Claude Code not found"
+  messagebox title, pre-launch-validation messagebox body,
+  rewritten Manage Remove prose) were added to the master at
+  `locales/source/strings.py`. The 2026-05-07 catch-up added
+  ~405 translations across nl/pl/tr/id/vi/th/hi/ur/fa to bring
+  each from ~44 keys to the full 89. The Tier-1/Tier-3
+  distinction is retired — all 19 are first-class. Catalogs
+  rebuilt via `python windows/scripts/i18n_build.py`. 258
+  tests still pass.
 
 - **Pre-tag cleanup** (~30 min, run AFTER merge to main, BEFORE
   Sweep 9 tag). Delete `BACKLOG.md` + `BUGS.md` from `main` per
@@ -273,19 +274,6 @@ small to medium.
   collapsing into one tile with a count badge and a submenu. Current
   per-session tiles with `↳ title` differentiation are fine up to a few.
 
-- **Phase 2: RTL layout pass.** Three Tier-1 RTL locales (Arabic, Urdu,
-  Farsi) translate text correctly but the widget layout doesn't flip:
-  `pack(side="left"/"right")` is hardcoded throughout `session_manager/ui.py`,
-  and `anchor=`/`justify=` likewise don't honor `text_direction()`.
-  Plan: add `i18n.logical_side()` / `logical_anchor()` /
-  `logical_justify()` helpers that resolve to physical values based on
-  the active locale's text direction, and rewrite ~60 pack callsites
-  + ~30 anchor/justify callsites in `ui.py`. Containers should re-pack
-  their children when locale changes between LTR↔RTL (extends the
-  i18n widget registry). ~3-4 hours of focused work. RTL exemplar in
-  the README is a stated project differentiator, so this is a
-  release-quality must.
-
 - **Complete keyboard-focus indicator sweep.** Initial pattern is in
   place (FG_FOCUS constant + `highlightthickness=1` /
   `highlightbackground=BG` / `highlightcolor=FG_FOCUS` on the
@@ -319,7 +307,7 @@ small to medium.
   without a mouse; consider standard Windows accelerators for
   Refresh (`Ctrl-R`), Manage (`Ctrl-M`), etc.
 
-- **i18n catalog cleanup.** `scripts/i18n_build.py` has ~220 dead
+- **i18n catalog cleanup.** `locales/source/strings.py` has ~220 dead
   per-language `T[lang]` entries for keys removed from
   `SOURCE_STRINGS` (Sharing/Bridge messageboxes, Append-last-response
   variants, the original "Shared scratchpad" pre-rename). The build

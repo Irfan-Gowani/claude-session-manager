@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: claude_session_manager 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-05-06 20:59-0700\n"
+"POT-Creation-Date: 2026-05-07 21:09-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: nl\n"
@@ -23,7 +23,7 @@ msgid "Pick icon"
 msgstr "Pictogram kiezen"
 
 msgid "Pick an emoji, or Clear to remove the icon"
-msgstr ""
+msgstr "Kies een emoji, of Wissen om het icoon te verwijderen"
 
 msgid "Clear"
 msgstr "Wissen"
@@ -35,16 +35,16 @@ msgid "Edit project"
 msgstr "Project bewerken"
 
 msgid "Label"
-msgstr ""
+msgstr "Label"
 
 msgid "override the folder name (blank = use folder name)"
-msgstr ""
+msgstr "overschrijft de mapnaam (leeg = mapnaam gebruiken)"
 
 msgid "Note"
-msgstr ""
+msgstr "Notitie"
 
 msgid "one-liner shown under the cwd"
-msgstr ""
+msgstr "één-regelige tekst onder de map weergegeven"
 
 msgid "Pin to top"
 msgstr "Bovenaan vastmaken"
@@ -53,25 +53,25 @@ msgid "Hide from list"
 msgstr "Uit lijst verbergen"
 
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Standaardwaarden herstellen"
 
 msgid "Save"
 msgstr "Opslaan"
 
 msgid "Icon"
-msgstr ""
+msgstr "Icoon"
 
 msgid "Pick…"
 msgstr "Kiezen…"
 
 msgid "pick an emoji or type/paste your own"
-msgstr ""
+msgstr "kies een emoji of typ/plak je eigen"
 
 msgid "Color"
-msgstr ""
+msgstr "Kleur"
 
 msgid "override the auto-hashed color (blank = auto)"
-msgstr ""
+msgstr "overschrijft de automatische kleur (leeg = auto)"
 
 msgid ""
 "Clear this project's saved preferences (icon, label, color, pin, hide, "
@@ -80,41 +80,48 @@ msgid ""
 "The project stays in the list — use Remove in the Manage dialog to drop it "
 "entirely."
 msgstr ""
+"De opgeslagen voorkeuren van dit project (icoon, label, kleur, vastmaken, "
+"verbergen, notitie) wissen?\n"
+"\n"
+"Het project blijft in de lijst — gebruik Verwijderen in het Beheerdialoog "
+"om het volledig te verwijderen."
 
 msgid "Removed entries"
-msgstr ""
+msgstr "Verwijderde items"
 
 msgid "Removed projects"
-msgstr ""
+msgstr "Verwijderde projecten"
 
 msgid ""
 "Historical log of entries you've dropped via the Remove button. Newest "
 "first. Read-only."
 msgstr ""
+"Historisch logboek van items die je hebt verwijderd via de Verwijderen-"
+"knop. Nieuwste eerst. Alleen-lezen."
 
 msgid "(unknown)"
 msgstr "(onbekend)"
 
 msgid "No removals recorded yet."
-msgstr ""
+msgstr "Nog geen verwijderingen vastgelegd."
 
 #, python-brace-format
 msgid "   removed {when}"
-msgstr ""
+msgstr "   verwijderd {when}"
 
 #, python-brace-format
 msgid "first seen {when}"
-msgstr ""
+msgstr "voor het eerst gezien {when}"
 
 #, python-brace-format
 msgid "last active {when}"
-msgstr ""
+msgstr "laatst actief {when}"
 
 msgid "Close"
 msgstr "Sluiten"
 
 msgid "Scratchpad — Claude Session Manager"
-msgstr ""
+msgstr "Kladblok — Claude Sessiebeheer"
 
 msgid "Scratchpad"
 msgstr "Kladblok"
@@ -126,12 +133,14 @@ msgid ""
 "Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
 "thing to your clipboard."
 msgstr ""
+"Kladblok voor willekeurige tekst. Bewerk vrij; \"Alles kopiëren\" stuurt "
+"het hele ding naar je klembord."
 
 msgid "Clear scratchpad"
-msgstr ""
+msgstr "Kladblok wissen"
 
 msgid "Erase the entire scratchpad?"
-msgstr ""
+msgstr "Het hele kladblok wissen?"
 
 msgid "Manage projects"
 msgstr "Projecten beheren"
@@ -143,6 +152,8 @@ msgid ""
 "Every project you've customized lives here, even ones that aren't currently"
 " running."
 msgstr ""
+"Elk project dat je hebt aangepast staat hier, ook degene die momenteel niet"
+" actief zijn."
 
 msgid "Language:"
 msgstr "Taal:"
@@ -157,7 +168,7 @@ msgid "Removed entries…"
 msgstr "Verwijderde vermeldingen…"
 
 msgid "No saved entries yet."
-msgstr ""
+msgstr "Nog geen opgeslagen items."
 
 msgid "running"
 msgstr "actief"
@@ -178,7 +189,7 @@ msgid "Remove"
 msgstr "Verwijderen"
 
 msgid "Remove entry"
-msgstr ""
+msgstr "Item verwijderen"
 
 #, python-brace-format
 msgid ""
@@ -190,6 +201,13 @@ msgid ""
 "affected. If Claude is running in that folder, the tile will re-appear on "
 "the next scan."
 msgstr ""
+"Deze projectvermelding verwijderen?\n"
+"\n"
+"{path}\n"
+"\n"
+"Aanpassingen en registratie gaan verloren. De map op schijf wordt niet "
+"beïnvloed. Als Claude in die map actief is, verschijnt de tegel opnieuw bij"
+" de volgende scan."
 
 msgid "Claude Session Manager"
 msgstr "Claude Sessiebeheer"
@@ -218,32 +236,34 @@ msgstr "Hoogte aanpassen"
 
 #, python-brace-format
 msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{shown} getoond  ·  {hidden} verborgen  ·  auto-vernieuwen {seconds}s"
 
 #, python-brace-format
 msgid "{phrase}  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{phrase}  ·  auto-vernieuwen {seconds}s"
 
 msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
 msgstr ""
+"Alle huidige sessies zijn verborgen. Schakel 'Verborgen tonen' in of open "
+"Beheren…"
 
 msgid "No Claude Code sessions detected."
-msgstr ""
+msgstr "Geen Claude Code-sessies gedetecteerd."
 
 msgid "Focus window"
 msgstr "Venster focussen"
 
 msgid "Launch another session here"
-msgstr ""
+msgstr "Nog een sessie hier starten"
 
 msgid "Kill orphan process"
-msgstr ""
+msgstr "Wees-proces beëindigen"
 
 msgid "Launch session here"
 msgstr "Sessie hier starten"
 
 msgid "Resume a previous session here"
-msgstr ""
+msgstr "Een eerdere sessie hier hervatten"
 
 msgid "Open terminal here"
 msgstr "Terminal hier openen"
@@ -275,14 +295,14 @@ msgstr ""
 "sessies te starten of te hervatten."
 
 msgid "Install Claude Code"
-msgstr ""
+msgstr "Claude Code installeren"
 
 #, python-brace-format
 msgid "Install: {url}"
-msgstr ""
+msgstr "Installeer: {url}"
 
 msgid "Claude Code not found"
-msgstr ""
+msgstr "Claude Code niet gevonden"
 
 #, python-brace-format
 msgid ""
@@ -294,12 +314,19 @@ msgid ""
 "\n"
 "Open the install page in your browser now?"
 msgstr ""
+"Claude Code (de `claude` CLI) is niet geïnstalleerd of niet op je PATH. Het"
+" starten van een sessie zal mislukken totdat je het installeert.\n"
+"\n"
+"Installeer Claude Code via:\n"
+"  {url}\n"
+"\n"
+"Nu de installatiepagina in je browser openen?"
 
 msgid "Add a project folder"
-msgstr ""
+msgstr "Een projectmap toevoegen"
 
 msgid "Start a Claude session?"
-msgstr ""
+msgstr "Een Claude-sessie starten?"
 
 #, python-brace-format
 msgid ""
@@ -307,14 +334,19 @@ msgid ""
 "\n"
 "{folder}"
 msgstr ""
+"Nu een Claude-sessie in deze map starten?\n"
+"\n"
+"{folder}"
 
 msgid "Cannot edit"
-msgstr ""
+msgstr "Kan niet bewerken"
 
 msgid ""
 "This session has no working directory, so there's nothing to save "
 "preferences against."
 msgstr ""
+"Deze sessie heeft geen werkmap, dus er is niets om voorkeuren tegen op te "
+"slaan."
 
 #, python-brace-format
 msgid ""
@@ -323,6 +355,10 @@ msgid ""
 "This is meant for Claude processes whose terminal was closed and can't be "
 "focused. It's equivalent to `kill` (SIGTERM on POSIX)."
 msgstr ""
+"Pid {pid} beëindigen?\n"
+"\n"
+"Dit is bedoeld voor Claude-processen waarvan de terminal is gesloten en die"
+" niet kunnen worden gefocust. Het is gelijk aan `kill` (SIGTERM op POSIX)."
 
 msgid "in the future"
 msgstr "in de toekomst"
@@ -334,11 +370,11 @@ msgid "  (hidden)"
 msgstr "  (verborgen)"
 
 msgid "(no window — cannot focus)"
-msgstr ""
+msgstr "(geen venster — kan niet focussen)"
 
 #, python-brace-format
 msgid "  pid {pid}"
-msgstr ""
+msgstr "  pid {pid}"
 
 #, python-brace-format
 msgid "{n} session"

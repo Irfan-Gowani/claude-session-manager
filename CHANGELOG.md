@@ -7,6 +7,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- **Tier-3 retroactive translation catch-up — all 19 supported
+  languages now carry the full string surface.** The previous
+  posture distinguished Tier-1 (full ~95-string coverage) from
+  Tier-3 (~40 most-visible strings, rest fell through to
+  English). Posture (ii) — "all languages should be treated as
+  equal" — replaces this with full coverage for every supported
+  locale. ~405 translations authored across nl/pl/tr/id/vi/th/
+  hi/ur/fa to fill the gap. CONTRIBUTING.md, TRANSLATIONS.md,
+  PR + issue templates, OVERVIEW.md "honest weak spots", and
+  windows/README.md i18n section all updated to drop the
+  Tier-1/Tier-3 framing.
 - **Install banner wording — both "not installed" and "not on
   PATH" causes named.** The banner previously said only "wasn't
   found on your system," which was misleading when Claude Code

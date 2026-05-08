@@ -261,7 +261,7 @@ Click a tile to focus its terminal; right-click for the per-tile menu.
 
 For the reviewer's awareness:
 
-- **Tier-3 translations are machine-translated starting points.**
+- **All translations are a machine-translated initial pass.**
   Native-speaker refinement is welcome via PR — the contribution flow
   in [TRANSLATIONS.md](TRANSLATIONS.md) is intentionally low-friction.
 - **Tk integration tests are deliberately absent.** Tk-headless CI is

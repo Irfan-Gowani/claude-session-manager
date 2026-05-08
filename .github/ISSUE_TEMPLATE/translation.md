@@ -23,19 +23,18 @@ TRANSLATIONS.md for the supported set -->
 
 ## Scope of this contribution
 
-- [ ] Full translation pass on a Tier-3 locale (~40 → ~95 strings)
-- [ ] Refinements to an existing Tier-1 locale (corrections, tone,
-      idiom)
+- [ ] Native-speaker refinement of an existing locale (corrections,
+      tone, idiom)
 - [ ] New locale (locale not currently in the supported set)
 - [ ] Plural-form correction (CLDR rule fix)
 - [ ] Other (please describe):
 
 ## Process followed
 
-- [ ] I edited `scripts/i18n_build.py`'s `T[<lang>]` dict, then ran
-      `python scripts/i18n_build.py`
-- [ ] I edited `switcher/locales/<lang>/LC_MESSAGES/messages.po`
-      directly and re-compiled the `.mo`
+- [ ] I edited `locales/source/strings.py`'s `T[<lang>]` dict
+- [ ] I ran `python windows/scripts/i18n_build.py` to regenerate
+      the `.po` and `.mo` catalogs at
+      `locales/build/windows/<lang>/LC_MESSAGES/`
 - [ ] I verified the result by launching the app and selecting my
       locale via Manage → Language
 

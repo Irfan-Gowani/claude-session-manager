@@ -32,7 +32,7 @@ Drag-and-drop into this field. -->
 - [ ] `python windows/scripts/i18n_build.py` re-run; updated
       `locales/build/windows/<lang>/LC_MESSAGES/*.po` and `*.mo`
       files committed
-- [ ] Tier-1 locales translated; Tier-3 locales fall through OK -->
+- [ ] All 19 supported languages translated (no fallthrough) -->
 
 ## Breaking changes
 

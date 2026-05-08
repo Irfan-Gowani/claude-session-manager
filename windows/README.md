@@ -127,12 +127,10 @@ on first launch is detected from the OS; the picker also has a
   walks the registry and re-applies each entry's translated value in
   place — no widget destroy/rebuild, no app restart, no flicker.
 
-**Translation quality** varies by language. Tier 1 (en, es, fr, it,
-de, ja, ko, zh_CN, pt_BR, ru, ar) carry the full string surface;
-Tier 3 (ur, fa, nl, pl, tr, id, vi, th, hi) carry the most-visible
-~40 strings and fall through to the English source for the
-remainder. The Tier-3 pass is a machine-translated starting point —
-native-speaker refinements via PR are very welcome. See
+**Translation quality** is a machine-translated initial pass
+authored by Claude across all 19 supported languages — fluent for
+the major languages, passable elsewhere. Native-speaker
+refinements via PR are very welcome. See
 [`../TRANSLATIONS.md`](../TRANSLATIONS.md) for the contributor flow.
 
 ## Configuration

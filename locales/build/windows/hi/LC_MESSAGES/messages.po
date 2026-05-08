@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: claude_session_manager 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-05-06 20:59-0700\n"
+"POT-Creation-Date: 2026-05-07 21:09-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: hi\n"
@@ -23,7 +23,7 @@ msgid "Pick icon"
 msgstr "आइकन चुनें"
 
 msgid "Pick an emoji, or Clear to remove the icon"
-msgstr ""
+msgstr "एक emoji चुनें, या आइकन हटाने के लिए Clear दबाएं"
 
 msgid "Clear"
 msgstr "साफ़ करें"
@@ -35,16 +35,16 @@ msgid "Edit project"
 msgstr "परियोजना संपादित"
 
 msgid "Label"
-msgstr ""
+msgstr "लेबल"
 
 msgid "override the folder name (blank = use folder name)"
-msgstr ""
+msgstr "फ़ोल्डर का नाम बदलें (खाली = फ़ोल्डर का नाम उपयोग करें)"
 
 msgid "Note"
-msgstr ""
+msgstr "नोट"
 
 msgid "one-liner shown under the cwd"
-msgstr ""
+msgstr "पथ के नीचे दिखाया गया एक-पंक्ति का टेक्स्ट"
 
 msgid "Pin to top"
 msgstr "ऊपर पिन करें"
@@ -53,25 +53,25 @@ msgid "Hide from list"
 msgstr "सूची से छिपाएं"
 
 msgid "Reset to defaults"
-msgstr ""
+msgstr "डिफ़ॉल्ट पर रीसेट करें"
 
 msgid "Save"
 msgstr "सहेजें"
 
 msgid "Icon"
-msgstr ""
+msgstr "आइकन"
 
 msgid "Pick…"
 msgstr "चुनें…"
 
 msgid "pick an emoji or type/paste your own"
-msgstr ""
+msgstr "एक emoji चुनें या अपना खुद का टाइप/पेस्ट करें"
 
 msgid "Color"
-msgstr ""
+msgstr "रंग"
 
 msgid "override the auto-hashed color (blank = auto)"
-msgstr ""
+msgstr "स्वतः-निर्मित रंग बदलें (खाली = स्वतः)"
 
 msgid ""
 "Clear this project's saved preferences (icon, label, color, pin, hide, "
@@ -80,41 +80,48 @@ msgid ""
 "The project stays in the list — use Remove in the Manage dialog to drop it "
 "entirely."
 msgstr ""
+"इस प्रोजेक्ट की सहेजी गई सेटिंग्स (आइकन, लेबल, रंग, पिन, छिपाएं, नोट) साफ़ "
+"करें?\n"
+"\n"
+"प्रोजेक्ट सूची में बना रहता है — पूरी तरह हटाने के लिए प्रबंधन डायलॉग में "
+"Remove का उपयोग करें।"
 
 msgid "Removed entries"
-msgstr ""
+msgstr "हटाई गई प्रविष्टियाँ"
 
 msgid "Removed projects"
-msgstr ""
+msgstr "हटाए गए प्रोजेक्ट"
 
 msgid ""
 "Historical log of entries you've dropped via the Remove button. Newest "
 "first. Read-only."
 msgstr ""
+"Remove बटन के माध्यम से आपके द्वारा हटाई गई प्रविष्टियों का ऐतिहासिक लॉग। "
+"नवीनतम पहले। केवल-पढ़ने के लिए।"
 
 msgid "(unknown)"
 msgstr "(अज्ञात)"
 
 msgid "No removals recorded yet."
-msgstr ""
+msgstr "अभी तक कोई हटाव दर्ज नहीं किया गया।"
 
 #, python-brace-format
 msgid "   removed {when}"
-msgstr ""
+msgstr "   हटाया गया {when}"
 
 #, python-brace-format
 msgid "first seen {when}"
-msgstr ""
+msgstr "पहली बार देखा {when}"
 
 #, python-brace-format
 msgid "last active {when}"
-msgstr ""
+msgstr "अंतिम सक्रिय {when}"
 
 msgid "Close"
 msgstr "बंद करें"
 
 msgid "Scratchpad — Claude Session Manager"
-msgstr ""
+msgstr "स्क्रैचपैड — Claude सत्र प्रबंधक"
 
 msgid "Scratchpad"
 msgstr "स्क्रैचपैड"
@@ -126,12 +133,14 @@ msgid ""
 "Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
 "thing to your clipboard."
 msgstr ""
+"किसी भी टेक्स्ट के लिए नोटबुक। स्वतंत्र रूप से संपादित करें; \"सब कॉपी\" "
+"पूरी चीज़ को आपके क्लिपबोर्ड पर भेजता है।"
 
 msgid "Clear scratchpad"
-msgstr ""
+msgstr "स्क्रैचपैड साफ़ करें"
 
 msgid "Erase the entire scratchpad?"
-msgstr ""
+msgstr "पूरा स्क्रैचपैड मिटाएं?"
 
 msgid "Manage projects"
 msgstr "परियोजनाएं प्रबंधित"
@@ -143,6 +152,8 @@ msgid ""
 "Every project you've customized lives here, even ones that aren't currently"
 " running."
 msgstr ""
+"आपके द्वारा अनुकूलित किया गया हर प्रोजेक्ट यहाँ है, वे भी जो वर्तमान में "
+"नहीं चल रहे हैं।"
 
 msgid "Language:"
 msgstr "भाषा:"
@@ -157,7 +168,7 @@ msgid "Removed entries…"
 msgstr "हटाई गई प्रविष्टियाँ…"
 
 msgid "No saved entries yet."
-msgstr ""
+msgstr "अभी तक कोई सहेजी गई प्रविष्टि नहीं।"
 
 msgid "running"
 msgstr "चल रहा है"
@@ -178,7 +189,7 @@ msgid "Remove"
 msgstr "हटाएं"
 
 msgid "Remove entry"
-msgstr ""
+msgstr "प्रविष्टि हटाएं"
 
 #, python-brace-format
 msgid ""
@@ -190,6 +201,13 @@ msgid ""
 "affected. If Claude is running in that folder, the tile will re-appear on "
 "the next scan."
 msgstr ""
+"इस प्रोजेक्ट प्रविष्टि को हटाएं?\n"
+"\n"
+"{path}\n"
+"\n"
+"अनुकूलन और ट्रैकिंग भुला दी जाती है। डिस्क पर फ़ोल्डर प्रभावित नहीं होता। "
+"यदि उस फ़ोल्डर में Claude चल रहा है, तो अगले स्कैन में टाइल फिर से दिखाई "
+"देगा।"
 
 msgid "Claude Session Manager"
 msgstr "Claude सत्र प्रबंधक"
@@ -218,32 +236,32 @@ msgstr "ऊँचाई फ़िट करें"
 
 #, python-brace-format
 msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{shown} दिखाए  ·  {hidden} छिपाए  ·  ऑटो-रिफ्रेश {seconds}से"
 
 #, python-brace-format
 msgid "{phrase}  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{phrase}  ·  ऑटो-रिफ्रेश {seconds}से"
 
 msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
-msgstr ""
+msgstr "सभी वर्तमान सत्र छिपे हुए हैं। 'छिपे हुए दिखाएं' टॉगल करें या प्रबंधन खोलें…"
 
 msgid "No Claude Code sessions detected."
-msgstr ""
+msgstr "कोई Claude Code सत्र नहीं मिला।"
 
 msgid "Focus window"
 msgstr "विंडो फ़ोकस"
 
 msgid "Launch another session here"
-msgstr ""
+msgstr "यहाँ एक और सत्र शुरू करें"
 
 msgid "Kill orphan process"
-msgstr ""
+msgstr "अनाथ प्रक्रिया समाप्त करें"
 
 msgid "Launch session here"
 msgstr "यहाँ सत्र शुरू करें"
 
 msgid "Resume a previous session here"
-msgstr ""
+msgstr "यहाँ पिछले सत्र को फिर से शुरू करें"
 
 msgid "Open terminal here"
 msgstr "यहाँ टर्मिनल खोलें"
@@ -275,14 +293,14 @@ msgstr ""
 "होना ज़रूरी है।"
 
 msgid "Install Claude Code"
-msgstr ""
+msgstr "Claude Code इंस्टॉल करें"
 
 #, python-brace-format
 msgid "Install: {url}"
-msgstr ""
+msgstr "इंस्टॉल: {url}"
 
 msgid "Claude Code not found"
-msgstr ""
+msgstr "Claude Code नहीं मिला"
 
 #, python-brace-format
 msgid ""
@@ -294,12 +312,19 @@ msgid ""
 "\n"
 "Open the install page in your browser now?"
 msgstr ""
+"Claude Code (`claude` CLI) इंस्टॉल नहीं है या आपके PATH में नहीं है। सत्र "
+"शुरू करने में विफलता होगी जब तक आप इसे इंस्टॉल नहीं करते।\n"
+"\n"
+"Claude Code यहाँ से इंस्टॉल करें:\n"
+"  {url}\n"
+"\n"
+"अभी ब्राउज़र में इंस्टॉल पेज खोलें?"
 
 msgid "Add a project folder"
-msgstr ""
+msgstr "प्रोजेक्ट फ़ोल्डर जोड़ें"
 
 msgid "Start a Claude session?"
-msgstr ""
+msgstr "Claude सत्र शुरू करें?"
 
 #, python-brace-format
 msgid ""
@@ -307,14 +332,19 @@ msgid ""
 "\n"
 "{folder}"
 msgstr ""
+"अभी इस फ़ोल्डर में Claude सत्र शुरू करें?\n"
+"\n"
+"{folder}"
 
 msgid "Cannot edit"
-msgstr ""
+msgstr "संपादित नहीं कर सकते"
 
 msgid ""
 "This session has no working directory, so there's nothing to save "
 "preferences against."
 msgstr ""
+"इस सत्र की कोई कार्यशील डायरेक्टरी नहीं है, इसलिए प्राथमिकताओं को सहेजने के"
+" लिए कुछ नहीं है।"
 
 #, python-brace-format
 msgid ""
@@ -323,6 +353,11 @@ msgid ""
 "This is meant for Claude processes whose terminal was closed and can't be "
 "focused. It's equivalent to `kill` (SIGTERM on POSIX)."
 msgstr ""
+"pid {pid} को समाप्त करें?\n"
+"\n"
+"यह उन Claude प्रक्रियाओं के लिए है जिनका टर्मिनल बंद कर दिया गया है और जिन "
+"पर ध्यान केंद्रित नहीं किया जा सकता। यह `kill` (POSIX पर SIGTERM) के बराबर "
+"है।"
 
 msgid "in the future"
 msgstr "भविष्य में"
@@ -334,11 +369,11 @@ msgid "  (hidden)"
 msgstr "  (छिपा)"
 
 msgid "(no window — cannot focus)"
-msgstr ""
+msgstr "(कोई विंडो नहीं — फ़ोकस नहीं किया जा सकता)"
 
 #, python-brace-format
 msgid "  pid {pid}"
-msgstr ""
+msgstr "  pid {pid}"
 
 #, python-brace-format
 msgid "{n} session"

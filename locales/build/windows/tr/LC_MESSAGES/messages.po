@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: claude_session_manager 0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-05-06 20:59-0700\n"
+"POT-Creation-Date: 2026-05-07 21:09-0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: tr\n"
@@ -23,7 +23,7 @@ msgid "Pick icon"
 msgstr "Simge seç"
 
 msgid "Pick an emoji, or Clear to remove the icon"
-msgstr ""
+msgstr "Bir emoji seçin veya simgeyi kaldırmak için Temizle'ye basın"
 
 msgid "Clear"
 msgstr "Temizle"
@@ -35,16 +35,16 @@ msgid "Edit project"
 msgstr "Projeyi düzenle"
 
 msgid "Label"
-msgstr ""
+msgstr "Etiket"
 
 msgid "override the folder name (blank = use folder name)"
-msgstr ""
+msgstr "klasör adını geçersiz kılar (boş = klasör adını kullan)"
 
 msgid "Note"
-msgstr ""
+msgstr "Not"
 
 msgid "one-liner shown under the cwd"
-msgstr ""
+msgstr "dizin altında gösterilen tek satırlık metin"
 
 msgid "Pin to top"
 msgstr "Üste sabitle"
@@ -53,25 +53,25 @@ msgid "Hide from list"
 msgstr "Listeden gizle"
 
 msgid "Reset to defaults"
-msgstr ""
+msgstr "Varsayılanlara sıfırla"
 
 msgid "Save"
 msgstr "Kaydet"
 
 msgid "Icon"
-msgstr ""
+msgstr "Simge"
 
 msgid "Pick…"
 msgstr "Seç…"
 
 msgid "pick an emoji or type/paste your own"
-msgstr ""
+msgstr "bir emoji seçin veya kendinizinkini yazın/yapıştırın"
 
 msgid "Color"
-msgstr ""
+msgstr "Renk"
 
 msgid "override the auto-hashed color (blank = auto)"
-msgstr ""
+msgstr "otomatik rengi geçersiz kılar (boş = otomatik)"
 
 msgid ""
 "Clear this project's saved preferences (icon, label, color, pin, hide, "
@@ -80,41 +80,48 @@ msgid ""
 "The project stays in the list — use Remove in the Manage dialog to drop it "
 "entirely."
 msgstr ""
+"Bu projenin kaydedilmiş tercihleri (simge, etiket, renk, sabitleme, "
+"gizleme, not) temizlensin mi?\n"
+"\n"
+"Proje listede kalır — tamamen kaldırmak için Yönet diyalogundaki Kaldır'ı "
+"kullanın."
 
 msgid "Removed entries"
-msgstr ""
+msgstr "Kaldırılan girişler"
 
 msgid "Removed projects"
-msgstr ""
+msgstr "Kaldırılan projeler"
 
 msgid ""
 "Historical log of entries you've dropped via the Remove button. Newest "
 "first. Read-only."
 msgstr ""
+"Kaldır düğmesiyle attığınız girişlerin geçmiş günlüğü. Önce en yenisi. Salt"
+" okunur."
 
 msgid "(unknown)"
 msgstr "(bilinmiyor)"
 
 msgid "No removals recorded yet."
-msgstr ""
+msgstr "Henüz hiçbir kaldırma kaydedilmedi."
 
 #, python-brace-format
 msgid "   removed {when}"
-msgstr ""
+msgstr "   kaldırıldı {when}"
 
 #, python-brace-format
 msgid "first seen {when}"
-msgstr ""
+msgstr "ilk görülme {when}"
 
 #, python-brace-format
 msgid "last active {when}"
-msgstr ""
+msgstr "son etkinlik {when}"
 
 msgid "Close"
 msgstr "Kapat"
 
 msgid "Scratchpad — Claude Session Manager"
-msgstr ""
+msgstr "Karalama — Claude Oturum Yöneticisi"
 
 msgid "Scratchpad"
 msgstr "Karalama"
@@ -126,12 +133,14 @@ msgid ""
 "Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
 "thing to your clipboard."
 msgstr ""
+"Rastgele metin için defter. Serbestçe düzenleyin; \"Tümünü kopyala\" "
+"tamamını panonuza gönderir."
 
 msgid "Clear scratchpad"
-msgstr ""
+msgstr "Karalamayı temizle"
 
 msgid "Erase the entire scratchpad?"
-msgstr ""
+msgstr "Tüm karalama silinsin mi?"
 
 msgid "Manage projects"
 msgstr "Projeleri yönet"
@@ -142,7 +151,7 @@ msgstr "Kayıtlı proje girdileri"
 msgid ""
 "Every project you've customized lives here, even ones that aren't currently"
 " running."
-msgstr ""
+msgstr "Özelleştirdiğiniz her proje burada yer alır, şu anda çalışmayanlar dahil."
 
 msgid "Language:"
 msgstr "Dil:"
@@ -157,7 +166,7 @@ msgid "Removed entries…"
 msgstr "Kaldırılan girdiler…"
 
 msgid "No saved entries yet."
-msgstr ""
+msgstr "Henüz kaydedilmiş giriş yok."
 
 msgid "running"
 msgstr "çalışıyor"
@@ -178,7 +187,7 @@ msgid "Remove"
 msgstr "Kaldır"
 
 msgid "Remove entry"
-msgstr ""
+msgstr "Girişi kaldır"
 
 #, python-brace-format
 msgid ""
@@ -190,6 +199,12 @@ msgid ""
 "affected. If Claude is running in that folder, the tile will re-appear on "
 "the next scan."
 msgstr ""
+"Bu proje girişi kaldırılsın mı?\n"
+"\n"
+"{path}\n"
+"\n"
+"Özelleştirmeler ve izleme unutulur. Diskteki klasör etkilenmez. Eğer Claude"
+" o klasörde çalışıyorsa, kart bir sonraki taramada tekrar görünür."
 
 msgid "Claude Session Manager"
 msgstr "Claude Oturum Yöneticisi"
@@ -218,32 +233,32 @@ msgstr "Yüksekliğe sığdır"
 
 #, python-brace-format
 msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{shown} gösterilen  ·  {hidden} gizli  ·  otomatik yenileme {seconds}s"
 
 #, python-brace-format
 msgid "{phrase}  ·  auto-refresh {seconds}s"
-msgstr ""
+msgstr "{phrase}  ·  otomatik yenileme {seconds}s"
 
 msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
-msgstr ""
+msgstr "Tüm geçerli oturumlar gizli. 'Gizliyi göster'i açın veya Yönet'i açın…"
 
 msgid "No Claude Code sessions detected."
-msgstr ""
+msgstr "Claude Code oturumu bulunamadı."
 
 msgid "Focus window"
 msgstr "Pencereye odaklan"
 
 msgid "Launch another session here"
-msgstr ""
+msgstr "Burada başka bir oturum başlat"
 
 msgid "Kill orphan process"
-msgstr ""
+msgstr "Yetim süreci sonlandır"
 
 msgid "Launch session here"
 msgstr "Burada oturum başlat"
 
 msgid "Resume a previous session here"
-msgstr ""
+msgstr "Burada önceki bir oturumu sürdür"
 
 msgid "Open terminal here"
 msgstr "Burada terminal aç"
@@ -275,14 +290,14 @@ msgstr ""
 "olmalıdır."
 
 msgid "Install Claude Code"
-msgstr ""
+msgstr "Claude Code'u yükle"
 
 #, python-brace-format
 msgid "Install: {url}"
-msgstr ""
+msgstr "Yükle: {url}"
 
 msgid "Claude Code not found"
-msgstr ""
+msgstr "Claude Code bulunamadı"
 
 #, python-brace-format
 msgid ""
@@ -294,12 +309,19 @@ msgid ""
 "\n"
 "Open the install page in your browser now?"
 msgstr ""
+"Claude Code (`claude` CLI) yüklü değil ya da PATH'inizde değil. Bunu "
+"yükleyene kadar oturum başlatma başarısız olacak.\n"
+"\n"
+"Claude Code'u şuradan yükleyin:\n"
+"  {url}\n"
+"\n"
+"Yükleme sayfası şimdi tarayıcınızda açılsın mı?"
 
 msgid "Add a project folder"
-msgstr ""
+msgstr "Proje klasörü ekle"
 
 msgid "Start a Claude session?"
-msgstr ""
+msgstr "Claude oturumu başlatılsın mı?"
 
 #, python-brace-format
 msgid ""
@@ -307,14 +329,17 @@ msgid ""
 "\n"
 "{folder}"
 msgstr ""
+"Bu klasörde şimdi Claude oturumu başlatılsın mı?\n"
+"\n"
+"{folder}"
 
 msgid "Cannot edit"
-msgstr ""
+msgstr "Düzenlenemez"
 
 msgid ""
 "This session has no working directory, so there's nothing to save "
 "preferences against."
-msgstr ""
+msgstr "Bu oturumun çalışma dizini yok, bu yüzden tercih kaydedecek bir hedef yok."
 
 #, python-brace-format
 msgid ""
@@ -323,6 +348,10 @@ msgid ""
 "This is meant for Claude processes whose terminal was closed and can't be "
 "focused. It's equivalent to `kill` (SIGTERM on POSIX)."
 msgstr ""
+"pid {pid} sonlandırılsın mı?\n"
+"\n"
+"Bu, terminali kapatılmış ve odaklanılamayan Claude süreçleri içindir. "
+"POSIX'te `kill` (SIGTERM) komutuna eşdeğerdir."
 
 msgid "in the future"
 msgstr "gelecekte"
@@ -334,11 +363,11 @@ msgid "  (hidden)"
 msgstr "  (gizli)"
 
 msgid "(no window — cannot focus)"
-msgstr ""
+msgstr "(pencere yok — odaklanılamıyor)"
 
 #, python-brace-format
 msgid "  pid {pid}"
-msgstr ""
+msgstr "  pid {pid}"
 
 #, python-brace-format
 msgid "{n} session"
