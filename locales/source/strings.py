@@ -1006,6 +1006,16 @@ T["it"] = {
     "  (hidden)": "  (nascosto)",
     "(no window — cannot focus)":
         "(nessuna finestra — non attivabile)",
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": "Cancellare le preferenze salvate di questo progetto (icona, etichetta, colore, fissaggio, nascondi, nota)?\n\nIl progetto rimane nell'elenco — usa Rimuovi nel dialogo Gestisci per eliminarlo del tutto.",
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": 'Registro storico delle voci eliminate tramite il pulsante Rimuovi. Più recenti per prime. Sola lettura.',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': 'Blocco note per testo arbitrario. Modifica liberamente; "Copia tutto" invia l\'intero contenuto agli appunti.',
+    "Every project you've customized lives here, even ones that aren't currently running.": 'Ogni progetto che hai personalizzato si trova qui, anche quelli che non sono attualmente in esecuzione.',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} mostrati  ·  {hidden} nascosti  ·  auto-aggiornamento {seconds}s',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  auto-aggiornamento {seconds}s',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "Tutte le sessioni correnti sono nascoste. Attiva 'Mostra nascosti' o apri Gestisci…",
+    'Start a Claude session in this folder now?\n\n{folder}': 'Avviare ora una sessione Claude in questa cartella?\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": "Questa sessione non ha una directory di lavoro, quindi non c'è nulla su cui salvare le preferenze.",
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'Terminare pid {pid}?\n\nQuesto è destinato a processi Claude il cui terminale è stato chiuso e non possono essere messi a fuoco. Equivale a `kill` (SIGTERM su POSIX).',
 }
 
 
@@ -1151,6 +1161,16 @@ T["ja"] = {
     "  (hidden)": "  (非表示)",
     "(no window — cannot focus)":
         "(ウィンドウなし — フォーカス不可)",
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": 'このプロジェクトの保存された設定（アイコン、ラベル、色、ピン留め、非表示、メモ）をクリアしますか？\n\nプロジェクトはリストに残ります — 完全に削除するには管理ダイアログの削除を使用してください。',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": '削除ボタンで削除したエントリの履歴ログ。新しい順。読み取り専用。',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': '任意のテキスト用のノートブック。自由に編集；「すべてコピー」で全体をクリップボードに送信。',
+    "Every project you've customized lives here, even ones that aren't currently running.": 'カスタマイズしたすべてのプロジェクトがここにあります。現在実行されていないものも含みます。',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} 表示  ·  {hidden} 非表示  ·  自動更新 {seconds}秒',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  自動更新 {seconds}秒',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": '現在のすべてのセッションは非表示です。「非表示を表示」を有効にするか、管理を開いてください…',
+    'Start a Claude session in this folder now?\n\n{folder}': '今すぐこのフォルダで Claude セッションを開始しますか？\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": 'このセッションには作業ディレクトリがないため、設定を保存する対象がありません。',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'pid {pid} を終了しますか？\n\nこれはターミナルが閉じられフォーカスできない Claude プロセス用です。`kill`（POSIX では SIGTERM）に相当します。',
 }
 
 
@@ -1165,6 +1185,8 @@ T["zh_CN"] = {
     "Label": "标签",
     "override the folder name (blank = use folder name)":
         "覆盖文件夹名称(留空 = 使用文件夹名)",
+    "override the auto-hashed color (blank = auto)":
+        "覆盖自动生成的颜色(留空 = 自动)",
     "Note": "备注",
     "one-liner shown under the cwd":
         "显示在工作目录下的简短说明",
@@ -1282,6 +1304,19 @@ T["zh_CN"] = {
     "  (hidden)": "  (已隐藏)",
     "(no window — cannot focus)":
         "(无窗口 — 无法聚焦)",
+    'one-liner shown under the cwd': '在路径下方显示的一行文字',
+    'pick an emoji or type/paste your own': '选择一个 emoji 或输入/粘贴您自己的',
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": '清除此项目已保存的偏好设置(图标、标签、颜色、置顶、隐藏、备注)?\n\n项目仍保留在列表中 — 使用管理对话框中的移除来完全删除。',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": '通过移除按钮删除的条目的历史日志。最新的在前。只读。',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': '用于任意文本的笔记本。自由编辑；"全部复制"将全部内容发送到您的剪贴板。',
+    'Erase the entire scratchpad?': '清除整个草稿?',
+    "Every project you've customized lives here, even ones that aren't currently running.": '您自定义过的每个项目都在这里，包括当前未运行的项目。',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} 显示  ·  {hidden} 隐藏  ·  自动刷新 {seconds}秒',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  自动刷新 {seconds}秒',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "所有当前会话均已隐藏。切换'显示隐藏'或打开管理…",
+    'Start a Claude session in this folder now?\n\n{folder}': '现在在此文件夹中启动 Claude 会话?\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": '此会话没有工作目录，因此没有可保存偏好设置的对象。',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": '终止 pid {pid}?\n\n这适用于终端已关闭且无法聚焦的 Claude 进程。等同于 `kill`(在 POSIX 上为 SIGTERM)。',
 }
 
 
@@ -1411,6 +1446,21 @@ T["ko"] = {
     "  (hidden)": "  (숨김)",
     "(no window — cannot focus)":
         "(창 없음 — 포커스 불가)",
+    'override the folder name (blank = use folder name)': '폴더 이름을 재정의 (비어 있음 = 폴더 이름 사용)',
+    'one-liner shown under the cwd': '경로 아래에 표시되는 한 줄 텍스트',
+    'pick an emoji or type/paste your own': '이모지를 선택하거나 직접 입력/붙여넣기',
+    'override the auto-hashed color (blank = auto)': '자동 색상을 재정의 (비어 있음 = 자동)',
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": '이 프로젝트의 저장된 환경설정(아이콘, 레이블, 색상, 고정, 숨기기, 노트)을 지우시겠습니까?\n\n프로젝트는 목록에 남아 있습니다 — 완전히 삭제하려면 관리 대화상자의 삭제를 사용하세요.',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": '삭제 버튼을 통해 제거한 항목의 기록 로그. 최신순. 읽기 전용.',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': '임의의 텍스트를 위한 노트북. 자유롭게 편집; "모두 복사"는 전체를 클립보드로 보냅니다.',
+    'Erase the entire scratchpad?': '스크래치패드 전체를 지우시겠습니까?',
+    "Every project you've customized lives here, even ones that aren't currently running.": '사용자가 사용자 지정한 모든 프로젝트가 여기에 있습니다. 현재 실행 중이지 않은 것도 포함됩니다.',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} 표시  ·  {hidden} 숨김  ·  자동 새로고침 {seconds}초',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  자동 새로고침 {seconds}초',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "모든 현재 세션이 숨겨져 있습니다. '숨김 표시'를 켜거나 관리를 여세요…",
+    'Start a Claude session in this folder now?\n\n{folder}': '지금 이 폴더에서 Claude 세션을 시작하시겠습니까?\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": '이 세션에는 작업 디렉터리가 없으므로 환경설정을 저장할 대상이 없습니다.',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'pid {pid}을(를) 종료하시겠습니까?\n\n이것은 터미널이 닫혀 포커스를 받을 수 없는 Claude 프로세스용입니다. `kill`(POSIX의 SIGTERM)과 동등합니다.',
 }
 
 
@@ -1546,6 +1596,21 @@ T["pt_BR"] = {
     "  (hidden)": "  (oculto)",
     "(no window — cannot focus)":
         "(sem janela — não focável)",
+    'override the folder name (blank = use folder name)': 'substitui o nome da pasta (vazio = usar nome da pasta)',
+    'one-liner shown under the cwd': 'uma linha exibida abaixo do caminho',
+    'pick an emoji or type/paste your own': 'escolha um emoji ou digite/cole o seu',
+    'override the auto-hashed color (blank = auto)': 'substitui a cor automática (vazio = automático)',
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": 'Limpar as preferências salvas deste projeto (ícone, rótulo, cor, fixar, ocultar, nota)?\n\nO projeto permanece na lista — use Remover na caixa de diálogo Gerenciar para descartá-lo completamente.',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": 'Log histórico de entradas que você descartou pelo botão Remover. Mais recentes primeiro. Somente leitura.',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': 'Bloco de notas para texto arbitrário. Edite livremente; "Copiar tudo" envia todo o conteúdo para a área de transferência.',
+    'Erase the entire scratchpad?': 'Apagar todo o bloco de notas?',
+    "Every project you've customized lives here, even ones that aren't currently running.": 'Todo projeto que você personalizou está aqui, incluindo os que não estão sendo executados no momento.',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} mostrados  ·  {hidden} ocultos  ·  atualização automática {seconds}s',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  atualização automática {seconds}s',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "Todas as sessões atuais estão ocultas. Ative 'Mostrar ocultas' ou abra Gerenciar…",
+    'Start a Claude session in this folder now?\n\n{folder}': 'Iniciar uma sessão Claude nesta pasta agora?\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": 'Esta sessão não tem diretório de trabalho, então não há nada para salvar as preferências.',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'Encerrar pid {pid}?\n\nIsto é destinado a processos Claude cujo terminal foi fechado e não podem ser focados. Equivale ao `kill` (SIGTERM em POSIX).',
 }
 
 
@@ -1679,6 +1744,21 @@ T["ru"] = {
     "  (hidden)": "  (скрыто)",
     "(no window — cannot focus)":
         "(нет окна — нельзя активировать)",
+    'override the folder name (blank = use folder name)': 'переопределяет имя папки (пусто = использовать имя папки)',
+    'one-liner shown under the cwd': 'однострочный текст под путём',
+    'pick an emoji or type/paste your own': 'выберите эмодзи или введите/вставьте своё',
+    'override the auto-hashed color (blank = auto)': 'переопределяет автоматический цвет (пусто = авто)',
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": 'Очистить сохранённые настройки этого проекта (значок, метка, цвет, закрепить, скрыть, заметка)?\n\nПроект остаётся в списке — используйте Удалить в диалоге Управление, чтобы удалить его полностью.',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": 'Исторический журнал записей, удалённых через кнопку Удалить. Сначала новые. Только для чтения.',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': 'Блокнот для произвольного текста. Редактируйте свободно; "Копировать всё" отправляет всё содержимое в буфер обмена.',
+    'Erase the entire scratchpad?': 'Удалить содержимое блокнота полностью?',
+    "Every project you've customized lives here, even ones that aren't currently running.": 'Каждый настроенный вами проект находится здесь, включая те, которые сейчас не запущены.',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} показано  ·  {hidden} скрыто  ·  авто-обновление {seconds}с',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  авто-обновление {seconds}с',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "Все текущие сессии скрыты. Включите 'Показать скрытые' или откройте Управление…",
+    'Start a Claude session in this folder now?\n\n{folder}': 'Запустить сессию Claude в этой папке сейчас?\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": 'У этой сессии нет рабочего каталога, поэтому сохранять настройки некуда.',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'Завершить pid {pid}?\n\nЭто предназначено для процессов Claude, чьи терминалы были закрыты и не могут быть сфокусированы. Эквивалент `kill` (SIGTERM в POSIX).',
 }
 
 
@@ -1809,6 +1889,21 @@ T["ar"] = {
     "  (hidden)": "  (مخفي)",
     "(no window — cannot focus)":
         "(لا توجد نافذة — لا يمكن التركيز)",
+    'override the folder name (blank = use folder name)': 'يتجاوز اسم المجلد (فارغ = استخدم اسم المجلد)',
+    'one-liner shown under the cwd': 'نص بسطر واحد يظهر تحت المسار',
+    'pick an emoji or type/paste your own': 'اختر إيموجي أو اكتب/الصق ما تريد',
+    'override the auto-hashed color (blank = auto)': 'يتجاوز اللون التلقائي (فارغ = تلقائي)',
+    "Clear this project's saved preferences (icon, label, color, pin, hide, note)?\n\nThe project stays in the list — use Remove in the Manage dialog to drop it entirely.": 'هل تريد مسح التفضيلات المحفوظة لهذا المشروع (الأيقونة، التسمية، اللون، التثبيت، الإخفاء، الملاحظة)؟\n\nيبقى المشروع في القائمة — استخدم إزالة في مربع حوار الإدارة لحذفه بالكامل.',
+    "Historical log of entries you've dropped via the Remove button. Newest first. Read-only.": 'سجل تاريخي للإدخالات التي أزلتها عبر زر إزالة. الأحدث أولاً. للقراءة فقط.',
+    'Notebook for arbitrary text. Edit freely; "Copy all" sends the whole thing to your clipboard.': 'دفتر ملاحظات لأي نص. حرر بحرية؛ "نسخ الكل" يرسل كل المحتوى إلى الحافظة.',
+    'Erase the entire scratchpad?': 'مسح اللوحة بأكملها؟',
+    "Every project you've customized lives here, even ones that aren't currently running.": 'كل مشروع قمت بتخصيصه موجود هنا، حتى تلك التي لا تعمل حاليًا.',
+    '{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s': '{shown} مرئي  ·  {hidden} مخفي  ·  تحديث تلقائي {seconds}ث',
+    '{phrase}  ·  auto-refresh {seconds}s': '{phrase}  ·  تحديث تلقائي {seconds}ث',
+    "All current sessions are hidden. Toggle 'Show hidden' or open Manage…": "جميع الجلسات الحالية مخفية. فعّل 'إظهار المخفي' أو افتح الإدارة…",
+    'Start a Claude session in this folder now?\n\n{folder}': 'بدء جلسة Claude في هذا المجلد الآن؟\n\n{folder}',
+    "This session has no working directory, so there's nothing to save preferences against.": 'هذه الجلسة ليس لها دليل عمل، فلا يوجد ما يمكن حفظ التفضيلات عليه.',
+    "Terminate pid {pid}?\n\nThis is meant for Claude processes whose terminal was closed and can't be focused. It's equivalent to `kill` (SIGTERM on POSIX).": 'إنهاء pid {pid}؟\n\nهذا مخصص لعمليات Claude التي أُغلقت طرفياتها ولا يمكن التركيز عليها. يعادل `kill` (SIGTERM في POSIX).',
 }
 
 
