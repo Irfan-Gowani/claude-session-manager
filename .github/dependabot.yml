@@ -1,0 +1,29 @@
+# Dependabot — auto-PR for dependency + GitHub Actions updates.
+# Docs: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+
+updates:
+  # Python deps declared in windows/pyproject.toml (psutil, babel, pywin32, dev extras).
+  - package-ecosystem: "pip"
+    directory: "/windows"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "deps"
+
+  # GitHub Actions referenced in .github/workflows/test.yml (actions/checkout, actions/setup-python, etc.).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci"

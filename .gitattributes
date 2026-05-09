@@ -1,0 +1,27 @@
+# Default: auto-detect text files; store LF in the repo regardless of
+# the contributor's OS. Eliminates CRLF / LF churn between Windows,
+# macOS, and Linux clones.
+* text=auto eol=lf
+
+# Source — explicit text classification
+*.py        text
+*.md        text
+*.toml      text
+*.json      text
+*.yml       text
+*.yaml      text
+*.po        text
+*.cfg       text
+*.txt       text
+*.sh        text eol=lf
+
+# Compiled translation catalogs — binary
+*.mo        binary
+
+# Image assets — binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.icns      binary
