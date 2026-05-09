@@ -57,7 +57,7 @@ classifiers = [
     "Topic :: Utilities",
 ]
 dependencies = [
-    "psutil>=5.9",
+    "psutil>=7.2.2",
     "babel>=2.18",
     "pywin32>=306",
 ]
