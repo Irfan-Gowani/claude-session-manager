@@ -72,6 +72,8 @@ Requires Python 3.10+ on Windows. Dependencies pulled automatically:
   → Language and the entire UI re-translates in place — no app
   restart, no flicker. Includes RTL locales (Arabic, Urdu, Farsi)
   with direction-aware layout.
+
+  ![Manage dialog language picker showing all 20 supported languages in their native scripts](assets/i18n-live-switch.png)
 - **Persistent project memory.** Run Claude in a folder once; it
   shows up as a dormant tile forever, ready to re-launch. Per-
   project icon, label, color, pin, hide, and note all persist
