@@ -17,7 +17,8 @@ discussion forum), you agree to abide by the Covenant in full.
 If you believe someone is violating the Code of Conduct, please report
 it privately to the project maintainer:
 
-- **Email:** `irfangowani@hotmail.com`
+- **GitHub:** open a private message to
+  [`@Irfan-Gowani`](https://github.com/Irfan-Gowani) on GitHub.
 
 All reports will be reviewed and investigated promptly and fairly.
 The privacy and safety of the reporter will be respected throughout

@@ -2,8 +2,9 @@
 
 A reviewer-oriented summary of the Windows app. For the public-facing
 description see [`windows/README.md`](windows/README.md); for the
-active work queue see [BACKLOG.md](BACKLOG.md). The repo also has
-space carved out for a future native Mac app under
+active work queue see
+[GitHub Issues](https://github.com/Irfan-Gowani/claude-session-manager/issues).
+The repo also has space carved out for a future native Mac app under
 [`mac/`](mac/) — see that directory's README for the plan.
 
 By Irfan Gowani · Apache License 2.0 ·
@@ -276,9 +277,7 @@ For the reviewer's awareness:
 | [README.md](README.md) | Top-level multi-app overview |
 | [windows/README.md](windows/README.md) | Public install + features for the Windows app |
 | [mac/README.md](mac/README.md) | Mac app placeholder + plan |
-| [CHANGELOG.md](CHANGELOG.md) | Keep-a-Changelog format; `[Unreleased]` is current |
-| [BACKLOG.md](BACKLOG.md) | Active queue, prioritized |
-| [BUGS.md](BUGS.md) | Open + Won't fix |
+| [CHANGELOG.md](CHANGELOG.md) | Keep-a-Changelog format; release history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup, PR guidelines |
 | [TRANSLATIONS.md](TRANSLATIONS.md) | Translator contributor flow |
 | [SECURITY.md](SECURITY.md) | Vuln-report policy |

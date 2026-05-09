@@ -18,10 +18,10 @@ are:
 ## Reporting a vulnerability
 
 If you think you've found a security issue, please report it privately
-rather than opening a public GitHub issue:
-
-- Email: `irfangowani@hotmail.com`
-- Or use GitHub Security Advisories on this repository
+rather than opening a public GitHub issue. Use GitHub's
+[Private Vulnerability Reporting](https://github.com/Irfan-Gowani/claude-session-manager/security/advisories/new)
+on this repository — it opens a structured private channel between you
+and the maintainer (no email required).
 
 Include enough detail to reproduce: platform, Python version, the
 specific input or scenario that triggers the issue, and the observed

@@ -191,15 +191,16 @@ git config core.hooksPath .githooks
 
 ## Roadmap
 
-See [`../BACKLOG.md`](../BACKLOG.md) for the live planned-work list
-and [`../BUGS.md`](../BUGS.md) for known issues. Roadmap highlights:
+Planned work and known issues are tracked in
+[GitHub Issues](https://github.com/Irfan-Gowani/claude-session-manager/issues).
+Roadmap highlights:
 
 - Per-user terminal-host override (Windows Terminal, PowerShell,
   Alacritty, …).
 - Dock-as-sidebar mode (Float / Dock left / Dock right) with auto-
   snap of the focused terminal into the remaining half.
 - More UI test coverage as the layer matures.
-- Networked sessions over SSH (parked; design notes in BACKLOG.md).
+- Networked sessions over SSH (parked).
 
 ## Contributing
 
