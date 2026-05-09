@@ -1,0 +1,33 @@
+# Communication/working folder — not for the repo
+images/
+
+# Inter-session handoff prose (next-session prompts, session reports)
+docs/
+
+# Local Claude Code session state
+.claude/
+
+# Inter-session handoff notes
+TRANSITION.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.eggs/
+
+# Secrets — prophylactic; the project doesn't currently load .env, but
+# adding it now means a future integration won't accidentally leak.
+.env
+.env.local
+*.pem
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

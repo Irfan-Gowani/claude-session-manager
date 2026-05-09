@@ -1,0 +1,382 @@
+# Urdu translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ur\n"
+"Language-Team: ur <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "آئیکن منتخب کریں"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "ایموجی منتخب کریں، یا آئیکن ہٹانے کے لیے Clear دبائیں"
+
+msgid "Clear"
+msgstr "صاف کریں"
+
+msgid "Cancel"
+msgstr "منسوخ کریں"
+
+msgid "Edit project"
+msgstr "پروجیکٹ میں ترمیم"
+
+msgid "Label"
+msgstr "لیبل"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "فولڈر کا نام تبدیل کریں (خالی = فولڈر کا نام استعمال کریں)"
+
+msgid "Note"
+msgstr "نوٹ"
+
+msgid "one-liner shown under the cwd"
+msgstr "راستے کے نیچے دکھائی جانے والی ایک سطر"
+
+msgid "Pin to top"
+msgstr "اوپر پن کریں"
+
+msgid "Hide from list"
+msgstr "فہرست سے چھپائیں"
+
+msgid "Reset to defaults"
+msgstr "ڈیفالٹ پر بحال کریں"
+
+msgid "Save"
+msgstr "محفوظ کریں"
+
+msgid "Icon"
+msgstr "آئیکن"
+
+msgid "Pick…"
+msgstr "منتخب کریں…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "ایموجی منتخب کریں یا اپنا ٹائپ/پیسٹ کریں"
+
+msgid "Color"
+msgstr "رنگ"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "خودکار رنگ کو تبدیل کریں (خالی = خودکار)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"اس پراجیکٹ کی محفوظ شدہ ترجیحات (آئیکن، لیبل، رنگ، پن، چھپائیں، نوٹ) صاف "
+"کریں؟\n"
+"\n"
+"پراجیکٹ فہرست میں رہتا ہے — مکمل طور پر ہٹانے کے لیے انتظام ڈائلاگ میں "
+"Remove استعمال کریں۔"
+
+msgid "Removed entries"
+msgstr "ہٹائی گئی اندراجات"
+
+msgid "Removed projects"
+msgstr "ہٹائے گئے پراجیکٹس"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+"Remove بٹن کے ذریعے آپ کے ہٹائے گئے اندراجات کا تاریخی لاگ۔ نیا پہلے۔ صرف "
+"پڑھنے کے لیے۔"
+
+msgid "(unknown)"
+msgstr "(نامعلوم)"
+
+msgid "No removals recorded yet."
+msgstr "ابھی تک کوئی ہٹاؤ ریکارڈ نہیں ہوا۔"
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   ہٹایا گیا {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "پہلی بار دیکھا گیا {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "آخری بار فعال {when}"
+
+msgid "Close"
+msgstr "بند کریں"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "اسکریچ پیڈ — Claude سیشن منیجر"
+
+msgid "Scratchpad"
+msgstr "اسکریچ پیڈ"
+
+msgid "Copy all"
+msgstr "سب کاپی کریں"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+"کسی بھی متن کے لیے نوٹ بک۔ آزادانہ ترمیم کریں؛ \"سب کاپی کریں\" پوری چیز آپ"
+" کے کلپ بورڈ پر بھیجتا ہے۔"
+
+msgid "Clear scratchpad"
+msgstr "اسکریچ پیڈ صاف کریں"
+
+msgid "Erase the entire scratchpad?"
+msgstr "پورا اسکریچ پیڈ مٹا دیں؟"
+
+msgid "Manage projects"
+msgstr "پروجیکٹس کا انتظام"
+
+msgid "Saved project entries"
+msgstr "محفوظ شدہ پروجیکٹ اندراجات"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr "آپ نے جو پراجیکٹس مرتب کیے ہیں وہ سب یہاں ہیں، وہ بھی جو ابھی نہیں چل رہے۔"
+
+msgid "Language:"
+msgstr "زبان:"
+
+msgid "System default"
+msgstr "سسٹم ڈیفالٹ"
+
+msgid "(takes effect immediately)"
+msgstr "(فوری طور پر لاگو)"
+
+msgid "Removed entries…"
+msgstr "ہٹائے گئے اندراجات…"
+
+msgid "No saved entries yet."
+msgstr "ابھی تک کوئی محفوظ شدہ اندراج نہیں۔"
+
+msgid "running"
+msgstr "چل رہا ہے"
+
+msgid "windowless"
+msgstr "بغیر ونڈو"
+
+msgid "pinned"
+msgstr "پن شدہ"
+
+msgid "hidden"
+msgstr "چھپا ہوا"
+
+msgid "Edit…"
+msgstr "ترمیم…"
+
+msgid "Remove"
+msgstr "ہٹائیں"
+
+msgid "Remove entry"
+msgstr "اندراج ہٹائیں"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"اس پراجیکٹ کا اندراج ہٹائیں؟\n"
+"\n"
+"{path}\n"
+"\n"
+"اپنی مرضی کے مطابق ترتیب اور ٹریکنگ بھول جاتی ہے۔ ڈسک پر فولڈر متاثر نہیں "
+"ہوتا۔ اگر اس فولڈر میں Claude چل رہا ہے، تو اگلے سکین پر ٹائل دوبارہ ظاہر "
+"ہو جائے گا۔"
+
+msgid "Claude Session Manager"
+msgstr "Claude سیشن مینیجر"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "بطرف {name}"
+
+msgid "Refresh"
+msgstr "تازہ کریں"
+
+msgid "Manage…"
+msgstr "انتظام…"
+
+msgid "+ Add folder…"
+msgstr "+ فولڈر شامل کریں…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 اسکریچ پیڈ"
+
+msgid "Show hidden"
+msgstr "چھپے ہوئے دکھائیں"
+
+msgid "Fit height"
+msgstr "اونچائی فٹ کریں"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} دکھائے گئے  ·  {hidden} چھپے ہوئے  ·  خودکار ریفریش {seconds}سیکنڈ"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  خودکار ریفریش {seconds}سیکنڈ"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+"تمام موجودہ سیشنز چھپے ہوئے ہیں۔ 'چھپے ہوئے دکھائیں' ٹوگل کریں یا انتظام "
+"کھولیں…"
+
+msgid "No Claude Code sessions detected."
+msgstr "کوئی Claude Code سیشن نہیں ملا۔"
+
+msgid "Focus window"
+msgstr "ونڈو پر توجہ"
+
+msgid "Launch another session here"
+msgstr "یہاں ایک اور سیشن شروع کریں"
+
+msgid "Kill orphan process"
+msgstr "یتیم پروسیس بند کریں"
+
+msgid "Launch session here"
+msgstr "یہاں سیشن شروع کریں"
+
+msgid "Resume a previous session here"
+msgstr "یہاں پچھلا سیشن دوبارہ شروع کریں"
+
+msgid "Open terminal here"
+msgstr "یہاں ٹرمینل کھولیں"
+
+msgid "Open folder"
+msgstr "فولڈر کھولیں"
+
+msgid "Copy path"
+msgstr "راستہ کاپی کریں"
+
+msgid "Unpin"
+msgstr "ان پن کریں"
+
+msgid "Unhide"
+msgstr "دکھائیں"
+
+msgid "Hide"
+msgstr "چھپائیں"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"Claude Code کی CLI (`claude`) نہیں مل سکی۔ یا تو ابھی انسٹال نہیں ہے، یا "
+"انسٹال ہے لیکن آپ کے PATH میں نہیں ہے۔ یہ ایپ چلنے والے Claude Code سیشنز "
+"کی نگرانی کرتی ہے — سیشنز شروع کرنے یا دوبارہ شروع کرنے کے لیے اسے قابلِ "
+"رسائی ہونا چاہیے۔"
+
+msgid "Install Claude Code"
+msgstr "Claude Code انسٹال کریں"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "انسٹال: {url}"
+
+msgid "Claude Code not found"
+msgstr "Claude Code نہیں ملا"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (`claude` CLI) انسٹال نہیں ہے یا آپ کے PATH میں نہیں ہے۔ جب تک "
+"آپ اسے انسٹال نہیں کرتے، سیشن شروع کرنا ناکام ہو جائے گا۔\n"
+"\n"
+"Claude Code یہاں سے انسٹال کریں:\n"
+"  {url}\n"
+"\n"
+"ابھی براؤزر میں انسٹال صفحہ کھولیں؟"
+
+msgid "Add a project folder"
+msgstr "پراجیکٹ فولڈر شامل کریں"
+
+msgid "Start a Claude session?"
+msgstr "Claude سیشن شروع کریں؟"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"ابھی اس فولڈر میں Claude سیشن شروع کریں؟\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "ترمیم نہیں ہو سکتی"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+"اس سیشن کی کوئی ورکنگ ڈائریکٹری نہیں ہے، اس لیے ترجیحات محفوظ کرنے کے لیے "
+"کچھ نہیں۔"
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"pid {pid} ختم کریں؟\n"
+"\n"
+"یہ ان Claude پروسیسز کے لیے ہے جن کا ٹرمینل بند کر دیا گیا ہے اور جن پر "
+"فوکس نہیں کیا جا سکتا۔ یہ `kill` (POSIX پر SIGTERM) کے برابر ہے۔"
+
+msgid "in the future"
+msgstr "مستقبل میں"
+
+msgid "just now"
+msgstr "ابھی ابھی"
+
+msgid "  (hidden)"
+msgstr "  (چھپا ہوا)"
+
+msgid "(no window — cannot focus)"
+msgstr "(کوئی ونڈو نہیں — فوکس نہیں ہو سکتا)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} سیشن"
+msgstr[1] "{n} سیشنز"
+

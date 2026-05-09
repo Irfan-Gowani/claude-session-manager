@@ -1,0 +1,384 @@
+# Indonesian translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: id\n"
+"Language-Team: id <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Pilih ikon"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "Pilih emoji, atau Hapus untuk menghapus ikon"
+
+msgid "Clear"
+msgstr "Hapus"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Edit project"
+msgstr "Edit proyek"
+
+msgid "Label"
+msgstr "Label"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "menggantikan nama folder (kosong = gunakan nama folder)"
+
+msgid "Note"
+msgstr "Catatan"
+
+msgid "one-liner shown under the cwd"
+msgstr "satu baris yang ditampilkan di bawah folder"
+
+msgid "Pin to top"
+msgstr "Sematkan ke atas"
+
+msgid "Hide from list"
+msgstr "Sembunyikan dari daftar"
+
+msgid "Reset to defaults"
+msgstr "Atur ulang ke default"
+
+msgid "Save"
+msgstr "Simpan"
+
+msgid "Icon"
+msgstr "Ikon"
+
+msgid "Pick…"
+msgstr "Pilih…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "pilih emoji atau ketik/tempel milik Anda sendiri"
+
+msgid "Color"
+msgstr "Warna"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "menggantikan warna otomatis (kosong = otomatis)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"Hapus preferensi proyek ini yang tersimpan (ikon, label, warna, sematkan, "
+"sembunyikan, catatan)?\n"
+"\n"
+"Proyek tetap ada di daftar — gunakan Hapus di dialog Kelola untuk "
+"menghapusnya sepenuhnya."
+
+msgid "Removed entries"
+msgstr "Entri yang dihapus"
+
+msgid "Removed projects"
+msgstr "Proyek yang dihapus"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+"Log historis entri yang Anda hapus melalui tombol Hapus. Terbaru dulu. "
+"Hanya-baca."
+
+msgid "(unknown)"
+msgstr "(tidak diketahui)"
+
+msgid "No removals recorded yet."
+msgstr "Belum ada penghapusan yang tercatat."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   dihapus {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "pertama kali dilihat {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "terakhir aktif {when}"
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "Coretan — Manajer Sesi Claude"
+
+msgid "Scratchpad"
+msgstr "Coretan"
+
+msgid "Copy all"
+msgstr "Salin semua"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+"Buku catatan untuk teks bebas. Edit dengan bebas; \"Salin semua\" mengirim "
+"semuanya ke clipboard Anda."
+
+msgid "Clear scratchpad"
+msgstr "Hapus coretan"
+
+msgid "Erase the entire scratchpad?"
+msgstr "Hapus seluruh coretan?"
+
+msgid "Manage projects"
+msgstr "Kelola proyek"
+
+msgid "Saved project entries"
+msgstr "Entri proyek tersimpan"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+"Setiap proyek yang Anda sesuaikan ada di sini, termasuk yang sedang tidak "
+"berjalan."
+
+msgid "Language:"
+msgstr "Bahasa:"
+
+msgid "System default"
+msgstr "Default sistem"
+
+msgid "(takes effect immediately)"
+msgstr "(berlaku segera)"
+
+msgid "Removed entries…"
+msgstr "Entri yang dihapus…"
+
+msgid "No saved entries yet."
+msgstr "Belum ada entri tersimpan."
+
+msgid "running"
+msgstr "berjalan"
+
+msgid "windowless"
+msgstr "tanpa jendela"
+
+msgid "pinned"
+msgstr "disematkan"
+
+msgid "hidden"
+msgstr "tersembunyi"
+
+msgid "Edit…"
+msgstr "Edit…"
+
+msgid "Remove"
+msgstr "Hapus"
+
+msgid "Remove entry"
+msgstr "Hapus entri"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"Hapus entri proyek ini?\n"
+"\n"
+"{path}\n"
+"\n"
+"Penyesuaian dan pelacakan akan dilupakan. Folder di disk tidak terpengaruh."
+" Jika Claude berjalan di folder itu, ubin akan muncul kembali pada "
+"pemindaian berikutnya."
+
+msgid "Claude Session Manager"
+msgstr "Manajer Sesi Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "oleh {name}"
+
+msgid "Refresh"
+msgstr "Segarkan"
+
+msgid "Manage…"
+msgstr "Kelola…"
+
+msgid "+ Add folder…"
+msgstr "+ Tambah folder…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Coretan"
+
+msgid "Show hidden"
+msgstr "Tampilkan tersembunyi"
+
+msgid "Fit height"
+msgstr "Sesuaikan tinggi"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} ditampilkan  ·  {hidden} disembunyikan  ·  auto-segarkan {seconds}d"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  auto-segarkan {seconds}d"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+"Semua sesi saat ini tersembunyi. Aktifkan 'Tampilkan tersembunyi' atau buka"
+" Kelola…"
+
+msgid "No Claude Code sessions detected."
+msgstr "Tidak ada sesi Claude Code terdeteksi."
+
+msgid "Focus window"
+msgstr "Fokus jendela"
+
+msgid "Launch another session here"
+msgstr "Mulai sesi lain di sini"
+
+msgid "Kill orphan process"
+msgstr "Hentikan proses yatim"
+
+msgid "Launch session here"
+msgstr "Mulai sesi di sini"
+
+msgid "Resume a previous session here"
+msgstr "Lanjutkan sesi sebelumnya di sini"
+
+msgid "Open terminal here"
+msgstr "Buka terminal di sini"
+
+msgid "Open folder"
+msgstr "Buka folder"
+
+msgid "Copy path"
+msgstr "Salin path"
+
+msgid "Unpin"
+msgstr "Lepas sematan"
+
+msgid "Unhide"
+msgstr "Tampilkan"
+
+msgid "Hide"
+msgstr "Sembunyikan"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"Claude Code CLI (`claude`) tidak ditemukan. Mungkin belum terinstal, atau "
+"sudah terinstal tetapi tidak ada di PATH Anda. Aplikasi ini memantau dan "
+"mengelola sesi Claude Code yang sedang berjalan — harus dapat diakses untuk"
+" memulai atau melanjutkan sesi."
+
+msgid "Install Claude Code"
+msgstr "Instal Claude Code"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "Instal: {url}"
+
+msgid "Claude Code not found"
+msgstr "Claude Code tidak ditemukan"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (CLI `claude`) tidak terinstal atau tidak ada di PATH Anda. "
+"Memulai sesi akan gagal sampai Anda menginstalnya.\n"
+"\n"
+"Instal Claude Code dari:\n"
+"  {url}\n"
+"\n"
+"Buka halaman instalasi di peramban sekarang?"
+
+msgid "Add a project folder"
+msgstr "Tambahkan folder proyek"
+
+msgid "Start a Claude session?"
+msgstr "Mulai sesi Claude?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"Mulai sesi Claude di folder ini sekarang?\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "Tidak dapat mengedit"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+"Sesi ini tidak memiliki direktori kerja, jadi tidak ada tempat untuk "
+"menyimpan preferensi."
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"Hentikan pid {pid}?\n"
+"\n"
+"Ini ditujukan untuk proses Claude yang terminalnya ditutup dan tidak dapat "
+"difokuskan. Setara dengan `kill` (SIGTERM di POSIX)."
+
+msgid "in the future"
+msgstr "di masa depan"
+
+msgid "just now"
+msgstr "baru saja"
+
+msgid "  (hidden)"
+msgstr "  (tersembunyi)"
+
+msgid "(no window — cannot focus)"
+msgstr "(tidak ada jendela — tidak dapat fokus)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} sesi"
+msgstr[1] "{n} sesi"
+

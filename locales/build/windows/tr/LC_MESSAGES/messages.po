@@ -1,0 +1,376 @@
+# Turkish translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: tr\n"
+"Language-Team: tr <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Simge seç"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "Bir emoji seçin veya simgeyi kaldırmak için Temizle'ye basın"
+
+msgid "Clear"
+msgstr "Temizle"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Edit project"
+msgstr "Projeyi düzenle"
+
+msgid "Label"
+msgstr "Etiket"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "klasör adını geçersiz kılar (boş = klasör adını kullan)"
+
+msgid "Note"
+msgstr "Not"
+
+msgid "one-liner shown under the cwd"
+msgstr "dizin altında gösterilen tek satırlık metin"
+
+msgid "Pin to top"
+msgstr "Üste sabitle"
+
+msgid "Hide from list"
+msgstr "Listeden gizle"
+
+msgid "Reset to defaults"
+msgstr "Varsayılanlara sıfırla"
+
+msgid "Save"
+msgstr "Kaydet"
+
+msgid "Icon"
+msgstr "Simge"
+
+msgid "Pick…"
+msgstr "Seç…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "bir emoji seçin veya kendinizinkini yazın/yapıştırın"
+
+msgid "Color"
+msgstr "Renk"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "otomatik rengi geçersiz kılar (boş = otomatik)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"Bu projenin kaydedilmiş tercihleri (simge, etiket, renk, sabitleme, "
+"gizleme, not) temizlensin mi?\n"
+"\n"
+"Proje listede kalır — tamamen kaldırmak için Yönet diyalogundaki Kaldır'ı "
+"kullanın."
+
+msgid "Removed entries"
+msgstr "Kaldırılan girişler"
+
+msgid "Removed projects"
+msgstr "Kaldırılan projeler"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+"Kaldır düğmesiyle attığınız girişlerin geçmiş günlüğü. Önce en yenisi. Salt"
+" okunur."
+
+msgid "(unknown)"
+msgstr "(bilinmiyor)"
+
+msgid "No removals recorded yet."
+msgstr "Henüz hiçbir kaldırma kaydedilmedi."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   kaldırıldı {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "ilk görülme {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "son etkinlik {when}"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "Karalama — Claude Oturum Yöneticisi"
+
+msgid "Scratchpad"
+msgstr "Karalama"
+
+msgid "Copy all"
+msgstr "Tümünü kopyala"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+"Rastgele metin için defter. Serbestçe düzenleyin; \"Tümünü kopyala\" "
+"tamamını panonuza gönderir."
+
+msgid "Clear scratchpad"
+msgstr "Karalamayı temizle"
+
+msgid "Erase the entire scratchpad?"
+msgstr "Tüm karalama silinsin mi?"
+
+msgid "Manage projects"
+msgstr "Projeleri yönet"
+
+msgid "Saved project entries"
+msgstr "Kayıtlı proje girdileri"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr "Özelleştirdiğiniz her proje burada yer alır, şu anda çalışmayanlar dahil."
+
+msgid "Language:"
+msgstr "Dil:"
+
+msgid "System default"
+msgstr "Sistem varsayılanı"
+
+msgid "(takes effect immediately)"
+msgstr "(hemen etki eder)"
+
+msgid "Removed entries…"
+msgstr "Kaldırılan girdiler…"
+
+msgid "No saved entries yet."
+msgstr "Henüz kaydedilmiş giriş yok."
+
+msgid "running"
+msgstr "çalışıyor"
+
+msgid "windowless"
+msgstr "penceresiz"
+
+msgid "pinned"
+msgstr "sabitlendi"
+
+msgid "hidden"
+msgstr "gizli"
+
+msgid "Edit…"
+msgstr "Düzenle…"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Remove entry"
+msgstr "Girişi kaldır"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"Bu proje girişi kaldırılsın mı?\n"
+"\n"
+"{path}\n"
+"\n"
+"Özelleştirmeler ve izleme unutulur. Diskteki klasör etkilenmez. Eğer Claude"
+" o klasörde çalışıyorsa, kart bir sonraki taramada tekrar görünür."
+
+msgid "Claude Session Manager"
+msgstr "Claude Oturum Yöneticisi"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "yazan: {name}"
+
+msgid "Refresh"
+msgstr "Yenile"
+
+msgid "Manage…"
+msgstr "Yönet…"
+
+msgid "+ Add folder…"
+msgstr "+ Klasör ekle…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Karalama"
+
+msgid "Show hidden"
+msgstr "Gizlileri göster"
+
+msgid "Fit height"
+msgstr "Yüksekliğe sığdır"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} gösterilen  ·  {hidden} gizli  ·  otomatik yenileme {seconds}s"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  otomatik yenileme {seconds}s"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr "Tüm geçerli oturumlar gizli. 'Gizliyi göster'i açın veya Yönet'i açın…"
+
+msgid "No Claude Code sessions detected."
+msgstr "Claude Code oturumu bulunamadı."
+
+msgid "Focus window"
+msgstr "Pencereye odaklan"
+
+msgid "Launch another session here"
+msgstr "Burada başka bir oturum başlat"
+
+msgid "Kill orphan process"
+msgstr "Yetim süreci sonlandır"
+
+msgid "Launch session here"
+msgstr "Burada oturum başlat"
+
+msgid "Resume a previous session here"
+msgstr "Burada önceki bir oturumu sürdür"
+
+msgid "Open terminal here"
+msgstr "Burada terminal aç"
+
+msgid "Open folder"
+msgstr "Klasörü aç"
+
+msgid "Copy path"
+msgstr "Yolu kopyala"
+
+msgid "Unpin"
+msgstr "Sabitlemeyi kaldır"
+
+msgid "Unhide"
+msgstr "Göster"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"Claude Code CLI (`claude`) bulunamadı. Ya henüz yüklü değil, ya da yüklü "
+"ancak PATH'inizde değil. Bu uygulama çalışan Claude Code oturumlarını izler"
+" ve yönetir — oturumları başlatmak veya sürdürmek için erişilebilir "
+"olmalıdır."
+
+msgid "Install Claude Code"
+msgstr "Claude Code'u yükle"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "Yükle: {url}"
+
+msgid "Claude Code not found"
+msgstr "Claude Code bulunamadı"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (`claude` CLI) yüklü değil ya da PATH'inizde değil. Bunu "
+"yükleyene kadar oturum başlatma başarısız olacak.\n"
+"\n"
+"Claude Code'u şuradan yükleyin:\n"
+"  {url}\n"
+"\n"
+"Yükleme sayfası şimdi tarayıcınızda açılsın mı?"
+
+msgid "Add a project folder"
+msgstr "Proje klasörü ekle"
+
+msgid "Start a Claude session?"
+msgstr "Claude oturumu başlatılsın mı?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"Bu klasörde şimdi Claude oturumu başlatılsın mı?\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "Düzenlenemez"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr "Bu oturumun çalışma dizini yok, bu yüzden tercih kaydedecek bir hedef yok."
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"pid {pid} sonlandırılsın mı?\n"
+"\n"
+"Bu, terminali kapatılmış ve odaklanılamayan Claude süreçleri içindir. "
+"POSIX'te `kill` (SIGTERM) komutuna eşdeğerdir."
+
+msgid "in the future"
+msgstr "gelecekte"
+
+msgid "just now"
+msgstr "az önce"
+
+msgid "  (hidden)"
+msgstr "  (gizli)"
+
+msgid "(no window — cannot focus)"
+msgstr "(pencere yok — odaklanılamıyor)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} oturum"
+

@@ -1,0 +1,372 @@
+# Thai translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: th\n"
+"Language-Team: th <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "เลือกไอคอน"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "เลือกอีโมจิ หรือกด ล้าง เพื่อลบไอคอน"
+
+msgid "Clear"
+msgstr "ล้าง"
+
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+msgid "Edit project"
+msgstr "แก้ไขโปรเจกต์"
+
+msgid "Label"
+msgstr "ป้ายกำกับ"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "แทนที่ชื่อโฟลเดอร์ (ว่าง = ใช้ชื่อโฟลเดอร์)"
+
+msgid "Note"
+msgstr "บันทึก"
+
+msgid "one-liner shown under the cwd"
+msgstr "ข้อความบรรทัดเดียวแสดงใต้ไดเรกทอรี"
+
+msgid "Pin to top"
+msgstr "ปักหมุดด้านบน"
+
+msgid "Hide from list"
+msgstr "ซ่อนจากรายการ"
+
+msgid "Reset to defaults"
+msgstr "รีเซ็ตเป็นค่าเริ่มต้น"
+
+msgid "Save"
+msgstr "บันทึก"
+
+msgid "Icon"
+msgstr "ไอคอน"
+
+msgid "Pick…"
+msgstr "เลือก…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "เลือกอีโมจิ หรือพิมพ์/วางของคุณเอง"
+
+msgid "Color"
+msgstr "สี"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "แทนที่สีอัตโนมัติ (ว่าง = อัตโนมัติ)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"ล้างค่ากำหนดที่บันทึกไว้ของโปรเจกต์นี้ (ไอคอน, ป้ายกำกับ, สี, ปักหมุด, "
+"ซ่อน, บันทึก)?\n"
+"\n"
+"โปรเจกต์ยังคงอยู่ในรายการ — ใช้ ลบ ในกล่องโต้ตอบ จัดการ เพื่อลบออกทั้งหมด"
+
+msgid "Removed entries"
+msgstr "รายการที่ถูกลบ"
+
+msgid "Removed projects"
+msgstr "โปรเจกต์ที่ถูกลบ"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr "บันทึกประวัติของรายการที่คุณลบผ่านปุ่ม ลบ ใหม่สุดก่อน อ่านอย่างเดียว"
+
+msgid "(unknown)"
+msgstr "(ไม่ทราบ)"
+
+msgid "No removals recorded yet."
+msgstr "ยังไม่มีการลบที่บันทึกไว้"
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   ลบ {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "เห็นครั้งแรก {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "ใช้งานครั้งล่าสุด {when}"
+
+msgid "Close"
+msgstr "ปิด"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "สแครชแพด — ตัวจัดการเซสชัน Claude"
+
+msgid "Scratchpad"
+msgstr "สแครชแพด"
+
+msgid "Copy all"
+msgstr "คัดลอกทั้งหมด"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+"สมุดบันทึกสำหรับข้อความใดๆ แก้ไขได้อย่างอิสระ; \"คัดลอกทั้งหมด\" "
+"จะส่งทั้งหมดไปยังคลิปบอร์ดของคุณ"
+
+msgid "Clear scratchpad"
+msgstr "ล้างสแครชแพด"
+
+msgid "Erase the entire scratchpad?"
+msgstr "ลบสแครชแพดทั้งหมด?"
+
+msgid "Manage projects"
+msgstr "จัดการโปรเจกต์"
+
+msgid "Saved project entries"
+msgstr "รายการโปรเจกต์ที่บันทึก"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr "ทุกโปรเจกต์ที่คุณปรับแต่งอยู่ที่นี่ รวมถึงที่ไม่ได้กำลังทำงานอยู่"
+
+msgid "Language:"
+msgstr "ภาษา:"
+
+msgid "System default"
+msgstr "ค่าเริ่มต้นระบบ"
+
+msgid "(takes effect immediately)"
+msgstr "(มีผลทันที)"
+
+msgid "Removed entries…"
+msgstr "รายการที่ลบ…"
+
+msgid "No saved entries yet."
+msgstr "ยังไม่มีรายการที่บันทึกไว้"
+
+msgid "running"
+msgstr "กำลังทำงาน"
+
+msgid "windowless"
+msgstr "ไม่มีหน้าต่าง"
+
+msgid "pinned"
+msgstr "ปักหมุด"
+
+msgid "hidden"
+msgstr "ซ่อน"
+
+msgid "Edit…"
+msgstr "แก้ไข…"
+
+msgid "Remove"
+msgstr "ลบ"
+
+msgid "Remove entry"
+msgstr "ลบรายการ"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"ลบรายการโปรเจกต์นี้?\n"
+"\n"
+"{path}\n"
+"\n"
+"การปรับแต่งและการติดตามจะถูกลืม โฟลเดอร์บนดิสก์ ไม่ได้รับผลกระทบ ถ้า Claude"
+" กำลังทำงานในโฟลเดอร์นั้น แท็บจะปรากฏอีกครั้งในการสแกนครั้งถัดไป"
+
+msgid "Claude Session Manager"
+msgstr "ตัวจัดการเซสชัน Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "โดย {name}"
+
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+msgid "Manage…"
+msgstr "จัดการ…"
+
+msgid "+ Add folder…"
+msgstr "+ เพิ่มโฟลเดอร์…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 สแครชแพด"
+
+msgid "Show hidden"
+msgstr "แสดงที่ซ่อน"
+
+msgid "Fit height"
+msgstr "ปรับความสูง"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} แสดง  ·  {hidden} ซ่อน  ·  รีเฟรชอัตโนมัติ {seconds}วิ"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  รีเฟรชอัตโนมัติ {seconds}วิ"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr "เซสชันปัจจุบันทั้งหมดถูกซ่อน เปิด 'แสดงที่ซ่อน' หรือเปิด จัดการ…"
+
+msgid "No Claude Code sessions detected."
+msgstr "ไม่พบเซสชัน Claude Code"
+
+msgid "Focus window"
+msgstr "โฟกัสหน้าต่าง"
+
+msgid "Launch another session here"
+msgstr "เริ่มเซสชันอื่นที่นี่"
+
+msgid "Kill orphan process"
+msgstr "หยุดกระบวนการกำพร้า"
+
+msgid "Launch session here"
+msgstr "เริ่มเซสชันที่นี่"
+
+msgid "Resume a previous session here"
+msgstr "ดำเนินเซสชันก่อนหน้าที่นี่"
+
+msgid "Open terminal here"
+msgstr "เปิดเทอร์มินัลที่นี่"
+
+msgid "Open folder"
+msgstr "เปิดโฟลเดอร์"
+
+msgid "Copy path"
+msgstr "คัดลอกพาธ"
+
+msgid "Unpin"
+msgstr "ยกเลิกปักหมุด"
+
+msgid "Unhide"
+msgstr "แสดง"
+
+msgid "Hide"
+msgstr "ซ่อน"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"ไม่พบ Claude Code CLI (`claude`) ยังไม่ได้ติดตั้ง "
+"หรือติดตั้งแล้วแต่ไม่อยู่ใน PATH ของคุณ แอปนี้ตรวจสอบและจัดการเซสชัน Claude"
+" Code ที่กำลังทำงานอยู่ — ต้องเข้าถึงได้เพื่อเริ่มหรือทำงานเซสชันต่อ"
+
+msgid "Install Claude Code"
+msgstr "ติดตั้ง Claude Code"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "ติดตั้ง: {url}"
+
+msgid "Claude Code not found"
+msgstr "ไม่พบ Claude Code"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (CLI `claude`) ไม่ได้ติดตั้งหรือไม่อยู่ใน PATH ของคุณ "
+"การเริ่มเซสชันจะล้มเหลวจนกว่าคุณจะติดตั้ง\n"
+"\n"
+"ติดตั้ง Claude Code จาก:\n"
+"  {url}\n"
+"\n"
+"เปิดหน้าติดตั้งในเบราว์เซอร์ตอนนี้?"
+
+msgid "Add a project folder"
+msgstr "เพิ่มโฟลเดอร์โปรเจกต์"
+
+msgid "Start a Claude session?"
+msgstr "เริ่มเซสชัน Claude?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"เริ่มเซสชัน Claude ในโฟลเดอร์นี้ตอนนี้?\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "แก้ไขไม่ได้"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr "เซสชันนี้ไม่มีไดเรกทอรีทำงาน จึงไม่มีที่ให้บันทึกค่ากำหนด"
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"หยุด pid {pid}?\n"
+"\n"
+"นี่มีไว้สำหรับกระบวนการ Claude ที่เทอร์มินัลถูกปิดและไม่สามารถโฟกัสได้ "
+"เทียบเท่ากับ `kill` (SIGTERM บน POSIX)"
+
+msgid "in the future"
+msgstr "ในอนาคต"
+
+msgid "just now"
+msgstr "เมื่อสักครู่"
+
+msgid "  (hidden)"
+msgstr "  (ซ่อน)"
+
+msgid "(no window — cannot focus)"
+msgstr "(ไม่มีหน้าต่าง — โฟกัสไม่ได้)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} เซสชัน"
+

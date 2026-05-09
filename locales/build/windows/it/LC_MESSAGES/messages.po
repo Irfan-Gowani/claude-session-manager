@@ -1,0 +1,384 @@
+# Italian translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: it\n"
+"Language-Team: it <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "Scegli icona"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "Scegli un'emoji, o Cancella per rimuovere l'icona"
+
+msgid "Clear"
+msgstr "Cancella"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "Edit project"
+msgstr "Modifica progetto"
+
+msgid "Label"
+msgstr "Etichetta"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "sovrascrive il nome della cartella (vuoto = usa il nome)"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "one-liner shown under the cwd"
+msgstr "frase breve mostrata sotto la directory"
+
+msgid "Pin to top"
+msgstr "Fissa in alto"
+
+msgid "Hide from list"
+msgstr "Nascondi dalla lista"
+
+msgid "Reset to defaults"
+msgstr "Ripristina predefiniti"
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Icon"
+msgstr "Icona"
+
+msgid "Pick…"
+msgstr "Scegli…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "scegli un'emoji o digita/incolla la tua"
+
+msgid "Color"
+msgstr "Colore"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "sovrascrive il colore auto-generato (vuoto = auto)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"Cancellare le preferenze salvate di questo progetto (icona, etichetta, "
+"colore, fissaggio, nascondi, nota)?\n"
+"\n"
+"Il progetto rimane nell'elenco — usa Rimuovi nel dialogo Gestisci per "
+"eliminarlo del tutto."
+
+msgid "Removed entries"
+msgstr "Voci rimosse"
+
+msgid "Removed projects"
+msgstr "Progetti rimossi"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr ""
+"Registro storico delle voci eliminate tramite il pulsante Rimuovi. Più "
+"recenti per prime. Sola lettura."
+
+msgid "(unknown)"
+msgstr "(sconosciuto)"
+
+msgid "No removals recorded yet."
+msgstr "Nessuna rimozione registrata ancora."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   rimosso {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "visto la prima volta {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "ultima attività {when}"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "Blocco — Gestore sessioni Claude"
+
+msgid "Scratchpad"
+msgstr "Blocco"
+
+msgid "Copy all"
+msgstr "Copia tutto"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr ""
+"Blocco note per testo arbitrario. Modifica liberamente; \"Copia tutto\" "
+"invia l'intero contenuto agli appunti."
+
+msgid "Clear scratchpad"
+msgstr "Cancella blocco"
+
+msgid "Erase the entire scratchpad?"
+msgstr "Cancellare l'intero blocco?"
+
+msgid "Manage projects"
+msgstr "Gestisci progetti"
+
+msgid "Saved project entries"
+msgstr "Voci di progetto salvate"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr ""
+"Ogni progetto che hai personalizzato si trova qui, anche quelli che non "
+"sono attualmente in esecuzione."
+
+msgid "Language:"
+msgstr "Lingua:"
+
+msgid "System default"
+msgstr "Predefinito di sistema"
+
+msgid "(takes effect immediately)"
+msgstr "(si applica immediatamente)"
+
+msgid "Removed entries…"
+msgstr "Voci rimosse…"
+
+msgid "No saved entries yet."
+msgstr "Nessuna voce salvata ancora."
+
+msgid "running"
+msgstr "in esecuzione"
+
+msgid "windowless"
+msgstr "senza finestra"
+
+msgid "pinned"
+msgstr "fissato"
+
+msgid "hidden"
+msgstr "nascosto"
+
+msgid "Edit…"
+msgstr "Modifica…"
+
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgid "Remove entry"
+msgstr "Rimuovi voce"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"Rimuovere questa voce di progetto?\n"
+"\n"
+"{path}\n"
+"\n"
+"Le personalizzazioni e il tracciamento vengono dimenticati. La cartella su "
+"disco non viene toccata. Se Claude è in esecuzione in quella cartella, il "
+"riquadro riapparirà alla prossima scansione."
+
+msgid "Claude Session Manager"
+msgstr "Gestore sessioni Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "di {name}"
+
+msgid "Refresh"
+msgstr "Aggiorna"
+
+msgid "Manage…"
+msgstr "Gestisci…"
+
+msgid "+ Add folder…"
+msgstr "+ Aggiungi cartella…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 Blocco"
+
+msgid "Show hidden"
+msgstr "Mostra nascosti"
+
+msgid "Fit height"
+msgstr "Adatta altezza"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} mostrati  ·  {hidden} nascosti  ·  auto-aggiornamento {seconds}s"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  auto-aggiornamento {seconds}s"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr ""
+"Tutte le sessioni correnti sono nascoste. Attiva 'Mostra nascosti' o apri "
+"Gestisci…"
+
+msgid "No Claude Code sessions detected."
+msgstr "Nessuna sessione Claude Code rilevata."
+
+msgid "Focus window"
+msgstr "Attiva finestra"
+
+msgid "Launch another session here"
+msgstr "Avvia un'altra sessione qui"
+
+msgid "Kill orphan process"
+msgstr "Termina processo orfano"
+
+msgid "Launch session here"
+msgstr "Avvia sessione qui"
+
+msgid "Resume a previous session here"
+msgstr "Riprendi una sessione precedente qui"
+
+msgid "Open terminal here"
+msgstr "Apri terminale qui"
+
+msgid "Open folder"
+msgstr "Apri cartella"
+
+msgid "Copy path"
+msgstr "Copia percorso"
+
+msgid "Unpin"
+msgstr "Sblocca"
+
+msgid "Unhide"
+msgstr "Mostra"
+
+msgid "Hide"
+msgstr "Nascondi"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"Impossibile trovare la CLI di Claude Code (`claude`). O non è ancora "
+"installata, o è installata ma non nel tuo PATH. Questa app monitora e "
+"orchestra le sessioni Claude Code attive — deve essere raggiungibile per "
+"avviare o riprendere le sessioni."
+
+msgid "Install Claude Code"
+msgstr "Installa Claude Code"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "Installa: {url}"
+
+msgid "Claude Code not found"
+msgstr "Claude Code non trovato"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (la CLI `claude`) non è installato o non è nel tuo PATH. "
+"L'avvio di una sessione fallirà finché non lo installi.\n"
+"\n"
+"Installa Claude Code da:\n"
+"  {url}\n"
+"\n"
+"Aprire ora la pagina di installazione nel browser?"
+
+msgid "Add a project folder"
+msgstr "Aggiungi cartella progetto"
+
+msgid "Start a Claude session?"
+msgstr "Avviare una sessione Claude?"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"Avviare ora una sessione Claude in questa cartella?\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "Impossibile modificare"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr ""
+"Questa sessione non ha una directory di lavoro, quindi non c'è nulla su cui"
+" salvare le preferenze."
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"Terminare pid {pid}?\n"
+"\n"
+"Questo è destinato a processi Claude il cui terminale è stato chiuso e non "
+"possono essere messi a fuoco. Equivale a `kill` (SIGTERM su POSIX)."
+
+msgid "in the future"
+msgstr "nel futuro"
+
+msgid "just now"
+msgstr "proprio ora"
+
+msgid "  (hidden)"
+msgstr "  (nascosto)"
+
+msgid "(no window — cannot focus)"
+msgstr "(nessuna finestra — non attivabile)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} sessione"
+msgstr[1] "{n} sessioni"
+

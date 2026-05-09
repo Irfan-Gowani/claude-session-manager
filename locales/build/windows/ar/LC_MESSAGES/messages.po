@@ -1,0 +1,377 @@
+# Arabic translations for claude_session_manager.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the
+# claude_session_manager project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: claude_session_manager 0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-05-07 22:34-0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3"
+" && n%100<=10 ? 3 : n%100>=0 && n%100<=2 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Pick icon"
+msgstr "اختر أيقونة"
+
+msgid "Pick an emoji, or Clear to remove the icon"
+msgstr "اختر رمزًا تعبيريًا، أو اضغط مسح لإزالة الأيقونة"
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Edit project"
+msgstr "تحرير المشروع"
+
+msgid "Label"
+msgstr "تسمية"
+
+msgid "override the folder name (blank = use folder name)"
+msgstr "يتجاوز اسم المجلد (فارغ = استخدم اسم المجلد)"
+
+msgid "Note"
+msgstr "ملاحظة"
+
+msgid "one-liner shown under the cwd"
+msgstr "نص بسطر واحد يظهر تحت المسار"
+
+msgid "Pin to top"
+msgstr "تثبيت في الأعلى"
+
+msgid "Hide from list"
+msgstr "إخفاء من القائمة"
+
+msgid "Reset to defaults"
+msgstr "إعادة الضبط"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Icon"
+msgstr "أيقونة"
+
+msgid "Pick…"
+msgstr "اختيار…"
+
+msgid "pick an emoji or type/paste your own"
+msgstr "اختر إيموجي أو اكتب/الصق ما تريد"
+
+msgid "Color"
+msgstr "لون"
+
+msgid "override the auto-hashed color (blank = auto)"
+msgstr "يتجاوز اللون التلقائي (فارغ = تلقائي)"
+
+msgid ""
+"Clear this project's saved preferences (icon, label, color, pin, hide, "
+"note)?\n"
+"\n"
+"The project stays in the list — use Remove in the Manage dialog to drop it "
+"entirely."
+msgstr ""
+"هل تريد مسح التفضيلات المحفوظة لهذا المشروع (الأيقونة، التسمية، اللون، "
+"التثبيت، الإخفاء، الملاحظة)؟\n"
+"\n"
+"يبقى المشروع في القائمة — استخدم إزالة في مربع حوار الإدارة لحذفه بالكامل."
+
+msgid "Removed entries"
+msgstr "العناصر المحذوفة"
+
+msgid "Removed projects"
+msgstr "المشاريع المحذوفة"
+
+msgid ""
+"Historical log of entries you've dropped via the Remove button. Newest "
+"first. Read-only."
+msgstr "سجل تاريخي للإدخالات التي أزلتها عبر زر إزالة. الأحدث أولاً. للقراءة فقط."
+
+msgid "(unknown)"
+msgstr "(غير معروف)"
+
+msgid "No removals recorded yet."
+msgstr "لا توجد عمليات حذف مسجلة بعد."
+
+#, python-brace-format
+msgid "   removed {when}"
+msgstr "   حُذف {when}"
+
+#, python-brace-format
+msgid "first seen {when}"
+msgstr "ظهر أول مرة {when}"
+
+#, python-brace-format
+msgid "last active {when}"
+msgstr "آخر نشاط {when}"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Scratchpad — Claude Session Manager"
+msgstr "اللوحة — مدير جلسات Claude"
+
+msgid "Scratchpad"
+msgstr "لوحة"
+
+msgid "Copy all"
+msgstr "نسخ الكل"
+
+msgid ""
+"Notebook for arbitrary text. Edit freely; \"Copy all\" sends the whole "
+"thing to your clipboard."
+msgstr "دفتر ملاحظات لأي نص. حرر بحرية؛ \"نسخ الكل\" يرسل كل المحتوى إلى الحافظة."
+
+msgid "Clear scratchpad"
+msgstr "مسح اللوحة"
+
+msgid "Erase the entire scratchpad?"
+msgstr "مسح اللوحة بأكملها؟"
+
+msgid "Manage projects"
+msgstr "إدارة المشاريع"
+
+msgid "Saved project entries"
+msgstr "إدخالات المشاريع المحفوظة"
+
+msgid ""
+"Every project you've customized lives here, even ones that aren't currently"
+" running."
+msgstr "كل مشروع قمت بتخصيصه موجود هنا، حتى تلك التي لا تعمل حاليًا."
+
+msgid "Language:"
+msgstr "اللغة:"
+
+msgid "System default"
+msgstr "افتراضي النظام"
+
+msgid "(takes effect immediately)"
+msgstr "(يُطبَّق فورًا)"
+
+msgid "Removed entries…"
+msgstr "العناصر المحذوفة…"
+
+msgid "No saved entries yet."
+msgstr "لا توجد إدخالات محفوظة بعد."
+
+msgid "running"
+msgstr "قيد التشغيل"
+
+msgid "windowless"
+msgstr "بلا نافذة"
+
+msgid "pinned"
+msgstr "مثبَّت"
+
+msgid "hidden"
+msgstr "مخفي"
+
+msgid "Edit…"
+msgstr "تحرير…"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove entry"
+msgstr "إزالة الإدخال"
+
+#, python-brace-format
+msgid ""
+"Remove this project entry?\n"
+"\n"
+"{path}\n"
+"\n"
+"Customizations and tracking are forgotten. The folder on disk is not "
+"affected. If Claude is running in that folder, the tile will re-appear on "
+"the next scan."
+msgstr ""
+"هل تريد إزالة إدخال هذا المشروع؟\n"
+"\n"
+"{path}\n"
+"\n"
+"ستُنسى التخصيصات والتتبع. لن يتأثر المجلد على القرص. إذا كان Claude يعمل في"
+" هذا المجلد، فستظهر البطاقة مرة أخرى في عملية المسح التالية."
+
+msgid "Claude Session Manager"
+msgstr "مدير جلسات Claude"
+
+#, python-brace-format
+msgid "by {name}"
+msgstr "بواسطة {name}"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Manage…"
+msgstr "إدارة…"
+
+msgid "+ Add folder…"
+msgstr "+ إضافة مجلد…"
+
+msgid "📝 Scratchpad"
+msgstr "📝 لوحة"
+
+msgid "Show hidden"
+msgstr "إظهار المخفية"
+
+msgid "Fit height"
+msgstr "ملاءمة الارتفاع"
+
+#, python-brace-format
+msgid "{shown} shown  ·  {hidden} hidden  ·  auto-refresh {seconds}s"
+msgstr "{shown} مرئي  ·  {hidden} مخفي  ·  تحديث تلقائي {seconds}ث"
+
+#, python-brace-format
+msgid "{phrase}  ·  auto-refresh {seconds}s"
+msgstr "{phrase}  ·  تحديث تلقائي {seconds}ث"
+
+msgid "All current sessions are hidden. Toggle 'Show hidden' or open Manage…"
+msgstr "جميع الجلسات الحالية مخفية. فعّل 'إظهار المخفي' أو افتح الإدارة…"
+
+msgid "No Claude Code sessions detected."
+msgstr "لم يتم اكتشاف جلسات Claude Code."
+
+msgid "Focus window"
+msgstr "تركيز النافذة"
+
+msgid "Launch another session here"
+msgstr "بدء جلسة أخرى هنا"
+
+msgid "Kill orphan process"
+msgstr "إنهاء العملية اليتيمة"
+
+msgid "Launch session here"
+msgstr "بدء جلسة هنا"
+
+msgid "Resume a previous session here"
+msgstr "استئناف جلسة سابقة هنا"
+
+msgid "Open terminal here"
+msgstr "فتح طرفية هنا"
+
+msgid "Open folder"
+msgstr "فتح المجلد"
+
+msgid "Copy path"
+msgstr "نسخ المسار"
+
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+msgid "Unhide"
+msgstr "إظهار"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid ""
+"Couldn't find the Claude Code CLI (`claude`). Either it isn't installed "
+"yet, or it's installed but not on your PATH. This app monitors and "
+"orchestrates running Claude Code sessions — you'll need it reachable to "
+"launch or resume."
+msgstr ""
+"تعذّر العثور على واجهة سطر الأوامر Claude Code (`claude`). إما أنها غير "
+"مثبّتة بعد، أو أنها مثبّتة ولكنها ليست في PATH الخاص بك. يراقب هذا التطبيق "
+"جلسات Claude Code قيد التشغيل وينظمها — يجب أن تكون متاحة لبدء الجلسات أو "
+"استئنافها."
+
+msgid "Install Claude Code"
+msgstr "تثبيت Claude Code"
+
+#, python-brace-format
+msgid "Install: {url}"
+msgstr "تثبيت: {url}"
+
+msgid "Claude Code not found"
+msgstr "لم يتم العثور على Claude Code"
+
+#, python-brace-format
+msgid ""
+"Claude Code (the `claude` CLI) isn't installed or isn't on your PATH. "
+"Launching a session will fail until you install it.\n"
+"\n"
+"Install Claude Code from:\n"
+"  {url}\n"
+"\n"
+"Open the install page in your browser now?"
+msgstr ""
+"Claude Code (واجهة سطر الأوامر `claude`) غير مثبت أو ليس في PATH الخاص بك. "
+"سيفشل بدء الجلسة حتى تقوم بتثبيته.\n"
+"\n"
+"قم بتثبيت Claude Code من:\n"
+"  {url}\n"
+"\n"
+"هل تريد فتح صفحة التثبيت في المتصفح الآن؟"
+
+msgid "Add a project folder"
+msgstr "إضافة مجلد مشروع"
+
+msgid "Start a Claude session?"
+msgstr "بدء جلسة Claude؟"
+
+#, python-brace-format
+msgid ""
+"Start a Claude session in this folder now?\n"
+"\n"
+"{folder}"
+msgstr ""
+"بدء جلسة Claude في هذا المجلد الآن؟\n"
+"\n"
+"{folder}"
+
+msgid "Cannot edit"
+msgstr "تعذر التحرير"
+
+msgid ""
+"This session has no working directory, so there's nothing to save "
+"preferences against."
+msgstr "هذه الجلسة ليس لها دليل عمل، فلا يوجد ما يمكن حفظ التفضيلات عليه."
+
+#, python-brace-format
+msgid ""
+"Terminate pid {pid}?\n"
+"\n"
+"This is meant for Claude processes whose terminal was closed and can't be "
+"focused. It's equivalent to `kill` (SIGTERM on POSIX)."
+msgstr ""
+"إنهاء pid {pid}؟\n"
+"\n"
+"هذا مخصص لعمليات Claude التي أُغلقت طرفياتها ولا يمكن التركيز عليها. يعادل "
+"`kill` (SIGTERM في POSIX)."
+
+msgid "in the future"
+msgstr "في المستقبل"
+
+msgid "just now"
+msgstr "للتو"
+
+msgid "  (hidden)"
+msgstr "  (مخفي)"
+
+msgid "(no window — cannot focus)"
+msgstr "(لا توجد نافذة — لا يمكن التركيز)"
+
+#, python-brace-format
+msgid "  pid {pid}"
+msgstr "  pid {pid}"
+
+#, python-brace-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "لا جلسات"
+msgstr[1] "جلسة واحدة"
+msgstr[2] "جلستان"
+msgstr[3] "{n} جلسات"
+msgstr[4] "{n} جلسة"
+msgstr[5] "{n} جلسة"
+
