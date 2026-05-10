@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claude-session-manager"
-version = "0.1.0"
+version = "1.0.0"
 description = "Windows Tkinter desktop app to monitor, focus, and orchestrate Claude Code sessions across projects, with a localized UI in 20 languages."
 readme = "README.md"
 # SPDX expression form (PEP 639), supported by setuptools>=77.
