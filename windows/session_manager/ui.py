@@ -1855,7 +1855,7 @@ class App:
             "Claude Code sessions — you'll need it reachable to "
             "launch or resume.")
 
-        # Row 2: install button (primary CTA, only button — no Dismiss
+        # Row 2: install button (primary action, only button — no Dismiss
         # since the banner is informational and the user needs Claude
         # Code to actually use the app).
         btn_row = tk.Frame(banner, bg=banner_bg)

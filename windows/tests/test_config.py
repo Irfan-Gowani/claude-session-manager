@@ -1160,16 +1160,16 @@ class TestResolveJsonlsForPids:
         assert m[100].name == "a.jsonl"
         assert m[200].name == "b.jsonl"
 
-    def test_cta_regression_one_valid_one_stale(
+    def test_aliased_jsonl_regression_one_valid_one_stale(
             self, tmp_path, monkeypatch):
-        """The CTA bug: PID 100's metadata is current, PID 200's is
-        stale (sessionId points to a non-existent jsonl). Without
-        coordination, PID 200's lookup falls back to "newest jsonl in
-        the dir" — which is PID 100's. With coordination, PID 200 gets
-        the next-newest unclaimed jsonl instead."""
+        """The aliasing regression: PID 100's metadata is current, PID
+        200's is stale (sessionId points to a non-existent jsonl).
+        Without coordination, PID 200's lookup falls back to "newest
+        jsonl in the dir" — which is PID 100's. With coordination, PID
+        200 gets the next-newest unclaimed jsonl instead."""
         import time
         self._stub_home(tmp_path, monkeypatch)
-        proj = tmp_path / ".claude" / "projects" / "E--Projects-CTA"
+        proj = tmp_path / ".claude" / "projects" / "E--Projects-MultiSession"
         proj.mkdir(parents=True)
         # PID 100's actual file (newest mtime — the misdirection).
         self._empty_jsonl(proj / "current.jsonl")
@@ -1179,12 +1179,12 @@ class TestResolveJsonlsForPids:
         self._empty_jsonl(proj / "older.jsonl")
         os.utime(proj / "older.jsonl",
                  (time.time() + 10, time.time() + 10))
-        self._write_meta(tmp_path, 100, "current", "E:\\Projects\\CTA")
-        self._write_meta(tmp_path, 200, "ghost", "E:\\Projects\\CTA")
+        self._write_meta(tmp_path, 100, "current", "E:\\Projects\\MultiSession")
+        self._write_meta(tmp_path, 200, "ghost", "E:\\Projects\\MultiSession")
         self._stub_create_times(monkeypatch, {100: 100.0, 200: 50.0})
         m = resolve_jsonls_for_pids([
-            (100, "E:\\Projects\\CTA"),
-            (200, "E:\\Projects\\CTA"),
+            (100, "E:\\Projects\\MultiSession"),
+            (200, "E:\\Projects\\MultiSession"),
         ])
         assert m[100].name == "current.jsonl"
         # Critical: PID 200 must NOT alias to current.jsonl.
