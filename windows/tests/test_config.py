@@ -2,7 +2,10 @@
 
 import json
 import os
+import sys
 from datetime import datetime, timedelta, timezone
+
+import pytest
 
 from session_manager.config import (
     DEFAULT_PREFS, ProjectsConfig, activity_state, context_percent,
@@ -786,6 +789,12 @@ class TestProjectsConfigBasics:
         assert save_calls[0] == 2
 
 
+@pytest.mark.skipif(
+    sys.platform != "win32",
+    reason="os.path.normpath produces forward-slashed keys on non-Windows; "
+           "the removed-log assertions compare against Windows-style "
+           "backslashed keys. Matches the Windows-only convention used "
+           "elsewhere in the test suite.")
 class TestProjectsConfigRemovedLog:
     def test_delete_writes_removed_log(self, tmp_path, monkeypatch):
         config_file = tmp_path / "projects.json"
