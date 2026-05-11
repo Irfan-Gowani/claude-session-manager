@@ -1,4 +1,4 @@
-"""Platform backend selection. Windows-only as of v0.1.0; a native
+"""Platform backend selection. Windows-only as of v1.0.0; a native
 Mac app lives in `mac/` (separate codebase, not a Python port)."""
 
 from __future__ import annotations

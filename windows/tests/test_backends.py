@@ -146,7 +146,7 @@ class TestWindowsBackend:
 class TestGetBackend:
     def test_returns_backend_instance(self):
         from session_manager.backends import get_backend
-        # Windows-only as of v0.1.0. Other platforms raise.
+        # Windows-only as of v1.0.0. Other platforms raise.
         if sys.platform != "win32":
             with pytest.raises(NotImplementedError):
                 get_backend()

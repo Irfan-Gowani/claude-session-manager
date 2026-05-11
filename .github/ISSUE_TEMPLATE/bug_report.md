@@ -25,7 +25,7 @@ assignees: ''
 - **Operating system:** <!-- e.g. Windows 11 24H2 — the Python app supports Windows only -->
 - **Python version:** <!-- output of `python --version` -->
 - **Tcl/Tk version:** <!-- output of `python -c "import tkinter; print(tkinter.TclVersion, tkinter.TkVersion)"` -->
-- **Claude Session Manager version / commit:** <!-- e.g. v0.1.0, or the short SHA from `git rev-parse --short HEAD` -->
+- **Claude Session Manager version / commit:** <!-- e.g. v1.0.0, or the short SHA from `git rev-parse --short HEAD` -->
 - **Locale at time of bug:** <!-- e.g. en, ja, ar — your selected language in Manage… → Language, or "System default" -->
 
 ## Traceback / logs

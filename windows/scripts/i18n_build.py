@@ -49,7 +49,7 @@ def build_catalog(lang: str) -> Catalog:
     English source at runtime."""
     cat = Catalog(
         locale=lang, project="claude_session_manager",
-        version="0.1", fuzzy=False)
+        version="1.0", fuzzy=False)
     translations = T.get(lang, {})
     for src in SOURCE_STRINGS:
         cat.add(src, translations.get(src, ""))

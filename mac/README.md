@@ -35,5 +35,5 @@ sibling build script that consumes the same shared master at
 ## Status
 
 Not started. No implementation timeline yet. The Windows app
-launches first as v0.1.0; Mac follows as a separate development
+launches first as v1.0.0; Mac follows as a separate development
 arc once the Windows app is stable.
