@@ -4,6 +4,11 @@
 > [Claude Code](https://www.anthropic.com/claude-code) session across
 > all your projects — with a 20-language UI that switches in place.
 
+![Claude Session Manager — seven project tiles showing live activity states and context-window percentages](windows/assets/hero.png)
+
+*Screenshots: Windows app (`windows/`). The Mac app under `mac/` is
+planned but not yet started.*
+
 This repository hosts platform-specific implementations of Claude
 Session Manager. The desktop form factor differs enough between
 operating systems that each gets a native implementation rather
