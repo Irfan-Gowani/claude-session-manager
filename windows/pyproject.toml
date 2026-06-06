@@ -59,7 +59,7 @@ classifiers = [
 dependencies = [
     "psutil>=5.9",
     "babel>=2.18",
-    "pywin32>=306",
+    "pywin32>=312",
 ]
 
 [project.optional-dependencies]
